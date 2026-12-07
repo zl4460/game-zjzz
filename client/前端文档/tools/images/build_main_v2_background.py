@@ -87,22 +87,6 @@ def draw_platform(draw: ImageDraw.ImageDraw):
     draw.ellipse((548, 393, 786, 516), fill=(14, 29, 41, 255), outline=(96, 218, 247, 255), width=2)
     draw.line((558, 438, 776, 438), fill=(71, 170, 201, 255), width=2)
     draw.line((667, 374, 667, 502), fill=(71, 170, 201, 255), width=2)
-    for x in (450, 884):
-        draw.rectangle((x - 5, 421, x + 5, 454), fill=(255, 143, 54, 255))
-
-
-def draw_accents(draw: ImageDraw.ImageDraw):
-    for x, y, width in [
-        (186, 222, 88),
-        (1060, 222, 88),
-        (260, 618, 110),
-        (964, 618, 110),
-    ]:
-        draw.rectangle((x, y, x + width, y + 4), fill=(50, 194, 238, 255))
-    for x, y in [(218, 264), (1116, 264), (331, 574), (1003, 574)]:
-        draw.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(255, 150, 58, 255))
-
-
 def draw_vignette(image: Image.Image) -> Image.Image:
     vignette = Image.new("L", (WIDTH, HEIGHT), 0)
     draw = ImageDraw.Draw(vignette)
@@ -118,7 +102,6 @@ def build():
     draw = ImageDraw.Draw(image)
     draw_hangar(draw)
     draw_platform(draw)
-    draw_accents(draw)
     image = draw_vignette(image)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     image.convert("RGB").save(OUTPUT, quality=92, optimize=True)
