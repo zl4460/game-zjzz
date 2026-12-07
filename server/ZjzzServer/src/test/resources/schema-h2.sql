@@ -1,5 +1,7 @@
 DROP TABLE IF EXISTS resource_ledger;
 DROP TABLE IF EXISTS battle_session;
+DROP TABLE IF EXISTS player_stage_progress;
+DROP TABLE IF EXISTS player_progress;
 DROP TABLE IF EXISTS mech_blueprint;
 DROP TABLE IF EXISTS player_part_inventory;
 DROP TABLE IF EXISTS player_wallet;
@@ -79,4 +81,28 @@ CREATE TABLE resource_ledger (
         ref_type,
         ref_id
     )
+);
+
+CREATE TABLE player_progress (
+    player_id BIGINT NOT NULL PRIMARY KEY,
+    commander_level INT NOT NULL DEFAULT 1,
+    xp INT NOT NULL DEFAULT 0,
+    hull_condition INT NOT NULL DEFAULT 100,
+    main_progress INT NOT NULL DEFAULT 0,
+    arena_rating INT NOT NULL DEFAULT 1000,
+    supply_ready_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_progress_player FOREIGN KEY (player_id) REFERENCES player (id)
+);
+
+CREATE TABLE player_stage_progress (
+    player_id BIGINT NOT NULL,
+    stage_id VARCHAR(64) NOT NULL,
+    attempts INT NOT NULL DEFAULT 1,
+    completions INT NOT NULL DEFAULT 0,
+    best_duration_ms BIGINT,
+    last_result VARCHAR(16) NOT NULL,
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (player_id, stage_id),
+    CONSTRAINT fk_stage_progress_player FOREIGN KEY (player_id) REFERENCES player (id)
 );

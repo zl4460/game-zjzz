@@ -22,6 +22,7 @@ for (const relative of [
     'BattleMinion/BattleMinion',
     'BattleBoss/BattleBoss',
     'HangarUI/HangarUI',
+    'MainUI/MainUI',
 ]) {
     const prefabPath = path.join(prefabRoot, `${relative}.prefab`);
     const prefabText = await readFile(prefabPath, 'utf8');
@@ -209,6 +210,7 @@ for (const requiredNode of [
     'SpeedButton',
     'ResetButton',
     'HangarButton',
+    'MainButton',
     'ManualButton',
     'FormationButton',
     'JoystickAnchor',
@@ -233,6 +235,7 @@ for (const property of [
     'speedButton',
     'resetButton',
     'hangarButton',
+    'mainButton',
     'manualButton',
     'formationButton',
     'fireButton',
@@ -368,9 +371,45 @@ for (const property of [
     'nextButton',
     'saveButton',
     'battleButton',
+    'mainButton',
 ]) {
     assert.ok(hangarBinding?.[property], `HangarUI 未绑定 ${property}`);
 }
+
+const mainUi = JSON.parse(await readFile(
+    path.join(prefabRoot, 'MainUI/MainUI.prefab'),
+    'utf8',
+));
+const mainBinding = mainUi.find(
+    (object) => typeof object.__type__ === 'string' && !object.__type__.startsWith('cc.'),
+);
+for (const property of [
+    'commanderLabel',
+    'walletLabel',
+    'hullLabel',
+    'progressLabel',
+    'missionLabel',
+    'statusLabel',
+    'mainProgressBar',
+    'hangarButton',
+    'campaignButton',
+    'expeditionButton',
+    'arenaButton',
+    'repairButton',
+    'supplyButton',
+    'upgradeButton',
+    'arenaPanel',
+    'opponent1Button',
+    'opponent2Button',
+    'opponent3Button',
+]) {
+    assert.ok(mainBinding?.[property], `MainUI 未绑定 ${property}`);
+}
+const mainProgress = mainUi.find(
+    (object) => object.__type__ === 'cc.ProgressBar',
+);
+assert.ok(mainProgress?._barSprite, 'MainUI 主进度条未绑定 barSprite');
+assert.equal(mainProgress._totalLength, 1040, 'MainUI 主进度条长度错误');
 
 const projectileCode = await readFile(
     path.join(clientRoot, 'assets/scripts/views/ProjectileView.ts'),
@@ -413,6 +452,13 @@ assert.ok(
   hangarScene.some((object) => object.__type__ === '29343XJm2RFdLWxPGr/G2Yo'),
   'Hangar.scene 未挂载 HangarApp',
 );
+const mainScene = JSON.parse(
+  await readFile(path.join(clientRoot, 'assets/scenes/Main.scene'), 'utf8'),
+);
+assert.ok(
+  mainScene.some((object) => object.__type__ === 'a6d8bhUXXBN6LdaQegbihAB'),
+  'Main.scene 未挂载 MainApp',
+);
 
 const gameApp = await readFile(
     path.join(clientRoot, 'assets/scripts/GameApp.ts'),
@@ -432,5 +478,10 @@ assert.deepEqual(projectSettings.general.designResolution, {
     fitHeight: true,
     fitWidth: false,
 });
+assert.equal(
+    projectSettings.general.startScene,
+    'db://assets/scenes/Main.scene',
+    '项目启动场景不是 Main.scene',
+);
 
 console.log('WarTest UI 预制体、1334×750 场景和 Fit Height 配置校验通过');

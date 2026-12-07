@@ -18,6 +18,7 @@ export interface WarHudActions {
     cycleFormation(): void;
     reset(): void;
     openHangar(): void;
+    openMain(): void;
 }
 
 export interface WarHudStats {
@@ -88,6 +89,9 @@ export class WarHUDPrefab extends Component {
     hangarButton: Node | null = null;
 
     @property(Node)
+    mainButton: Node | null = null;
+
+    @property(Node)
     manualButton: Node | null = null;
 
     @property(Node)
@@ -138,6 +142,7 @@ export class WarHUDPrefab extends Component {
         this.speedButton?.on(Node.EventType.TOUCH_END, actions.toggleSpeed);
         this.resetButton?.on(Node.EventType.TOUCH_END, actions.reset);
         this.hangarButton?.on(Node.EventType.TOUCH_END, actions.openHangar);
+        this.mainButton?.on(Node.EventType.TOUCH_END, actions.openMain);
         this.manualButton?.on(Node.EventType.TOUCH_END, actions.toggleControl);
         this.formationButton?.on(
             Node.EventType.TOUCH_END,

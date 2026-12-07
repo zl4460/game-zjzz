@@ -4,6 +4,7 @@ import {
     MechBlueprintModel,
 } from './BlueprintModel';
 import { PlayerModel } from './PlayerModel';
+import type { ServerProgress } from './P1Model';
 
 export interface ServerBlueprint {
     id: number;
@@ -28,6 +29,7 @@ export interface ServerPlayerState {
     wallet: ServerWallet;
     inventory: Record<string, number>;
     blueprint: ServerBlueprint | null;
+    progress: ServerProgress;
 }
 
 export interface ServerLogin {

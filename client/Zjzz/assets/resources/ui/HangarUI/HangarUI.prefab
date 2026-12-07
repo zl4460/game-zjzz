@@ -41,6 +41,9 @@
    },
    {
     "__id__": 183
+   },
+   {
+    "__id__": 195
    }
   ],
   "_active": true,
@@ -186,6 +189,9 @@
   },
   "battleButton": {
    "__id__": 183
+  },
+  "mainButton": {
+   "__id__": 195
   }
  },
  {
@@ -4351,6 +4357,271 @@
   },
   "node": {
    "__id__": 189
+  }
+ },
+ {
+  "__type__": "cc.CompPrefabInfo",
+  "fileId": "nS5lnG8jnuIMXv93qvI+mg"
+ },
+ {
+  "__type__": "cc.Node",
+  "_name": "MainButton",
+  "_objFlags": 0,
+  "__editorExtras__": {},
+  "_parent": {
+   "__id__": 1
+  },
+  "_children": [
+   {
+    "__id__": 201
+   }
+  ],
+  "_active": true,
+  "_components": [
+   {
+    "__id__": 196
+   },
+   {
+    "__id__": 199
+   }
+  ],
+  "_prefab": {
+   "__id__": 198
+  },
+  "_lpos": {
+   "__type__": "cc.Vec3",
+   "x": -480,
+   "y": -290,
+   "z": 0
+  },
+  "_lrot": {
+   "__type__": "cc.Quat",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "w": 1
+  },
+  "_lscale": {
+   "__type__": "cc.Vec3",
+   "x": 1,
+   "y": 1,
+   "z": 1
+  },
+  "_mobility": 0,
+  "_layer": 33554432,
+  "_euler": {
+   "__type__": "cc.Vec3",
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "_id": ""
+ },
+ {
+  "__type__": "cc.UITransform",
+  "_name": "",
+  "_objFlags": 0,
+  "node": {
+   "__id__": 195
+  },
+  "_enabled": true,
+  "_contentSize": {
+   "__type__": "cc.Size",
+   "width": 150,
+   "height": 72
+  },
+  "_anchorPoint": {
+   "__type__": "cc.Vec2",
+   "x": 0.5,
+   "y": 0.5
+  },
+  "_id": "",
+  "__prefab": {
+   "__id__": 197
+  }
+ },
+ {
+  "__type__": "cc.CompPrefabInfo",
+  "fileId": "gOFz9k85Rx6xeqZffvBWMw"
+ },
+ {
+  "__type__": "cc.PrefabInfo",
+  "root": {
+   "__id__": 1
+  },
+  "asset": {
+   "__id__": 0
+  },
+  "fileId": "GOUMqZBPAfu5PgpdA6OOzw"
+ },
+ {
+  "__type__": "cc.Sprite",
+  "_name": "",
+  "_objFlags": 0,
+  "_enabled": true,
+  "_customMaterial": null,
+  "_srcBlendFactor": 2,
+  "_dstBlendFactor": 4,
+  "_color": {
+   "__type__": "cc.Color",
+   "r": 255,
+   "g": 255,
+   "b": 255,
+   "a": 255
+  },
+  "_spriteFrame": {
+   "__uuid__": "76fc7f88-1cba-129c-814f-f74f0814475f@f9941",
+   "__expectedType__": "cc.SpriteFrame"
+  },
+  "_type": 0,
+  "_fillType": 0,
+  "_sizeMode": 0,
+  "_fillCenter": {
+   "__type__": "cc.Vec2",
+   "x": 0,
+   "y": 0
+  },
+  "_fillStart": 0,
+  "_fillRange": 0,
+  "_isTrimmedMode": true,
+  "_useGrayscale": false,
+  "_atlas": null,
+  "_id": "",
+  "__prefab": {
+   "__id__": 200
+  },
+  "node": {
+   "__id__": 195
+  }
+ },
+ {
+  "__type__": "cc.CompPrefabInfo",
+  "fileId": "uFccyv4cpQWlhieUkhxTzQ"
+ },
+ {
+  "__type__": "cc.Node",
+  "_name": "Label",
+  "_objFlags": 0,
+  "__editorExtras__": {},
+  "_parent": {
+   "__id__": 195
+  },
+  "_children": [],
+  "_active": true,
+  "_components": [
+   {
+    "__id__": 202
+   },
+   {
+    "__id__": 205
+   }
+  ],
+  "_prefab": {
+   "__id__": 204
+  },
+  "_lpos": {
+   "__type__": "cc.Vec3",
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "_lrot": {
+   "__type__": "cc.Quat",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "w": 1
+  },
+  "_lscale": {
+   "__type__": "cc.Vec3",
+   "x": 1,
+   "y": 1,
+   "z": 1
+  },
+  "_mobility": 0,
+  "_layer": 33554432,
+  "_euler": {
+   "__type__": "cc.Vec3",
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "_id": ""
+ },
+ {
+  "__type__": "cc.UITransform",
+  "_name": "",
+  "_objFlags": 0,
+  "node": {
+   "__id__": 201
+  },
+  "_enabled": true,
+  "_contentSize": {
+   "__type__": "cc.Size",
+   "width": 130,
+   "height": 38
+  },
+  "_anchorPoint": {
+   "__type__": "cc.Vec2",
+   "x": 0.5,
+   "y": 0.5
+  },
+  "_id": "",
+  "__prefab": {
+   "__id__": 203
+  }
+ },
+ {
+  "__type__": "cc.CompPrefabInfo",
+  "fileId": "yMWulOIe8/w3KbVaE7AH9Q"
+ },
+ {
+  "__type__": "cc.PrefabInfo",
+  "root": {
+   "__id__": 1
+  },
+  "asset": {
+   "__id__": 0
+  },
+  "fileId": "VUjSdXPrItYf0tzAjng/ug"
+ },
+ {
+  "__type__": "cc.Label",
+  "_name": "",
+  "_objFlags": 0,
+  "_enabled": true,
+  "_srcBlendFactor": 2,
+  "_dstBlendFactor": 4,
+  "_color": {
+   "__type__": "cc.Color",
+   "r": 225,
+   "g": 239,
+   "b": 246,
+   "a": 255
+  },
+  "_sharedMaterial": null,
+  "_useOriginalSize": false,
+  "_string": "返回主城",
+  "_horizontalAlign": 1,
+  "_verticalAlign": 1,
+  "_actualFontSize": 18,
+  "_fontSize": 18,
+  "_fontFamily": "Arial",
+  "_lineHeight": 21,
+  "_overflow": 0,
+  "_enableWrapText": false,
+  "_font": null,
+  "_isSystemFontUsed": true,
+  "_isItalic": false,
+  "_isBold": false,
+  "_isUnderline": false,
+  "_cacheMode": 0,
+  "_id": "",
+  "__prefab": {
+   "__id__": 206
+  },
+  "node": {
+   "__id__": 201
   }
  },
  {

@@ -9,6 +9,10 @@ import {
     ServerPlayerState,
     ServerSuccess,
 } from '../models/ServerModel';
+import {
+    ArenaBoard,
+    ProgressAction,
+} from '../models/P1Model';
 import { KeyValueStorage } from './BlueprintStore';
 
 const DEFAULT_BASE_URL = 'http://127.0.0.1:8080/api/v1';
@@ -105,6 +109,38 @@ export class NetworkManager {
     async loadPlayerState(): Promise<ServerPlayerState> {
         return this.requestAuthenticated<ServerPlayerState>(
             '/player/state',
+            { method: 'GET' },
+            true,
+        );
+    }
+
+    async repairCommander(): Promise<ProgressAction> {
+        return this.requestAuthenticated<ProgressAction>(
+            '/progress/repair',
+            { method: 'POST' },
+            false,
+        );
+    }
+
+    async upgradeCommander(): Promise<ProgressAction> {
+        return this.requestAuthenticated<ProgressAction>(
+            '/progress/upgrade',
+            { method: 'POST' },
+            false,
+        );
+    }
+
+    async claimSupply(): Promise<ProgressAction> {
+        return this.requestAuthenticated<ProgressAction>(
+            '/progress/supply',
+            { method: 'POST' },
+            false,
+        );
+    }
+
+    async loadArenaOpponents(): Promise<ArenaBoard> {
+        return this.requestAuthenticated<ArenaBoard>(
+            '/arena/opponents',
             { method: 'GET' },
             true,
         );

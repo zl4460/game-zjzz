@@ -38,6 +38,7 @@ public class BattleManager {
     private final WalletRepository wallets;
     private final AssemblyManager assembly;
     private final PlayerStateManager playerState;
+    private final ProgressManager progress;
     private final ObjectMapper objectMapper;
     private final SecureRandom random = new SecureRandom();
     private final long settlementWindowSeconds;
@@ -49,6 +50,7 @@ public class BattleManager {
             WalletRepository wallets,
             AssemblyManager assembly,
             PlayerStateManager playerState,
+            ProgressManager progress,
             ObjectMapper objectMapper,
             @Value("${app.battle.settlement-window-seconds}") long settlementWindowSeconds
     ) {
@@ -61,6 +63,7 @@ public class BattleManager {
         this.wallets = wallets;
         this.assembly = assembly;
         this.playerState = playerState;
+        this.progress = progress;
         this.objectMapper = objectMapper;
         this.settlementWindowSeconds = settlementWindowSeconds;
     }
@@ -171,8 +174,8 @@ public class BattleManager {
             );
         }
 
-        long metal = "VICTORY".equals(result) ? VICTORY_METAL : DEFEAT_METAL;
-        long crystal = "VICTORY".equals(result) ? VICTORY_CRYSTAL : 0;
+        long metal = stageRewardMetal(battle.getStageId(), result);
+        long crystal = stageRewardCrystal(battle.getStageId(), result);
         wallets.credit(playerId, metal, crystal);
         PlayerRepository.WalletSnapshot wallet = players.loadWallet(playerId);
         wallets.addLedger(
@@ -202,7 +205,37 @@ public class BattleManager {
                 settledAt
         );
         battles.settle(playerId, battleId, writeJson(response), settledAt);
+        progress.recordBattle(
+                playerId,
+                battle.getStageId(),
+                result,
+                request.getDurationMs()
+        );
         return response;
+    }
+
+    private long stageRewardMetal(String stageId, String result) {
+        boolean victory = "VICTORY".equals(result);
+        if (stageId.startsWith("p1-arena-")) {
+            return victory ? 60 : 25;
+        }
+        if (stageId.startsWith("p1-")) {
+            return victory ? 80 : 35;
+        }
+        return victory ? VICTORY_METAL : DEFEAT_METAL;
+    }
+
+    private long stageRewardCrystal(String stageId, String result) {
+        if (!"VICTORY".equals(result)) {
+            return 0;
+        }
+        if (stageId.startsWith("p1-arena-")) {
+            return 4;
+        }
+        if (stageId.startsWith("p1-")) {
+            return 5;
+        }
+        return VICTORY_CRYSTAL;
     }
 
     private String snapshot(BlueprintRepository.StoredBlueprint blueprint) {

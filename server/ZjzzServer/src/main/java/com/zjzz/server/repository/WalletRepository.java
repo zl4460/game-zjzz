@@ -23,6 +23,19 @@ public class WalletRepository {
         );
     }
 
+    public boolean debit(long playerId, long metal, long crystal) {
+        return jdbc.update(
+                "UPDATE player_wallet SET metal = metal - ?, crystal = crystal - ?, "
+                        + "version = version + 1, updated_at = CURRENT_TIMESTAMP(3) "
+                        + "WHERE player_id = ? AND metal >= ? AND crystal >= ?",
+                metal,
+                crystal,
+                playerId,
+                metal,
+                crystal
+        ) > 0;
+    }
+
     public void addLedger(
             long playerId,
             String resourceType,

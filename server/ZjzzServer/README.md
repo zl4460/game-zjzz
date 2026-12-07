@@ -1,6 +1,6 @@
 # ZjzzServer
 
-P0 服务端骨架。采用 Spring MVC：
+P0/P1 服务端 MVP。采用 Spring MVC：
 
 ```text
 src/main/java/com/zjzz/server/
@@ -10,8 +10,8 @@ src/main/java/com/zjzz/server/
 └── repository/  # MySQL 访问
 ```
 
-当前已实现部件目录、开发身份、玩家状态、蓝图乐观锁、开战和
-幂等战斗结算的 P0 MVC 链路。
+当前已实现部件目录、开发身份、玩家状态、蓝图乐观锁、开战、
+幂等战斗结算，以及 P1 补给、维修、指挥升级、关卡进度和异步竞技对手。
 
 ## 环境
 
@@ -64,6 +64,10 @@ GET  /api/v1/player/state
 PUT  /api/v1/blueprints/{id}
 POST /api/v1/battles
 POST /api/v1/battles/{battleId}/settle
+POST /api/v1/progress/supply
+POST /api/v1/progress/repair
+POST /api/v1/progress/upgrade
+GET  /api/v1/arena/opponents
 ```
 
 除登录、目录和拼装校验外，接口需要
@@ -100,17 +104,19 @@ mvn test
 ```
 
 集成测试使用 H2 的 MySQL 兼容模式覆盖开发登录、蓝图乐观锁、开战、
-重复结算和跨玩家越权。正式运行仍使用 MySQL + Flyway。
+重复结算和跨玩家越权。P1 测试覆盖补给冷却、竞技结算、维修和指挥升级。
+正式运行仍使用 MySQL + Flyway。
 
 ## 当前边界
 
 - 没有接入真实微信登录；需要 AppID、AppSecret 和服务端网络。
-- 正式客户端仍以本地蓝图和本地战斗结果为主，尚未接入微信登录和服务端同步。
+- 客户端已接入开发身份、服务端蓝图、战斗结算和 P1 经济闭环；微信登录仍待接入。
+- 异步竞技当前使用防守快照池，完整玩家快照回放和排行尚未实现。
 - 没有引入 Redis、消息队列和微服务拆分。
 - 不提交 `.env`、生产密码或微信密钥。
 
 ## 下一步
 
-1. 安装 Maven 并验证启动。
-2. 把客户端 `AssemblyManager` 与服务端规则做同一批测试向量。
-3. 接入客户端服务端蓝图同步与战斗结算重试。
+1. 补真实玩家防守快照和排行。
+2. 生产环境 MySQL/Flyway 迁移验收。
+3. 接入微信登录、限频和运营安全策略。

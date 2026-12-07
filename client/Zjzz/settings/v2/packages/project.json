@@ -1,6 +1,7 @@
 {
   "__version__": "1.0.6",
   "general": {
+    "startScene": "db://assets/scenes/Main.scene",
     "designResolution": {
       "width": 1334,
       "height": 750,

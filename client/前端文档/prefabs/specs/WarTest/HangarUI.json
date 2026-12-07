@@ -224,6 +224,16 @@
       "y": -290,
       "size_mode": 0,
       "children": [{"label": "Label", "text": "开始战斗", "size": 20, "color": [255, 248, 235, 255], "bold": true, "w": 160, "h": 38}]
+    },
+    {
+      "node": "MainButton",
+      "img": "ui/public/button_dark",
+      "w": 150,
+      "h": 72,
+      "x": -480,
+      "y": -290,
+      "size_mode": 0,
+      "children": [{"label": "Label", "text": "返回主城", "size": 18, "color": [225, 239, 246, 255], "w": 130, "h": 38}]
     }
   ],
   "script": "161c6a29-961b-4a18-a500-22f2ad429ef9",
@@ -245,6 +255,7 @@
     "previousButton": "node:PreviousButton",
     "nextButton": "node:NextButton",
     "saveButton": "node:SaveButton",
-    "battleButton": "node:BattleButton"
+    "battleButton": "node:BattleButton",
+    "mainButton": "node:MainButton"
   }
 }

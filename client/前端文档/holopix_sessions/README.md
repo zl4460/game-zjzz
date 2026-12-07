@@ -155,7 +155,8 @@
 5. P0 公路检查站当前加载
    `resources/maps/themes/industrial-wasteland-v2/ground`，官方俯视地图与
    旧 `battlefield_empty` 只作为历史候选或加载回退。
-6. 预览入口直接使用 `?start_scene=b8791e5f-b9ed-4522-9c3a-aa571536263b`，避免编辑器未传当前场景时出现 `start_scene=current_scene` 错误。
+6. 预览入口直接使用 `?scene=<场景UUID>` 指定场景；`Main.scene` 的 UUID 为
+   `f5d8f847-c60c-4a20-bccb-a113fe0a6c20`。
 
 ## P0 工业废土动态地图 v2
 
@@ -174,3 +175,28 @@ Holopix 输出的白色背景由 `tools/maps/build_holopix_map_assets_v2.py`
 确定性转换为透明，最终得到 6 个建筑和 6 个道具 Sprite。它们写入
 `resources/maps/themes/industrial-wasteland-v2/`，并通过 TMX 的
 `sprite / visible` 属性在 `MapElementView` 中动态初始化。
+
+## P1 主城基地背景 v1
+
+2026-12-08 在同一画布完成 P1 主城背景生成：
+
+- 原始生成图：`p1_main_base_v1.png`，2048×1152。
+- Cocos 项目尺寸：`resources/ui/MainUI/main_base.png`，1334×750。
+- 模型与参数：全能编辑 V3.5 极速版、`低清贴图复古三维`、
+  标准 2K、16:9。
+- 画面包含中央圆形机甲升降平台、左侧维修机库、右侧指挥塔与资源仓、
+  外围围墙、油罐、吊臂和通往废土探索区的公路。
+- 图中不包含 UI、按钮、文字、机甲、车辆或人物，主界面面板由
+  `MainUI.prefab` 独立叠加。
+
+生成提示词核心：
+
+```text
+为《装甲战争》生成 P1 主城基地正式背景，16:9，2048×1152，
+固定45度等距俯视正交视角，经典90年代RTS手绘与预渲染低多边形风格。
+画面中央是带大型圆形升降平台的机库出击场，可停放履带主机甲；
+左侧维修车间，右侧指挥塔与资源仓，上方一条破损公路通往废土探索区，
+外围有混凝土围墙、吊臂、油罐和少量蓝橙警示灯。
+画面中不要机甲、车辆、人物、UI、HUD、按钮、文字、数字、Logo、
+水印、边框或素材总表。中央和下半部留出主界面面板空间。
+```

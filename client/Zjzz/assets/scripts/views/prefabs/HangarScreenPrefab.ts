@@ -19,6 +19,7 @@ export interface HangarScreenActions {
     cyclePart(direction: 1 | -1): void;
     save(): void;
     launch(): void;
+    openMain(): void;
 }
 
 @ccclass('HangarScreenPrefab')
@@ -77,6 +78,9 @@ export class HangarScreenPrefab extends Component implements HangarView {
     @property(Node)
     battleButton: Node | null = null;
 
+    @property(Node)
+    mainButton: Node | null = null;
+
     private previewRenderer: ((selection: BlueprintSelection) => void) | null = null;
     private lastValidation = '';
     private lastStatus = '';
@@ -92,6 +96,7 @@ export class HangarScreenPrefab extends Component implements HangarView {
         this.nextButton?.on(Node.EventType.TOUCH_END, () => actions.cyclePart(1));
         this.saveButton?.on(Node.EventType.TOUCH_END, () => actions.save());
         this.battleButton?.on(Node.EventType.TOUCH_END, () => actions.launch());
+        this.mainButton?.on(Node.EventType.TOUCH_END, () => actions.openMain());
     }
 
     setPreviewRenderer(renderer: (selection: BlueprintSelection) => void): void {

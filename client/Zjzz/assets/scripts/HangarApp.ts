@@ -126,6 +126,9 @@ export class HangarApp extends Component {
             launch: () => {
                 void this.launchBattle();
             },
+            openMain: () => {
+                void director.loadScene('Main');
+            },
         });
 
         this.controller = new HangarController(

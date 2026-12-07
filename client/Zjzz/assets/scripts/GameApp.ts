@@ -21,6 +21,7 @@ import { StageDefinition } from './models/StageModel';
 import { NetworkManager } from './managers/NetworkManager';
 import { BattleSessionStore } from './managers/BattleSessionStore';
 import { BattleSyncManager } from './managers/BattleSyncManager';
+import { StageSelectionStore } from './managers/StageSelectionStore';
 import {
     blueprintFromServer,
     ServerPlayerState,
@@ -118,13 +119,14 @@ export class GameApp extends Component {
                 && blueprint.id !== null
                 && remoteState.blueprint
             ) {
+                const selection = new StageSelectionStore(sys.localStorage).load();
                 try {
                     const sync = new BattleSyncManager(
                         network,
                         new BattleSessionStore(sys.localStorage),
                     );
                     await sync.beginOrResume({
-                        stageId: stage?.stageId ?? 'p0-01-highway-checkpoint',
+                        stageId: selection.battleStageId,
                         blueprintId: blueprint.id,
                         configVersion: remoteState.configVersion,
                     });
@@ -134,9 +136,21 @@ export class GameApp extends Component {
                     this.battleSync = null;
                 }
             }
+            const level = remoteState?.progress?.level ?? 1;
+            const hull = remoteState?.progress?.hullCondition ?? 100;
+            const levelBonus = 1 + Math.max(0, level - 1) * 0.08;
+            const hullRatio = Math.max(0.05, Math.min(1, hull / 100));
             return new BattleManager('CAMPAIGN', {
                 selection: blueprint.selection,
-                stats: validation.stats,
+                stats: {
+                    ...validation.stats,
+                    hp: Math.round(validation.stats.hp * hullRatio * levelBonus),
+                    armor: Math.round(validation.stats.armor * levelBonus),
+                    firepower: Math.round(
+                        validation.stats.firepower * levelBonus,
+                    ),
+                    speed: validation.stats.speed * (0.94 + hullRatio * 0.06),
+                },
             }, stage);
         } catch (error) {
             console.warn('[WarTest] 无法读取拼装蓝图，使用默认配置', error);
@@ -146,7 +160,7 @@ export class GameApp extends Component {
 
     private async loadStage(): Promise<StageDefinition | null> {
         try {
-            return await StageAssetManager.loadP0();
+            return await StageAssetManager.loadActive();
         } catch (error) {
             console.warn('[WarTest] P0 地图配置加载失败，使用旧出生点回退', error);
             return null;

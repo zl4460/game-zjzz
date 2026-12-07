@@ -45,6 +45,9 @@ export class WarTestController {
             openHangar: () => {
                 void director.loadScene('Hangar');
             },
+            openMain: () => {
+                void director.loadScene('Main');
+            },
         }, battle.stage);
     }
 

@@ -26,17 +26,20 @@ public class PlayerStateManager {
     private final BlueprintRepository blueprints;
     private final CatalogManager catalog;
     private final AssemblyManager assembly;
+    private final ProgressManager progress;
 
     public PlayerStateManager(
             PlayerRepository players,
             BlueprintRepository blueprints,
             CatalogManager catalog,
-            AssemblyManager assembly
+            AssemblyManager assembly,
+            ProgressManager progress
     ) {
         this.players = players;
         this.blueprints = blueprints;
         this.catalog = catalog;
         this.assembly = assembly;
+        this.progress = progress;
     }
 
     @Transactional
@@ -55,7 +58,8 @@ public class PlayerStateManager {
                         wallet.getVersion()
                 ),
                 new LinkedHashMap<>(players.loadInventory(playerId)),
-                blueprint == null ? null : toResponse(blueprint)
+                blueprint == null ? null : toResponse(blueprint),
+                progress.load(playerId)
         );
     }
 

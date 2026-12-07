@@ -115,6 +115,34 @@
       ]
     },
     {
+      "node": "MainButton",
+      "w": 88,
+      "h": 88,
+      "x": 210,
+      "y": 270,
+      "children": [
+        {
+          "node": "MainBg",
+          "img": "ui/public/button_dark",
+          "w": 64,
+          "h": 64,
+          "x": 0,
+          "y": 0,
+          "size_mode": 0
+        },
+        {
+          "label": "MainLabel",
+          "text": "主城",
+          "size": 16,
+          "color": [232, 244, 249, 255],
+          "w": 60,
+          "h": 34,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
       "node": "SpeedButton",
       "w": 88,
       "h": 88,
@@ -290,6 +318,7 @@
     "speedButton": "node:SpeedButton",
     "resetButton": "node:ResetButton",
     "hangarButton": "node:HangarButton",
+    "mainButton": "node:MainButton",
     "manualButton": "node:ManualButton",
     "formationButton": "node:FormationButton",
     "fireButton": "node:FireButton",

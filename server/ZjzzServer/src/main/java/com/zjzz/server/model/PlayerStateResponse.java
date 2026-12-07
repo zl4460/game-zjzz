@@ -10,6 +10,7 @@ public class PlayerStateResponse {
     private final WalletResponse wallet;
     private final Map<String, Integer> inventory;
     private final BlueprintResponse blueprint;
+    private final ProgressResponse progress;
 
     public PlayerStateResponse(
             long id,
@@ -17,7 +18,8 @@ public class PlayerStateResponse {
             String configVersion,
             WalletResponse wallet,
             Map<String, Integer> inventory,
-            BlueprintResponse blueprint
+            BlueprintResponse blueprint,
+            ProgressResponse progress
     ) {
         this.id = id;
         this.nickname = nickname;
@@ -25,6 +27,7 @@ public class PlayerStateResponse {
         this.wallet = wallet;
         this.inventory = inventory;
         this.blueprint = blueprint;
+        this.progress = progress;
     }
 
     public long getId() {
@@ -49,5 +52,9 @@ public class PlayerStateResponse {
 
     public BlueprintResponse getBlueprint() {
         return blueprint;
+    }
+
+    public ProgressResponse getProgress() {
+        return progress;
     }
 }
