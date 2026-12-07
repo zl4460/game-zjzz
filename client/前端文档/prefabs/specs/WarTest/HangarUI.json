@@ -4,10 +4,17 @@
   "height": 750,
   "children": [
     {
+      "node": "Background",
+      "img": "ui/MainUI/main_base_v2",
+      "w": 1334,
+      "h": 750,
+      "size_mode": 0
+    },
+    {
       "node": "HeaderPanel",
       "img": "ui/public/panel_dark",
-      "w": 1080,
-      "h": 92,
+      "w": 980,
+      "h": 78,
       "x": 0,
       "y": 318,
       "size_mode": 0,
@@ -16,23 +23,23 @@
         {
           "label": "TitleLabel",
           "text": "装甲战争  //  机库装配",
-          "size": 28,
+      "size": 23,
           "color": [220, 241, 250, 255],
           "bold": true,
-          "w": 700,
-          "h": 40,
+      "w": 620,
+      "h": 34,
           "x": 0,
           "y": 14
         },
         {
           "label": "BlueprintLabel",
           "text": "P0 标准主机甲",
-          "size": 16,
+      "size": 14,
           "color": [104, 220, 250, 255],
-          "w": 440,
-          "h": 28,
+      "w": 390,
+      "h": 24,
           "x": 0,
-          "y": -22
+      "y": -20
         }
       ]
     },
@@ -46,9 +53,9 @@
     {
       "node": "DetailPanel",
       "img": "ui/public/panel_dark",
-      "w": 500,
-      "h": 430,
-      "x": 290,
+      "w": 430,
+      "h": 400,
+      "x": 320,
       "y": 25,
       "size_mode": 0,
       "sprite_type": 1,
@@ -56,184 +63,184 @@
         {
           "label": "SlotLabel",
           "text": "当前槽位：核心",
-          "size": 19,
+          "size": 16,
           "color": [130, 226, 251, 255],
-          "w": 440,
-          "h": 32,
+          "w": 370,
+          "h": 28,
           "x": 0,
-          "y": 164
+          "y": 150
         },
         {
           "label": "PartLabel",
           "text": "R2 高功率反应堆",
-          "size": 30,
+          "size": 24,
           "color": [244, 249, 251, 255],
           "bold": true,
-          "w": 440,
-          "h": 46,
+          "w": 370,
+          "h": 38,
           "x": 0,
-          "y": 112
+          "y": 102
         },
         {
           "label": "CandidateLabel",
           "text": "2/2",
-          "size": 16,
+          "size": 13,
           "color": [255, 194, 83, 255],
-          "w": 120,
-          "h": 28,
-          "x": 160,
-          "y": 72
+          "w": 90,
+          "h": 24,
+          "x": 135,
+          "y": 68
         },
         {
           "label": "StatsLabel",
           "text": "耐久 430    装甲 34\n重量 142    速度 3.2\n火力 82    能源 32/65",
-          "size": 20,
+          "size": 16,
           "color": [204, 226, 236, 255],
-          "w": 440,
-          "h": 130,
+          "w": 370,
+          "h": 110,
           "x": 0,
-          "y": -4
+          "y": 0
         },
         {
           "label": "ValidationLabel",
           "text": "蓝图合法",
-          "size": 16,
+          "size": 13,
           "color": [125, 232, 183, 255],
-          "w": 440,
-          "h": 40,
+          "w": 370,
+          "h": 32,
           "x": 0,
-          "y": -116
+          "y": -104
         },
         {
           "label": "StatusLabel",
           "text": "",
-          "size": 15,
+          "size": 12,
           "color": [159, 206, 224, 255],
-          "w": 440,
-          "h": 36,
+          "w": 370,
+          "h": 30,
           "x": 0,
-          "y": -164
+          "y": -146
         }
       ]
     },
     {
       "node": "SlotRow",
-      "w": 920,
-      "h": 68,
+      "w": 780,
+      "h": 56,
       "x": 0,
       "y": -236,
       "children": [
         {
           "node": "CoreButton",
           "img": "ui/public/button_dark",
-          "w": 124,
-          "h": 56,
-          "x": -370,
+          "w": 106,
+          "h": 46,
+          "x": -310,
           "y": 0,
           "size_mode": 0,
-          "children": [{"label": "Label", "text": "核心", "size": 17, "color": [230, 242, 247, 255], "w": 110, "h": 34}]
+          "children": [{"label": "Label", "text": "核心", "size": 14, "color": [230, 242, 247, 255], "w": 92, "h": 26}]
         },
         {
           "node": "UpperButton",
           "img": "ui/public/button_dark",
-          "w": 124,
-          "h": 56,
-          "x": -222,
+          "w": 106,
+          "h": 46,
+          "x": -186,
           "y": 0,
           "size_mode": 0,
-          "children": [{"label": "Label", "text": "上身", "size": 17, "color": [230, 242, 247, 255], "w": 110, "h": 34}]
+          "children": [{"label": "Label", "text": "上身", "size": 14, "color": [230, 242, 247, 255], "w": 92, "h": 26}]
         },
         {
           "node": "LowerButton",
           "img": "ui/public/button_dark",
-          "w": 124,
-          "h": 56,
-          "x": -74,
+          "w": 106,
+          "h": 46,
+          "x": -62,
           "y": 0,
           "size_mode": 0,
-          "children": [{"label": "Label", "text": "下身", "size": 17, "color": [230, 242, 247, 255], "w": 110, "h": 34}]
+          "children": [{"label": "Label", "text": "下身", "size": 14, "color": [230, 242, 247, 255], "w": 92, "h": 26}]
         },
         {
           "node": "PrimaryButton",
           "img": "ui/public/button_dark",
-          "w": 124,
-          "h": 56,
-          "x": 74,
+          "w": 106,
+          "h": 46,
+          "x": 62,
           "y": 0,
           "size_mode": 0,
-          "children": [{"label": "Label", "text": "主武器", "size": 17, "color": [230, 242, 247, 255], "w": 110, "h": 34}]
+          "children": [{"label": "Label", "text": "主武器", "size": 14, "color": [230, 242, 247, 255], "w": 92, "h": 26}]
         },
         {
           "node": "SecondaryButton",
           "img": "ui/public/button_dark",
-          "w": 124,
-          "h": 56,
-          "x": 222,
+          "w": 106,
+          "h": 46,
+          "x": 186,
           "y": 0,
           "size_mode": 0,
-          "children": [{"label": "Label", "text": "副武器", "size": 17, "color": [230, 242, 247, 255], "w": 110, "h": 34}]
+          "children": [{"label": "Label", "text": "副武器", "size": 14, "color": [230, 242, 247, 255], "w": 92, "h": 26}]
         },
         {
           "node": "AuxButton",
           "img": "ui/public/button_dark",
-          "w": 124,
-          "h": 56,
-          "x": 370,
+          "w": 106,
+          "h": 46,
+          "x": 310,
           "y": 0,
           "size_mode": 0,
-          "children": [{"label": "Label", "text": "辅助", "size": 17, "color": [230, 242, 247, 255], "w": 110, "h": 34}]
+          "children": [{"label": "Label", "text": "辅助", "size": 14, "color": [230, 242, 247, 255], "w": 92, "h": 26}]
         }
       ]
     },
     {
       "node": "PreviousButton",
       "img": "ui/public/button_blue",
-      "w": 88,
-      "h": 88,
-      "x": -490,
-      "y": -130,
+      "w": 72,
+      "h": 72,
+      "x": -455,
+      "y": -128,
       "size_mode": 0,
-      "children": [{"label": "Label", "text": "上一件", "size": 17, "color": [235, 247, 251, 255], "w": 76, "h": 34}]
+      "children": [{"label": "Label", "text": "上一件", "size": 14, "color": [235, 247, 251, 255], "w": 60, "h": 28}]
     },
     {
       "node": "NextButton",
       "img": "ui/public/button_blue",
-      "w": 88,
-      "h": 88,
-      "x": -170,
-      "y": -130,
+      "w": 72,
+      "h": 72,
+      "x": -205,
+      "y": -128,
       "size_mode": 0,
-      "children": [{"label": "Label", "text": "下一件", "size": 17, "color": [235, 247, 251, 255], "w": 76, "h": 34}]
+      "children": [{"label": "Label", "text": "下一件", "size": 14, "color": [235, 247, 251, 255], "w": 60, "h": 28}]
     },
     {
       "node": "SaveButton",
       "img": "ui/public/button_amber",
-      "w": 150,
-      "h": 72,
-      "x": 310,
+      "w": 128,
+      "h": 58,
+      "x": 330,
       "y": -290,
       "size_mode": 0,
-      "children": [{"label": "Label", "text": "保存蓝图", "size": 19, "color": [255, 246, 225, 255], "bold": true, "w": 130, "h": 38}]
+      "children": [{"label": "Label", "text": "保存蓝图", "size": 16, "color": [255, 246, 225, 255], "bold": true, "w": 108, "h": 30}]
     },
     {
       "node": "BattleButton",
       "img": "ui/public/button_coral",
-      "w": 190,
-      "h": 72,
+      "w": 154,
+      "h": 58,
       "x": 465,
       "y": -290,
       "size_mode": 0,
-      "children": [{"label": "Label", "text": "开始战斗", "size": 20, "color": [255, 248, 235, 255], "bold": true, "w": 160, "h": 38}]
+      "children": [{"label": "Label", "text": "开始战斗", "size": 16, "color": [255, 248, 235, 255], "bold": true, "w": 130, "h": 30}]
     },
     {
       "node": "MainButton",
       "img": "ui/public/button_dark",
-      "w": 150,
-      "h": 72,
+      "w": 118,
+      "h": 58,
       "x": -480,
       "y": -290,
       "size_mode": 0,
-      "children": [{"label": "Label", "text": "返回主城", "size": 18, "color": [225, 239, 246, 255], "w": 130, "h": 38}]
+      "children": [{"label": "Label", "text": "返回主城", "size": 15, "color": [225, 239, 246, 255], "w": 100, "h": 30}]
     }
   ],
   "script": "161c6a29-961b-4a18-a500-22f2ad429ef9",

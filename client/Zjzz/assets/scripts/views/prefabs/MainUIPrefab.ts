@@ -64,6 +64,9 @@ export class MainUIPrefab extends Component {
     arenaButton: Node | null = null;
 
     @property(Node)
+    deployButton: Node | null = null;
+
+    @property(Node)
     repairButton: Node | null = null;
 
     @property(Node)
@@ -112,6 +115,7 @@ export class MainUIPrefab extends Component {
         this.campaignButton?.on(Node.EventType.TOUCH_END, actions.launchCampaign);
         this.expeditionButton?.on(Node.EventType.TOUCH_END, actions.launchExpedition);
         this.arenaButton?.on(Node.EventType.TOUCH_END, actions.openArena);
+        this.deployButton?.on(Node.EventType.TOUCH_END, actions.launchCampaign);
         this.repairButton?.on(Node.EventType.TOUCH_END, actions.repair);
         this.supplyButton?.on(Node.EventType.TOUCH_END, actions.claimSupply);
         this.upgradeButton?.on(Node.EventType.TOUCH_END, actions.upgrade);

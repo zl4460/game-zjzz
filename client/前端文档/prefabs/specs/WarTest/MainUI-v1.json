@@ -1,0 +1,375 @@
+{
+  "name": "MainUI",
+  "width": 1334,
+  "height": 750,
+  "children": [
+    {
+      "node": "Background",
+      "img": "ui/MainUI/main_base",
+      "w": 1334,
+      "h": 750,
+      "size_mode": 0
+    },
+    {
+      "node": "HeaderPanel",
+      "img": "ui/public/panel_dark",
+      "w": 1240,
+      "h": 86,
+      "x": 0,
+      "y": 322,
+      "size_mode": 0,
+      "sprite_type": 1
+    },
+    {
+      "label": "TitleLabel",
+      "text": "装甲战争  //  前线指挥中心",
+      "size": 27,
+      "color": [220, 241, 250, 255],
+      "bold": true,
+      "w": 560,
+      "h": 42,
+      "x": -310,
+      "y": 333
+    },
+    {
+      "label": "CommanderLabel",
+      "text": "开发机师  //  指挥等级 Lv.1",
+      "size": 17,
+      "color": [104, 220, 250, 255],
+      "w": 430,
+      "h": 32,
+      "x": 335,
+      "y": 337
+    },
+    {
+      "label": "WalletLabel",
+      "text": "金属 0   晶体 0   竞技 1000",
+      "size": 16,
+      "color": [255, 202, 98, 255],
+      "w": 430,
+      "h": 28,
+      "x": 335,
+      "y": 307
+    },
+    {
+      "node": "MissionPanel",
+      "img": "ui/public/panel_dark",
+      "w": 390,
+      "h": 500,
+      "x": -445,
+      "y": 45,
+      "size_mode": 0,
+      "sprite_type": 1,
+      "children": [
+        {
+          "label": "SectionLabel",
+          "text": "作战终端  //  CHAPTER 01",
+          "size": 19,
+          "color": [105, 221, 251, 255],
+          "bold": true,
+          "w": 340,
+          "h": 34,
+          "x": 0,
+          "y": 207
+        },
+        {
+          "label": "MissionLabel",
+          "text": "下一目标：突破废土中继站",
+          "size": 17,
+          "color": [241, 247, 250, 255],
+          "w": 340,
+          "h": 54,
+          "x": 0,
+          "y": 156
+        },
+        {
+          "label": "PathLabel",
+          "text": "公路检查站  >  废土中继站  >  异步竞技",
+          "size": 14,
+          "color": [158, 200, 217, 255],
+          "w": 340,
+          "h": 48,
+          "x": 0,
+          "y": 103
+        },
+        {
+          "node": "CampaignButton",
+          "img": "ui/public/button_blue",
+          "w": 300,
+          "h": 64,
+          "x": 0,
+          "y": 38,
+          "size_mode": 0,
+          "children": [
+            {"label": "Label", "text": "主战役  公路检查站", "size": 18, "color": [235, 247, 251, 255], "w": 270, "h": 38}
+          ]
+        },
+        {
+          "node": "ExpeditionButton",
+          "img": "ui/public/button_amber",
+          "w": 300,
+          "h": 64,
+          "x": 0,
+          "y": -34,
+          "size_mode": 0,
+          "children": [
+            {"label": "Label", "text": "探索  废土中继站", "size": 18, "color": [255, 246, 225, 255], "w": 270, "h": 38}
+          ]
+        },
+        {
+          "node": "ArenaButton",
+          "img": "ui/public/button_coral",
+          "w": 300,
+          "h": 64,
+          "x": 0,
+          "y": -106,
+          "size_mode": 0,
+          "children": [
+            {"label": "Label", "text": "异步竞技  匹配对手", "size": 18, "color": [255, 248, 235, 255], "w": 270, "h": 38}
+          ]
+        },
+        {
+          "label": "TipLabel",
+          "text": "每次作战会消耗主机甲完整度\n胜利提升经验、资源和竞技分",
+          "size": 14,
+          "color": [169, 199, 211, 255],
+          "w": 330,
+          "h": 68,
+          "x": 0,
+          "y": -190
+        }
+      ]
+    },
+    {
+      "node": "ServicePanel",
+      "img": "ui/public/panel_dark",
+      "w": 350,
+      "h": 300,
+      "x": 465,
+      "y": 120,
+      "size_mode": 0,
+      "sprite_type": 1,
+      "children": [
+        {
+          "label": "SectionLabel",
+          "text": "基地保障  //  MAINTENANCE",
+          "size": 18,
+          "color": [105, 221, 251, 255],
+          "bold": true,
+          "w": 300,
+          "h": 32,
+          "x": 0,
+          "y": 112
+        },
+        {
+          "label": "HullLabel",
+          "text": "主机甲完整度 100%",
+          "size": 16,
+          "color": [127, 232, 185, 255],
+          "w": 290,
+          "h": 30,
+          "x": 0,
+          "y": 76
+        },
+        {
+          "node": "RepairButton",
+          "img": "ui/public/button_blue",
+          "w": 270,
+          "h": 54,
+          "x": 0,
+          "y": 20,
+          "size_mode": 0,
+          "children": [
+            {"label": "Label", "text": "维修主机甲", "size": 17, "color": [235, 247, 251, 255], "w": 240, "h": 32}
+          ]
+        },
+        {
+          "node": "SupplyButton",
+          "img": "ui/public/button_amber",
+          "w": 270,
+          "h": 54,
+          "x": 0,
+          "y": -44,
+          "size_mode": 0,
+          "children": [
+            {"label": "Label", "text": "领取资源补给", "size": 17, "color": [255, 246, 225, 255], "w": 240, "h": 32}
+          ]
+        },
+        {
+          "node": "UpgradeButton",
+          "img": "ui/public/button_coral",
+          "w": 270,
+          "h": 54,
+          "x": 0,
+          "y": -108,
+          "size_mode": 0,
+          "children": [
+            {"label": "Label", "text": "升级指挥核心", "size": 17, "color": [255, 248, 235, 255], "w": 240, "h": 32}
+          ]
+        }
+      ]
+    },
+    {
+      "node": "HangarButton",
+      "img": "ui/public/button_dark",
+      "w": 250,
+      "h": 68,
+      "x": 465,
+      "y": -90,
+      "size_mode": 0,
+      "children": [
+        {"label": "Label", "text": "进入机库装配", "size": 18, "color": [235, 247, 251, 255], "w": 220, "h": 38}
+      ]
+    },
+    {
+      "node": "ProgressPanel",
+      "img": "ui/public/panel_dark",
+      "w": 1160,
+      "h": 94,
+      "x": 0,
+      "y": -302,
+      "size_mode": 0,
+      "sprite_type": 1,
+      "children": [
+        {
+          "label": "ProgressLabel",
+          "text": "主线推进 0%   XP 0/180",
+          "size": 15,
+          "color": [208, 230, 239, 255],
+          "w": 1080,
+          "h": 26,
+          "x": 0,
+          "y": 26
+        },
+        {
+          "node": "MainProgressTrack",
+          "img": "ui/public/panel_dark",
+          "w": 1040,
+          "h": 18,
+          "x": 0,
+          "y": 0,
+          "size_mode": 0,
+          "sprite_type": 1,
+          "progress_bar": true,
+          "total_length": 1040,
+          "bar_sprite_key": "ProgressPanel/MainProgressTrack/MainProgressFill",
+          "children": [
+            {
+              "node": "MainProgressFill",
+              "img": "ui/public/bar_white",
+              "w": 1036,
+              "h": 12,
+              "x": 0,
+              "y": 0,
+              "size_mode": 0
+            }
+          ]
+        },
+        {
+          "label": "StatusLabel",
+          "text": "正在连接基地服务...",
+          "size": 14,
+          "color": [164, 199, 213, 255],
+          "w": 1080,
+          "h": 26,
+          "x": 0,
+          "y": -28
+        }
+      ]
+    },
+    {
+      "node": "ArenaPanel",
+      "active": false,
+      "img": "ui/public/panel_alert",
+      "w": 860,
+      "h": 300,
+      "x": 0,
+      "y": 15,
+      "size_mode": 0,
+      "sprite_type": 1,
+      "children": [
+        {
+          "label": "ArenaTitle",
+          "text": "异步竞技  //  选择防守机师",
+          "size": 22,
+          "color": [255, 219, 151, 255],
+          "bold": true,
+          "w": 760,
+          "h": 38,
+          "x": 0,
+          "y": 112
+        },
+        {
+          "node": "Opponent1Button",
+          "img": "ui/public/button_dark",
+          "w": 250,
+          "h": 120,
+          "x": -270,
+          "y": -12,
+          "size_mode": 0,
+          "children": [
+            {"label": "Opponent1Label", "text": "边境哨兵", "size": 17, "color": [228, 241, 247, 255], "w": 220, "h": 88}
+          ]
+        },
+        {
+          "node": "Opponent2Button",
+          "img": "ui/public/button_dark",
+          "w": 250,
+          "h": 120,
+          "x": 0,
+          "y": -12,
+          "size_mode": 0,
+          "children": [
+            {"label": "Opponent2Label", "text": "重锤工坊", "size": 17, "color": [228, 241, 247, 255], "w": 220, "h": 88}
+          ]
+        },
+        {
+          "node": "Opponent3Button",
+          "img": "ui/public/button_dark",
+          "w": 250,
+          "h": 120,
+          "x": 270,
+          "y": -12,
+          "size_mode": 0,
+          "children": [
+            {"label": "Opponent3Label", "text": "雷暴机群", "size": 17, "color": [228, 241, 247, 255], "w": 220, "h": 88}
+          ]
+        },
+        {
+          "label": "ArenaTip",
+          "text": "对手由防守快照生成，战斗奖励由服务端幂等签发",
+          "size": 14,
+          "color": [174, 205, 217, 255],
+          "w": 700,
+          "h": 30,
+          "x": 0,
+          "y": -108
+        }
+      ]
+    }
+  ],
+  "script": "7eafd618-31b2-4ef0-addb-4579df66b202",
+  "script_props": {
+    "commanderLabel": "comp:CommanderLabel:Label",
+    "walletLabel": "comp:WalletLabel:Label",
+    "hullLabel": "comp:ServicePanel/HullLabel:Label",
+    "progressLabel": "comp:ProgressPanel/ProgressLabel:Label",
+    "missionLabel": "comp:MissionPanel/MissionLabel:Label",
+    "statusLabel": "comp:ProgressPanel/StatusLabel:Label",
+    "mainProgressBar": "comp:ProgressPanel/MainProgressTrack:ProgressBar",
+    "hangarButton": "node:HangarButton",
+    "campaignButton": "node:MissionPanel/CampaignButton",
+    "expeditionButton": "node:MissionPanel/ExpeditionButton",
+    "arenaButton": "node:MissionPanel/ArenaButton",
+    "repairButton": "node:ServicePanel/RepairButton",
+    "supplyButton": "node:ServicePanel/SupplyButton",
+    "upgradeButton": "node:ServicePanel/UpgradeButton",
+    "arenaPanel": "node:ArenaPanel",
+    "opponent1Button": "node:ArenaPanel/Opponent1Button",
+    "opponent2Button": "node:ArenaPanel/Opponent2Button",
+    "opponent3Button": "node:ArenaPanel/Opponent3Button",
+    "opponent1Label": "comp:ArenaPanel/Opponent1Button/Opponent1Label:Label",
+    "opponent2Label": "comp:ArenaPanel/Opponent2Button/Opponent2Label:Label",
+    "opponent3Label": "comp:ArenaPanel/Opponent3Button/Opponent3Label:Label"
+  }
+}

@@ -136,6 +136,7 @@ export class WarHUDPrefab extends Component {
         this.bindPressFeedback(this.speedButton);
         this.bindPressFeedback(this.resetButton);
         this.bindPressFeedback(this.hangarButton);
+        this.bindPressFeedback(this.mainButton);
         this.bindPressFeedback(this.manualButton);
         this.bindPressFeedback(this.formationButton);
         this.pauseButton?.on(Node.EventType.TOUCH_END, actions.togglePause);
@@ -166,6 +167,7 @@ export class WarHUDPrefab extends Component {
         this.shiftX(this.resetButton, controlShift);
         this.shiftX(this.speedButton, controlShift);
         this.shiftX(this.hangarButton, controlShift);
+        this.shiftX(this.mainButton, controlShift);
         this.shiftX(this.pauseButton, controlShift);
 
         const statusPanel = this.node.getChildByName('TopStatusPanel');
@@ -176,6 +178,9 @@ export class WarHUDPrefab extends Component {
             this.initialPositionOf(this.hangarButton).x
                 + controlShift
                 - this.halfWidthOf(this.hangarButton),
+            this.initialPositionOf(this.mainButton).x
+                + controlShift
+                - this.halfWidthOf(this.mainButton),
         );
         const statusPanelHalfWidth = this.halfWidthOf(statusPanel);
         const statusX = Math.min(

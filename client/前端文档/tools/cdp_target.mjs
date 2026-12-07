@@ -4,14 +4,18 @@ const [port, targetText, command, argument = ''] = process.argv.slice(2);
 if (!port || !targetText || !command) {
     throw new Error(
         '用法：node cdp_target.mjs <port> <target-url-fragment> '
-        + '<eval|open|screenshot|reload-logs|viewport> [argument]',
+        + '<eval|open|screenshot|reload-logs|viewport|click-point> [argument]',
     );
 }
 
 const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-const page = targets.filter(
-    (target) => target.type === 'page' && target.url.includes(targetText),
-).at(-1);
+const page = targetText.startsWith('id:')
+    ? targets.find(
+        (target) => target.type === 'page' && target.id === targetText.slice(3),
+    )
+    : targets.filter(
+        (target) => target.type === 'page' && target.url.includes(targetText),
+    ).at(-1);
 if (!page) {
     throw new Error(`未找到包含 ${targetText} 的页面`);
 }
@@ -116,6 +120,22 @@ if (command === 'eval') {
         mobile: false,
     });
     await send('Page.reload', { ignoreCache: false });
+} else if (command === 'click-point') {
+    const [x, y] = argument.split(',').map(Number);
+    await send('Input.dispatchMouseEvent', {
+        type: 'mousePressed',
+        x,
+        y,
+        button: 'left',
+        clickCount: 1,
+    });
+    await send('Input.dispatchMouseEvent', {
+        type: 'mouseReleased',
+        x,
+        y,
+        button: 'left',
+        clickCount: 1,
+    });
 } else {
     throw new Error(`未知命令：${command}`);
 }

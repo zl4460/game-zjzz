@@ -6,52 +6,52 @@
     {
       "node": "TopStatusPanel",
       "img": "ui/public/panel_dark",
-      "w": 620,
-      "h": 118,
+      "w": 440,
+      "h": 76,
       "x": 0,
-      "y": 270,
+      "y": 282,
       "size_mode": 0,
       "sprite_type": 1
     },
     {
       "label": "TitleLabel",
       "text": "装甲战争  //  WAR TEST",
-      "size": 27,
+      "size": 20,
       "color": [224, 240, 246, 255],
       "bold": true,
-      "w": 560,
-      "h": 40,
+      "w": 400,
+      "h": 32,
       "x": 0,
-      "y": 292
+      "y": 297
     },
     {
       "label": "StatsLabel",
       "text": "玩家 62    电脑 62",
-      "size": 19,
+      "size": 14,
       "color": [101, 219, 250, 255],
       "bold": true,
-      "w": 520,
-      "h": 30,
+      "w": 390,
+      "h": 24,
       "x": 0,
-      "y": 250
+      "y": 270
     },
     {
       "node": "DebugPanel",
       "img": "ui/public/panel_dark",
-      "w": 326,
-      "h": 154,
-      "x": -474,
-      "y": 220,
+      "w": 228,
+      "h": 104,
+      "x": -545,
+      "y": 248,
       "size_mode": 0,
       "sprite_type": 1,
       "children": [
         {
           "label": "DebugLabel",
           "text": "FPS 60.0  DRAW 0  TICK 0\nTIME 0.0s  SPEED 1x\nPROJECTILES 0\nPOOL PROJ FREE 96  FX 0/128",
-          "size": 14,
+          "size": 11,
           "color": [206, 228, 239, 255],
-          "w": 282,
-          "h": 124,
+          "w": 200,
+          "h": 84,
           "x": 0,
           "y": -4,
           "align": 0
@@ -60,16 +60,16 @@
     },
     {
       "node": "PauseButton",
-      "w": 88,
-      "h": 88,
-      "x": 382,
-      "y": 270,
+      "w": 64,
+      "h": 64,
+      "x": 300,
+      "y": 282,
       "children": [
         {
           "node": "PauseBg",
           "img": "ui/public/button_dark",
-          "w": 64,
-          "h": 64,
+          "w": 54,
+          "h": 54,
           "x": 0,
           "y": 0,
           "size_mode": 0
@@ -77,10 +77,10 @@
         {
           "label": "PauseLabel",
           "text": "暂停",
-          "size": 16,
+          "size": 13,
           "color": [232, 244, 249, 255],
-          "w": 60,
-          "h": 34,
+          "w": 50,
+          "h": 26,
           "x": 0,
           "y": 0
         }
@@ -88,16 +88,16 @@
     },
     {
       "node": "HangarButton",
-      "w": 88,
-      "h": 88,
-      "x": 296,
-      "y": 270,
+      "w": 64,
+      "h": 64,
+      "x": 242,
+      "y": 282,
       "children": [
         {
           "node": "HangarBg",
           "img": "ui/public/button_dark",
-          "w": 64,
-          "h": 64,
+          "w": 54,
+          "h": 54,
           "x": 0,
           "y": 0,
           "size_mode": 0
@@ -105,10 +105,10 @@
         {
           "label": "HangarLabel",
           "text": "机库",
-          "size": 16,
+          "size": 13,
           "color": [232, 244, 249, 255],
-          "w": 60,
-          "h": 34,
+          "w": 50,
+          "h": 26,
           "x": 0,
           "y": 0
         }
@@ -116,16 +116,16 @@
     },
     {
       "node": "MainButton",
-      "w": 88,
-      "h": 88,
-      "x": 210,
-      "y": 270,
+      "w": 64,
+      "h": 64,
+      "x": 184,
+      "y": 282,
       "children": [
         {
           "node": "MainBg",
           "img": "ui/public/button_dark",
-          "w": 64,
-          "h": 64,
+          "w": 54,
+          "h": 54,
           "x": 0,
           "y": 0,
           "size_mode": 0
@@ -133,10 +133,10 @@
         {
           "label": "MainLabel",
           "text": "主城",
-          "size": 16,
+          "size": 13,
           "color": [232, 244, 249, 255],
-          "w": 60,
-          "h": 34,
+          "w": 50,
+          "h": 26,
           "x": 0,
           "y": 0
         }
@@ -144,16 +144,16 @@
     },
     {
       "node": "SpeedButton",
-      "w": 88,
-      "h": 88,
-      "x": 468,
-      "y": 270,
+      "w": 64,
+      "h": 64,
+      "x": 358,
+      "y": 282,
       "children": [
         {
           "node": "SpeedBg",
           "img": "ui/public/button_amber",
-          "w": 64,
-          "h": 64,
+          "w": 54,
+          "h": 54,
           "x": 0,
           "y": 0,
           "size_mode": 0
@@ -161,10 +161,10 @@
         {
           "label": "SpeedLabel",
           "text": "1x",
-          "size": 19,
+          "size": 15,
           "color": [232, 244, 249, 255],
-          "w": 60,
-          "h": 34,
+          "w": 50,
+          "h": 26,
           "x": 0,
           "y": 0
         }
@@ -172,16 +172,16 @@
     },
     {
       "node": "ResetButton",
-      "w": 88,
-      "h": 88,
-      "x": 554,
-      "y": 270,
+      "w": 64,
+      "h": 64,
+      "x": 416,
+      "y": 282,
       "children": [
         {
           "node": "ResetBg",
           "img": "ui/public/button_blue",
-          "w": 64,
-          "h": 64,
+          "w": 54,
+          "h": 54,
           "x": 0,
           "y": 0,
           "size_mode": 0
@@ -189,10 +189,10 @@
         {
           "label": "ResetLabel",
           "text": "重开",
-          "size": 16,
+          "size": 13,
           "color": [232, 244, 249, 255],
-          "w": 60,
-          "h": 34,
+          "w": 50,
+          "h": 26,
           "x": 0,
           "y": 0
         }
@@ -201,19 +201,19 @@
     {
       "node": "ManualButton",
       "img": "ui/public/button_blue",
-      "w": 88,
-      "h": 88,
-      "x": -610,
-      "y": -34,
+      "w": 70,
+      "h": 64,
+      "x": -612,
+      "y": -28,
       "size_mode": 0,
       "children": [
         {
           "label": "ManualLabel",
           "text": "手动",
-          "size": 18,
+          "size": 14,
           "color": [232, 244, 249, 255],
-          "w": 76,
-          "h": 38,
+          "w": 58,
+          "h": 28,
           "x": 0,
           "y": 0
         }
@@ -222,19 +222,19 @@
     {
       "node": "FormationButton",
       "img": "ui/public/button_blue",
-      "w": 88,
-      "h": 88,
-      "x": -500,
-      "y": -34,
+      "w": 70,
+      "h": 64,
+      "x": -530,
+      "y": -28,
       "size_mode": 0,
       "children": [
         {
           "label": "FormationLabel",
           "text": "跟随",
-          "size": 18,
+          "size": 14,
           "color": [232, 244, 249, 255],
-          "w": 76,
-          "h": 38,
+          "w": 58,
+          "h": 28,
           "x": 0,
           "y": 0
         }
@@ -242,28 +242,28 @@
     },
     {
       "node": "JoystickAnchor",
-      "w": 230,
-      "h": 230,
-      "x": -458,
-      "y": -190
+      "w": 190,
+      "h": 190,
+      "x": -482,
+      "y": -208
     },
     {
       "node": "FireButton",
       "img": "ui/public/button_coral",
-      "w": 150,
-      "h": 150,
-      "x": 526,
-      "y": -190,
+      "w": 126,
+      "h": 126,
+      "x": 535,
+      "y": -204,
       "size_mode": 0,
       "children": [
         {
           "label": "FireLabel",
           "text": "开火",
-          "size": 24,
+          "size": 20,
           "color": [255, 248, 235, 255],
           "bold": true,
-          "w": 126,
-          "h": 42,
+          "w": 100,
+          "h": 34,
           "x": 0,
           "y": 0
         }
@@ -272,18 +272,18 @@
     {
       "label": "StatusLabel",
       "text": "拖动左侧摇杆移动玩家主机甲，按住右侧按钮开火",
-      "size": 15,
+      "size": 12,
       "color": [183, 210, 222, 255],
-      "w": 960,
-      "h": 30,
+      "w": 760,
+      "h": 24,
       "x": 0,
-      "y": -316
+      "y": -325
     },
     {
       "node": "ResultPanel",
       "img": "ui/public/panel_alert",
-      "w": 760,
-      "h": 330,
+      "w": 620,
+      "h": 270,
       "x": 0,
       "y": 0,
       "size_mode": 0,
@@ -293,10 +293,10 @@
         {
           "label": "ResultLabel",
           "text": "玩家方胜利",
-          "size": 30,
+          "size": 23,
           "color": [232, 246, 252, 255],
-          "w": 650,
-          "h": 250,
+          "w": 540,
+          "h": 200,
           "x": 0,
           "y": 0
         }

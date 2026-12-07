@@ -395,6 +395,7 @@ for (const property of [
     'campaignButton',
     'expeditionButton',
     'arenaButton',
+    'deployButton',
     'repairButton',
     'supplyButton',
     'upgradeButton',
@@ -409,7 +410,7 @@ const mainProgress = mainUi.find(
     (object) => object.__type__ === 'cc.ProgressBar',
 );
 assert.ok(mainProgress?._barSprite, 'MainUI 主进度条未绑定 barSprite');
-assert.equal(mainProgress._totalLength, 1040, 'MainUI 主进度条长度错误');
+assert.equal(mainProgress._totalLength, 900, 'MainUI 主进度条长度错误');
 
 const projectileCode = await readFile(
     path.join(clientRoot, 'assets/scripts/views/ProjectileView.ts'),

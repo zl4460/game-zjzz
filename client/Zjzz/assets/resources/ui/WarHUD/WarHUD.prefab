@@ -243,7 +243,7 @@
   "_lpos": {
    "__type__": "cc.Vec3",
    "x": 0,
-   "y": 270,
+   "y": 282,
    "z": 0
   },
   "_lrot": {
@@ -279,8 +279,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 620,
-   "height": 118
+   "width": 440,
+   "height": 76
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -374,7 +374,7 @@
   "_lpos": {
    "__type__": "cc.Vec3",
    "x": 0,
-   "y": 292,
+   "y": 297,
    "z": 0
   },
   "_lrot": {
@@ -410,8 +410,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 560,
-   "height": 40
+   "width": 400,
+   "height": 32
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -456,10 +456,10 @@
   "_string": "装甲战争  //  WAR TEST",
   "_horizontalAlign": 1,
   "_verticalAlign": 1,
-  "_actualFontSize": 27,
-  "_fontSize": 27,
+  "_actualFontSize": 20,
+  "_fontSize": 20,
   "_fontFamily": "Arial",
-  "_lineHeight": 32,
+  "_lineHeight": 24,
   "_overflow": 0,
   "_enableWrapText": false,
   "_font": null,
@@ -504,7 +504,7 @@
   "_lpos": {
    "__type__": "cc.Vec3",
    "x": 0,
-   "y": 250,
+   "y": 270,
    "z": 0
   },
   "_lrot": {
@@ -540,8 +540,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 520,
-   "height": 30
+   "width": 390,
+   "height": 24
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -586,10 +586,10 @@
   "_string": "玩家 62    电脑 62",
   "_horizontalAlign": 1,
   "_verticalAlign": 1,
-  "_actualFontSize": 19,
-  "_fontSize": 19,
+  "_actualFontSize": 14,
+  "_fontSize": 14,
   "_fontFamily": "Arial",
-  "_lineHeight": 22,
+  "_lineHeight": 16,
   "_overflow": 0,
   "_enableWrapText": false,
   "_font": null,
@@ -637,8 +637,8 @@
   },
   "_lpos": {
    "__type__": "cc.Vec3",
-   "x": -474,
-   "y": 220,
+   "x": -545,
+   "y": 248,
    "z": 0
   },
   "_lrot": {
@@ -674,8 +674,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 326,
-   "height": 154
+   "width": 228,
+   "height": 104
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -805,8 +805,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 282,
-   "height": 124
+   "width": 200,
+   "height": 84
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -851,10 +851,10 @@
   "_string": "FPS 60.0  DRAW 0  TICK 0\nTIME 0.0s  SPEED 1x\nPROJECTILES 0\nPOOL PROJ FREE 96  FX 0/128",
   "_horizontalAlign": 0,
   "_verticalAlign": 1,
-  "_actualFontSize": 14,
-  "_fontSize": 14,
+  "_actualFontSize": 11,
+  "_fontSize": 11,
   "_fontFamily": "Arial",
-  "_lineHeight": 16,
+  "_lineHeight": 13,
   "_overflow": 0,
   "_enableWrapText": false,
   "_font": null,
@@ -902,8 +902,8 @@
   },
   "_lpos": {
    "__type__": "cc.Vec3",
-   "x": 382,
-   "y": 270,
+   "x": 300,
+   "y": 282,
    "z": 0
   },
   "_lrot": {
@@ -939,8 +939,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 88,
-   "height": 88
+   "width": 64,
+   "height": 64
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -1026,8 +1026,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 64,
-   "height": 64
+   "width": 54,
+   "height": 54
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -1157,8 +1157,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 60,
-   "height": 34
+   "width": 50,
+   "height": 26
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -1203,10 +1203,10 @@
   "_string": "暂停",
   "_horizontalAlign": 1,
   "_verticalAlign": 1,
-  "_actualFontSize": 16,
-  "_fontSize": 16,
+  "_actualFontSize": 13,
+  "_fontSize": 13,
   "_fontFamily": "Arial",
-  "_lineHeight": 19,
+  "_lineHeight": 15,
   "_overflow": 0,
   "_enableWrapText": false,
   "_font": null,
@@ -1254,8 +1254,8 @@
   },
   "_lpos": {
    "__type__": "cc.Vec3",
-   "x": 296,
-   "y": 270,
+   "x": 242,
+   "y": 282,
    "z": 0
   },
   "_lrot": {
@@ -1291,8 +1291,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 88,
-   "height": 88
+   "width": 64,
+   "height": 64
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -1378,8 +1378,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 64,
-   "height": 64
+   "width": 54,
+   "height": 54
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -1509,8 +1509,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 60,
-   "height": 34
+   "width": 50,
+   "height": 26
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -1555,10 +1555,10 @@
   "_string": "机库",
   "_horizontalAlign": 1,
   "_verticalAlign": 1,
-  "_actualFontSize": 16,
-  "_fontSize": 16,
+  "_actualFontSize": 13,
+  "_fontSize": 13,
   "_fontFamily": "Arial",
-  "_lineHeight": 19,
+  "_lineHeight": 15,
   "_overflow": 0,
   "_enableWrapText": false,
   "_font": null,
@@ -1606,8 +1606,8 @@
   },
   "_lpos": {
    "__type__": "cc.Vec3",
-   "x": 210,
-   "y": 270,
+   "x": 184,
+   "y": 282,
    "z": 0
   },
   "_lrot": {
@@ -1643,8 +1643,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 88,
-   "height": 88
+   "width": 64,
+   "height": 64
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -1730,8 +1730,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 64,
-   "height": 64
+   "width": 54,
+   "height": 54
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -1861,8 +1861,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 60,
-   "height": 34
+   "width": 50,
+   "height": 26
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -1907,10 +1907,10 @@
   "_string": "主城",
   "_horizontalAlign": 1,
   "_verticalAlign": 1,
-  "_actualFontSize": 16,
-  "_fontSize": 16,
+  "_actualFontSize": 13,
+  "_fontSize": 13,
   "_fontFamily": "Arial",
-  "_lineHeight": 19,
+  "_lineHeight": 15,
   "_overflow": 0,
   "_enableWrapText": false,
   "_font": null,
@@ -1958,8 +1958,8 @@
   },
   "_lpos": {
    "__type__": "cc.Vec3",
-   "x": 468,
-   "y": 270,
+   "x": 358,
+   "y": 282,
    "z": 0
   },
   "_lrot": {
@@ -1995,8 +1995,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 88,
-   "height": 88
+   "width": 64,
+   "height": 64
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -2082,8 +2082,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 64,
-   "height": 64
+   "width": 54,
+   "height": 54
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -2213,8 +2213,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 60,
-   "height": 34
+   "width": 50,
+   "height": 26
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -2259,10 +2259,10 @@
   "_string": "1x",
   "_horizontalAlign": 1,
   "_verticalAlign": 1,
-  "_actualFontSize": 19,
-  "_fontSize": 19,
+  "_actualFontSize": 15,
+  "_fontSize": 15,
   "_fontFamily": "Arial",
-  "_lineHeight": 22,
+  "_lineHeight": 18,
   "_overflow": 0,
   "_enableWrapText": false,
   "_font": null,
@@ -2310,8 +2310,8 @@
   },
   "_lpos": {
    "__type__": "cc.Vec3",
-   "x": 554,
-   "y": 270,
+   "x": 416,
+   "y": 282,
    "z": 0
   },
   "_lrot": {
@@ -2347,8 +2347,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 88,
-   "height": 88
+   "width": 64,
+   "height": 64
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -2434,8 +2434,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 64,
-   "height": 64
+   "width": 54,
+   "height": 54
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -2565,8 +2565,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 60,
-   "height": 34
+   "width": 50,
+   "height": 26
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -2611,10 +2611,10 @@
   "_string": "重开",
   "_horizontalAlign": 1,
   "_verticalAlign": 1,
-  "_actualFontSize": 16,
-  "_fontSize": 16,
+  "_actualFontSize": 13,
+  "_fontSize": 13,
   "_fontFamily": "Arial",
-  "_lineHeight": 19,
+  "_lineHeight": 15,
   "_overflow": 0,
   "_enableWrapText": false,
   "_font": null,
@@ -2662,8 +2662,8 @@
   },
   "_lpos": {
    "__type__": "cc.Vec3",
-   "x": -610,
-   "y": -34,
+   "x": -612,
+   "y": -28,
    "z": 0
   },
   "_lrot": {
@@ -2699,8 +2699,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 88,
-   "height": 88
+   "width": 70,
+   "height": 64
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -2830,8 +2830,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 76,
-   "height": 38
+   "width": 58,
+   "height": 28
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -2876,10 +2876,10 @@
   "_string": "手动",
   "_horizontalAlign": 1,
   "_verticalAlign": 1,
-  "_actualFontSize": 18,
-  "_fontSize": 18,
+  "_actualFontSize": 14,
+  "_fontSize": 14,
   "_fontFamily": "Arial",
-  "_lineHeight": 21,
+  "_lineHeight": 16,
   "_overflow": 0,
   "_enableWrapText": false,
   "_font": null,
@@ -2927,8 +2927,8 @@
   },
   "_lpos": {
    "__type__": "cc.Vec3",
-   "x": -500,
-   "y": -34,
+   "x": -530,
+   "y": -28,
    "z": 0
   },
   "_lrot": {
@@ -2964,8 +2964,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 88,
-   "height": 88
+   "width": 70,
+   "height": 64
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -3095,8 +3095,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 76,
-   "height": 38
+   "width": 58,
+   "height": 28
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -3141,10 +3141,10 @@
   "_string": "跟随",
   "_horizontalAlign": 1,
   "_verticalAlign": 1,
-  "_actualFontSize": 18,
-  "_fontSize": 18,
+  "_actualFontSize": 14,
+  "_fontSize": 14,
   "_fontFamily": "Arial",
-  "_lineHeight": 21,
+  "_lineHeight": 16,
   "_overflow": 0,
   "_enableWrapText": false,
   "_font": null,
@@ -3185,8 +3185,8 @@
   },
   "_lpos": {
    "__type__": "cc.Vec3",
-   "x": -458,
-   "y": -190,
+   "x": -482,
+   "y": -208,
    "z": 0
   },
   "_lrot": {
@@ -3222,8 +3222,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 230,
-   "height": 230
+   "width": 190,
+   "height": 190
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -3276,8 +3276,8 @@
   },
   "_lpos": {
    "__type__": "cc.Vec3",
-   "x": 526,
-   "y": -190,
+   "x": 535,
+   "y": -204,
    "z": 0
   },
   "_lrot": {
@@ -3313,8 +3313,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 150,
-   "height": 150
+   "width": 126,
+   "height": 126
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -3444,8 +3444,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 126,
-   "height": 42
+   "width": 100,
+   "height": 34
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -3490,10 +3490,10 @@
   "_string": "开火",
   "_horizontalAlign": 1,
   "_verticalAlign": 1,
-  "_actualFontSize": 24,
-  "_fontSize": 24,
+  "_actualFontSize": 20,
+  "_fontSize": 20,
   "_fontFamily": "Arial",
-  "_lineHeight": 28,
+  "_lineHeight": 24,
   "_overflow": 0,
   "_enableWrapText": false,
   "_font": null,
@@ -3538,7 +3538,7 @@
   "_lpos": {
    "__type__": "cc.Vec3",
    "x": 0,
-   "y": -316,
+   "y": -325,
    "z": 0
   },
   "_lrot": {
@@ -3574,8 +3574,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 960,
-   "height": 30
+   "width": 760,
+   "height": 24
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -3620,10 +3620,10 @@
   "_string": "拖动左侧摇杆移动玩家主机甲，按住右侧按钮开火",
   "_horizontalAlign": 1,
   "_verticalAlign": 1,
-  "_actualFontSize": 15,
-  "_fontSize": 15,
+  "_actualFontSize": 12,
+  "_fontSize": 12,
   "_fontFamily": "Arial",
-  "_lineHeight": 18,
+  "_lineHeight": 14,
   "_overflow": 0,
   "_enableWrapText": false,
   "_font": null,
@@ -3708,8 +3708,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 760,
-   "height": 330
+   "width": 620,
+   "height": 270
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -3839,8 +3839,8 @@
   "_enabled": true,
   "_contentSize": {
    "__type__": "cc.Size",
-   "width": 650,
-   "height": 250
+   "width": 540,
+   "height": 200
   },
   "_anchorPoint": {
    "__type__": "cc.Vec2",
@@ -3885,10 +3885,10 @@
   "_string": "玩家方胜利",
   "_horizontalAlign": 1,
   "_verticalAlign": 1,
-  "_actualFontSize": 30,
-  "_fontSize": 30,
+  "_actualFontSize": 23,
+  "_fontSize": 23,
   "_fontFamily": "Arial",
-  "_lineHeight": 36,
+  "_lineHeight": 27,
   "_overflow": 0,
   "_enableWrapText": false,
   "_font": null,

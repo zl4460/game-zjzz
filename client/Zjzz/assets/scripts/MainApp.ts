@@ -17,12 +17,13 @@ import {
     StageSelectionStore,
 } from './managers/StageSelectionStore';
 import {
-    ArenaOpponent,
     DEFAULT_PROGRESS,
-    ServerProgress,
 } from './models/P1Model';
-import { ServerPlayerState, ServerWallet } from './models/ServerModel';
+import type { ArenaOpponent } from './models/P1Model';
+import type { ServerProgress } from './models/P1Model';
+import type { ServerPlayerState, ServerWallet } from './models/ServerModel';
 import { MainUIPrefab } from './views/prefabs/MainUIPrefab';
+import type { BlueprintSelection } from './models/BlueprintModel';
 
 const { ccclass } = _decorator;
 
@@ -31,6 +32,21 @@ const P1_STAGE = {
     displayName: '废土中继站',
 } as const;
 
+const DEFAULT_SELECTION: BlueprintSelection = {
+    core: 'core-r2',
+    upper: 'upper-heavy',
+    lower: 'lower-track',
+    primaryWeapon: 'weapon-cannon',
+    secondaryWeapon: 'weapon-missile',
+    aux: 'aux-repair',
+};
+
+interface CommanderView {
+    applyPartAppearance(selection: BlueprintSelection): void;
+    setHealth(ratio: number): void;
+    setFacing(radians: number): void;
+}
+
 @ccclass('MainApp')
 export class MainApp extends Component {
     private network: NetworkManager | null = null;
@@ -38,6 +54,9 @@ export class MainApp extends Component {
     private state: ServerPlayerState | null = null;
     private wallet: ServerWallet = { metal: 0, crystal: 0, version: 0 };
     private progress: ServerProgress = { ...DEFAULT_PROGRESS };
+    private commander: CommanderView | null = null;
+    private commanderNode: Node | null = null;
+    private idleElapsed = 0;
 
     onLoad(): void {
         view.setDesignResolutionSize(1334, 750, ResolutionPolicy.FIXED_HEIGHT);
@@ -49,9 +68,23 @@ export class MainApp extends Component {
         });
     }
 
+    update(deltaSeconds: number): void {
+        if (!this.commanderNode) {
+            return;
+        }
+        this.idleElapsed += deltaSeconds;
+        this.commanderNode.setPosition(
+            0,
+            Math.sin(this.idleElapsed * 1.45) * 4,
+            0,
+        );
+        this.commander?.setFacing(Math.sin(this.idleElapsed * 0.35) * 0.035);
+    }
+
     private async initialize(): Promise<void> {
-        const [prefab] = await Promise.all([
+        const [prefab, commanderPrefab] = await Promise.all([
             loadPrefab('ui/MainUI/MainUI'),
+            loadPrefab('ui/BattleCommander/BattleCommander'),
         ]);
         const node = instantiate(prefab as Prefab);
         node.parent = this.node;
@@ -61,6 +94,24 @@ export class MainApp extends Component {
             throw new Error('MainUI 预制体缺少 MainUIPrefab');
         }
         this.mainUi = mainUi;
+        const anchor = node.getChildByName('MechAnchor');
+        if (!anchor) {
+            throw new Error('MainUI 缺少 MechAnchor');
+        }
+        const commanderNode = instantiate(commanderPrefab as Prefab);
+        commanderNode.parent = anchor;
+        commanderNode.setPosition(0, 20, 0);
+        commanderNode.setScale(4.75, 4.75, 1);
+        const healthBar = commanderNode.getChildByName('HealthBar');
+        if (healthBar) {
+            healthBar.active = false;
+        }
+        this.commanderNode = commanderNode;
+        this.commander = commanderNode.getComponent(
+            'BattleCommanderPrefab',
+        ) as unknown as CommanderView | null;
+        this.commander?.setHealth(1);
+        this.applyCommanderAppearance(DEFAULT_SELECTION);
         this.network = new NetworkManager(sys.localStorage);
         mainUi.bindActions({
             openHangar: () => director.loadScene('Hangar'),
@@ -185,6 +236,13 @@ export class MainApp extends Component {
             }
             : { ...DEFAULT_PROGRESS };
         this.mainUi?.render(state.nickname, this.wallet, this.progress);
+        this.applyCommanderAppearance(
+            state.blueprint?.selection ?? DEFAULT_SELECTION,
+        );
+    }
+
+    private applyCommanderAppearance(selection: BlueprintSelection): void {
+        this.commander?.applyPartAppearance(selection);
     }
 }
 

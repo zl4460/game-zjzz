@@ -200,3 +200,23 @@ Holopix 输出的白色背景由 `tools/maps/build_holopix_map_assets_v2.py`
 画面中不要机甲、车辆、人物、UI、HUD、按钮、文字、数字、Logo、
 水印、边框或素材总表。中央和下半部留出主界面面板空间。
 ```
+
+## HOLO-A3 UI 模块与 MainUI v2
+
+2026-12-08 复核了文章《Holopix自由画布 新增7大功能》和现有 HOLO 配方：
+
+- `HOLO-A2` 面向场景、背景和游戏道具。
+- `HOLO-A3` 明确面向 UI 界面和图标设计，旧配方为
+  `科幻机甲扁平UI界面模型 | HOLO-A3 0.8`。
+- HOLO-A3 的现有组件图包含可用的大色块、切角面板、进度条和按钮比例，
+  但会带出现成 IP 角色和不可用文字，因此不能整图直接进入游戏。
+
+MainUI v2 采用 HOLO-A3 的“深蓝科技面板 + 细蓝线框 + 橙色重点操作”视觉语言，
+但界面结构全部使用 Cocos Prefab 重新实现。背景为了控制风格和可维护性，
+改由 `tools/images/build_main_v2_background.py` 确定性生成
+`resources/ui/MainUI/main_base_v2.png`：
+
+- 深蓝黑几何机库和圆形升降平台。
+- 中央完全留出实时主机甲站位。
+- 仅保留少量导引线、蓝色灯带和橙色警示点。
+- 不放写实建筑、密集地图元素、文字、按钮或伪 UI。

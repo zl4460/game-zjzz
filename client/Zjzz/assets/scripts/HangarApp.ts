@@ -149,8 +149,12 @@ export class HangarApp extends Component {
         if (!this.commander && this.commanderPrefab) {
             const node = instantiate(this.commanderPrefab);
             node.parent = this.node.getChildByName('HangarUI')?.getChildByName('PreviewAnchor') ?? this.node;
-            node.setPosition(0, 0, 0);
-            node.setScale(2.4, 2.4, 1);
+            node.setPosition(0, 8, 0);
+            node.setScale(3.4, 3.4, 1);
+            const healthBar = node.getChildByName('HealthBar');
+            if (healthBar) {
+                healthBar.active = false;
+            }
             this.commander = node.getComponent(BattleCommanderPrefab);
         }
         if (this.commander) {
