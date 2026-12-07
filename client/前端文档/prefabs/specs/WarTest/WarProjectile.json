@@ -1,0 +1,16 @@
+{
+  "name": "WarProjectile",
+  "width": 24,
+  "height": 6,
+  "children": [
+    {
+      "node": "Sprite",
+      "img": "ui/public/bar_white",
+      "w": 24,
+      "h": 6,
+      "x": 0,
+      "y": 0,
+      "size_mode": 0
+    }
+  ]
+}

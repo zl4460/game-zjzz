@@ -1,0 +1,316 @@
+import {
+    BattleFaction,
+    BattleRole,
+    BattleUnitModel,
+} from '../models/BattleUnitModel';
+import {
+    AssemblyStats,
+    BlueprintSelection,
+} from '../models/BlueprintModel';
+import { WeaponKind } from '../models/WeaponModel';
+import { WeaponCatalog } from './WeaponCatalog';
+import { UnitCombatConfigStore } from './UnitCombatConfig';
+import {
+    StageDefinition,
+    StageMinionRole,
+} from '../models/StageModel';
+
+interface UnitStats {
+    maxHp: number;
+    armor: number;
+    attack: number;
+    attackRange: number;
+    moveSpeed: number;
+    aggroRange: number;
+    attackInterval: number;
+    radius: number;
+}
+
+const COMMANDER_STATS: UnitStats = {
+    maxHp: 5000,
+    armor: 20,
+    attack: 180,
+    attackRange: 310,
+    moveSpeed: 42,
+    aggroRange: 470,
+    attackInterval: 1.15,
+    radius: 16,
+};
+
+const BOSS_STATS: UnitStats = {
+    maxHp: 12000,
+    armor: 32,
+    attack: 82,
+    attackRange: 380,
+    moveSpeed: 28,
+    aggroRange: 620,
+    attackInterval: 1.25,
+    radius: 24,
+};
+
+const ROLE_STATS: Record<Exclude<BattleRole, 'COMMANDER' | 'BOSS'>, UnitStats> = {
+    ASSAULT: {
+        maxHp: 320,
+        armor: 8,
+        attack: 22,
+        attackRange: 250,
+        moveSpeed: 82,
+        aggroRange: 300,
+        attackInterval: 0.72,
+        radius: 7,
+    },
+    CANNON: {
+        maxHp: 440,
+        armor: 14,
+        attack: 30,
+        attackRange: 315,
+        moveSpeed: 48,
+        aggroRange: 340,
+        attackInterval: 1.3,
+        radius: 10,
+    },
+    MISSILE: {
+        maxHp: 300,
+        armor: 6,
+        attack: 25,
+        attackRange: 380,
+        moveSpeed: 64,
+        aggroRange: 390,
+        attackInterval: 1.8,
+        radius: 8,
+    },
+    LASER: {
+        maxHp: 260,
+        armor: 5,
+        attack: 24,
+        attackRange: 330,
+        moveSpeed: 76,
+        aggroRange: 350,
+        attackInterval: 0.9,
+        radius: 7,
+    },
+};
+
+type MinionRole = Exclude<BattleRole, 'COMMANDER' | 'BOSS'>;
+
+export interface PlayerCommanderLoadout {
+    selection: BlueprintSelection;
+    stats: AssemblyStats;
+}
+
+export const MINION_ROLES: ReadonlyArray<MinionRole> = [
+    'ASSAULT',
+    'CANNON',
+    'MISSILE',
+    'LASER',
+];
+
+const CAMPAIGN_WAVE_ROLES: ReadonlyArray<ReadonlyArray<MinionRole>> = [
+    ['ASSAULT', 'CANNON', 'MISSILE', 'LASER'],
+    ['ASSAULT', 'ASSAULT', 'CANNON', 'MISSILE', 'LASER'],
+    ['ASSAULT', 'ASSAULT', 'CANNON', 'CANNON', 'MISSILE', 'LASER'],
+];
+
+const WEAPON_BY_ROLE: Record<MinionRole, WeaponKind> = {
+    ASSAULT: 'BULLET',
+    CANNON: 'SHELL',
+    MISSILE: 'MISSILE',
+    LASER: 'LASER',
+};
+
+/**
+ * 生成压力测试军阵和 P0 战役单位。
+ */
+export class UnitManager {
+    createStressArmies(): BattleUnitModel[] {
+        return [
+            ...this.createStressArmy('PLAYER', -430),
+            ...this.createStressArmy('ENEMY', 430),
+        ];
+    }
+
+    createCampaignPlayerArmy(
+        loadout?: PlayerCommanderLoadout,
+        stage?: StageDefinition,
+    ): BattleUnitModel[] {
+        const spawn = stage?.marker(stage.playerSpawn) ?? { x: -470, y: 0 };
+        const commander = this.createCommander('PLAYER', spawn.x, spawn.y, loadout);
+        const roles: readonly StageMinionRole[] = stage?.playerRoles ?? [
+            'ASSAULT',
+            'ASSAULT',
+            'CANNON',
+            'CANNON',
+            'MISSILE',
+            'MISSILE',
+            'LASER',
+            'LASER',
+        ];
+        const minions = roles.map((role, index) => {
+            const column = Math.floor(index / 2);
+            const row = index % 2;
+            return this.createRoleUnit(
+                'PLAYER',
+                `P-SQUAD-${twoDigit(index + 1)}`,
+                role,
+                spawn.x - 48 - column * 34,
+                spawn.y + (row === 0 ? -50 : 50),
+            );
+        });
+        return [commander, ...minions];
+    }
+
+    createCampaignWave(
+        waveNumber: number,
+        stage?: StageDefinition,
+    ): BattleUnitModel[] {
+        const stageWave = stage?.waves[waveNumber - 1];
+        const roles: readonly MinionRole[] = stageWave?.roles ?? CAMPAIGN_WAVE_ROLES[waveNumber - 1];
+        if (!roles) {
+            return [];
+        }
+        const spawn = stageWave
+            ? stage?.marker(stageWave.spawn)
+            : { x: 390, y: 0 };
+        if (!spawn) {
+            return [];
+        }
+        const units: BattleUnitModel[] = roles.map((role, index) => (
+            this.createRoleUnit(
+                'ENEMY',
+                `E-W${waveNumber}-${twoDigit(index + 1)}`,
+                role,
+                spawn.x + (index % 2) * 42,
+                spawn.y + (index - (roles.length - 1) / 2) * 48,
+                stageWave?.route,
+            )
+        ));
+        if (stageWave?.commanderSpawn && stage) {
+            const commandSpawn = stage.marker(stageWave.commanderSpawn);
+            units.push(this.createCommander('ENEMY', commandSpawn.x, commandSpawn.y));
+        } else if (!stage && waveNumber === 3) {
+            units.push(this.createCommander('ENEMY', 500, 0));
+        }
+        return units;
+    }
+
+    createCampaignBoss(stage?: StageDefinition): BattleUnitModel {
+        const profile = UnitCombatConfigStore.active.profile('BOSS', 'ENEMY');
+        const spawn = stage?.marker(stage.bossSpawn) ?? { x: 470, y: 0 };
+        return new BattleUnitModel({
+            id: 'E-BOSS',
+            faction: 'ENEMY',
+            role: 'BOSS',
+            displayName: '赤焰精英机',
+            x: spawn.x,
+            y: spawn.y,
+            routeId: stage?.bossRoute ?? undefined,
+            initialCooldown: 0.8,
+            weapons: [
+                WeaponCatalog.get('SHELL'),
+                WeaponCatalog.get('MISSILE'),
+            ],
+            muzzleOffsets: profile.muzzles,
+            hitOffset: profile.hitPoint,
+            ...BOSS_STATS,
+        });
+    }
+
+    private createStressArmy(
+        faction: BattleFaction,
+        commanderX: number,
+    ): BattleUnitModel[] {
+        const prefix = faction === 'PLAYER' ? 'P' : 'E';
+        const units: BattleUnitModel[] = [
+            this.createCommander(faction, commanderX, 0),
+        ];
+
+        for (let index = 0; index < 61; index += 1) {
+            const role = MINION_ROLES[index % MINION_ROLES.length];
+            units.push(this.createRoleUnit(
+                faction,
+                `${prefix}-MINION-${twoDigit(index + 1)}`,
+                role,
+                commanderX,
+                (index - 14.5) * 8,
+            ));
+        }
+        return units;
+    }
+
+    private createCommander(
+        faction: BattleFaction,
+        x: number,
+        y: number,
+        loadout?: PlayerCommanderLoadout,
+    ): BattleUnitModel {
+        const stats = faction === 'PLAYER' && loadout
+            ? {
+                ...COMMANDER_STATS,
+                maxHp: Math.round(3000 + loadout.stats.hp * 4.5),
+                armor: Math.round(12 + loadout.stats.armor * 0.7),
+                attack: Math.round(100 + loadout.stats.firepower),
+                moveSpeed: 34 + loadout.stats.speed * 3,
+            }
+            : COMMANDER_STATS;
+        const profile = UnitCombatConfigStore.active.profile('COMMANDER', faction);
+        return new BattleUnitModel({
+            id: faction === 'PLAYER' ? 'P-COMMANDER' : 'E-COMMANDER',
+            faction,
+            role: 'COMMANDER',
+            displayName: faction === 'PLAYER' ? '玩家主机甲' : '电脑主机甲',
+            x,
+            y,
+            initialCooldown: 0.25,
+            weapons: [
+                WeaponCatalog.get(faction === 'PLAYER' ? 'ENERGY' : 'FLAME'),
+            ],
+            appearance: faction === 'PLAYER' ? loadout?.selection : undefined,
+            muzzleOffsets: profile.muzzles,
+            hitOffset: profile.hitPoint,
+            ...stats,
+        });
+    }
+
+    private createRoleUnit(
+        faction: BattleFaction,
+        id: string,
+        role: MinionRole,
+        x: number,
+        y: number,
+        routeId?: string,
+    ): BattleUnitModel {
+        const stats = ROLE_STATS[role];
+        const profile = UnitCombatConfigStore.active.profile(role, faction);
+        return new BattleUnitModel({
+            id,
+            faction,
+            role,
+            displayName: `${faction === 'PLAYER' ? '玩家' : '电脑'}${this.roleName(role)}`,
+            x,
+            y,
+            routeId,
+            initialCooldown: 0.2 + Math.random() * 0.3,
+            weapons: [WeaponCatalog.get(WEAPON_BY_ROLE[role])],
+            muzzleOffsets: profile.muzzles,
+            hitOffset: profile.hitPoint,
+            ...stats,
+        });
+    }
+
+    private roleName(role: MinionRole): string {
+        switch (role) {
+            case 'ASSAULT':
+                return '突击机';
+            case 'CANNON':
+                return '重炮机';
+            case 'MISSILE':
+                return '导弹机';
+            case 'LASER':
+                return '激光机';
+        }
+    }
+}
+
+function twoDigit(value: number): string {
+    return value < 10 ? `0${value}` : String(value);
+}

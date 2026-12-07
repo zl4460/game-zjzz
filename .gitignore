@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+
+# Cocos Creator generated data
+client/Zjzz/library/
+client/Zjzz/temp/
+client/Zjzz/local/
+client/Zjzz/build/
+client/Zjzz/native/
+client/Zjzz/profiles/
+client/Zjzz/node_modules/
+
+# Maven and Java tooling
+server/ZjzzServer/target/
+*.iml
+.idea/
+.vscode/
+logs/
+*.log
+.env
+
+# Test and Python caches
+__pycache__/
+*.py[cod]

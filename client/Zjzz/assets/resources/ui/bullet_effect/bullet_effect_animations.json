@@ -1,0 +1,497 @@
+{
+  "version": "1.0.0",
+  "defaultState": "idle",
+  "frameMode": "indexed",
+  "animations": {
+    "glow_enemy0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 61,
+          "height": 61,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": 0.5,
+          "offsetY": -0.5
+        }
+      }
+    },
+    "glow_enemy1": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 61,
+          "height": 61,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": 0.5,
+          "offsetY": -0.5
+        }
+      }
+    },
+    "hit_bullet_enemy0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 44,
+          "height": 64,
+          "sourceWidth": 128,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        }
+      }
+    },
+    "hit_bullet_enemy1": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 44,
+          "height": 64,
+          "sourceWidth": 128,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        }
+      }
+    },
+    "hit_energy_enemy0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 44,
+          "height": 64,
+          "sourceWidth": 128,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        }
+      }
+    },
+    "hit_energy_enemy1": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 44,
+          "height": 64,
+          "sourceWidth": 128,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        }
+      }
+    },
+    "hit_flame_enemy0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 44,
+          "height": 64,
+          "sourceWidth": 128,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        }
+      }
+    },
+    "hit_flame_enemy1": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 44,
+          "height": 64,
+          "sourceWidth": 128,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        }
+      }
+    },
+    "hit_laser_enemy0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 44,
+          "height": 64,
+          "sourceWidth": 128,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        }
+      }
+    },
+    "hit_laser_enemy1": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 44,
+          "height": 64,
+          "sourceWidth": 128,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        }
+      }
+    },
+    "hit_missile_enemy0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 44,
+          "height": 64,
+          "sourceWidth": 128,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        }
+      }
+    },
+    "hit_missile_enemy1": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 44,
+          "height": 64,
+          "sourceWidth": 128,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        }
+      }
+    },
+    "hit_shell_enemy0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 44,
+          "height": 64,
+          "sourceWidth": 128,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        }
+      }
+    },
+    "hit_shell_enemy1": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 12,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 44,
+          "height": 64,
+          "sourceWidth": 128,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "source": "Holopix AI board 437707",
+  "generatedAt": "2026-12-08",
+  "ground": "ground.jpg",
+  "elements": {
+    "warehouse": "elements/warehouse.png",
+    "small_warehouse": "elements/small_warehouse.png",
+    "repair_shed": "elements/repair_shed.png",
+    "guard_tower": "elements/guard_tower.png",
+    "checkpoint_gate": "elements/checkpoint_gate.png",
+    "concrete_wall": "elements/concrete_wall.png",
+    "road_barrier": "elements/road_barrier.png",
+    "crates": "elements/crates.png",
+    "fuel_tank": "elements/fuel_tank.png",
+    "turret": "elements/turret.png",
+    "rock_cluster": "elements/rock_cluster.png",
+    "concrete_barrier": "elements/concrete_barrier.png"
+  },
+  "spritePrefix": "maps/themes/industrial-wasteland-v2/elements"
+}

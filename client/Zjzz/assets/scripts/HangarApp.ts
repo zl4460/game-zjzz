@@ -1,0 +1,250 @@
+import {
+    _decorator,
+    Component,
+    director,
+    instantiate,
+    JsonAsset,
+    Node,
+    Prefab,
+    ResolutionPolicy,
+    resources,
+    sys,
+    UITransform,
+    view,
+} from 'cc';
+import { HangarController } from './controllers/HangarController';
+import { PartCatalogJson } from './models/PartModel';
+import { MechBlueprintModel } from './models/BlueprintModel';
+import { AssemblyManager } from './managers/AssemblyManager';
+import { BlueprintStore } from './managers/BlueprintStore';
+import { CatalogManager } from './managers/CatalogManager';
+import { PlayerManager } from './managers/PlayerManager';
+import { PlayerModel } from './models/PlayerModel';
+import { loadPrefab } from './core/PrefabLoader';
+import { BattleCommanderPrefab } from './views/prefabs/BattleCommanderPrefab';
+import { HangarScreenPrefab } from './views/prefabs/HangarScreenPrefab';
+import { AnimationCatalogManager } from './managers/AnimationCatalogManager';
+import { NetworkManager, NetworkRequestError } from './managers/NetworkManager';
+import {
+    blueprintFromServer,
+    playerFromServerState,
+    ServerPlayerState,
+} from './models/ServerModel';
+
+const { ccclass } = _decorator;
+
+const DEFAULT_BLUEPRINT: ConstructorParameters<typeof MechBlueprintModel>[1] = {
+    core: 'core-r2',
+    upper: 'upper-heavy',
+    lower: 'lower-track',
+    primaryWeapon: 'weapon-cannon',
+    secondaryWeapon: 'weapon-missile',
+    aux: 'aux-repair',
+};
+
+@ccclass('HangarApp')
+export class HangarApp extends Component {
+    private controller: HangarController | null = null;
+    private commanderPrefab: Prefab | null = null;
+    private commander: BattleCommanderPrefab | null = null;
+    private screen: HangarScreenPrefab | null = null;
+    private network: NetworkManager | null = null;
+    private remoteState: ServerPlayerState | null = null;
+    private catalog: CatalogManager | null = null;
+    private syncingBlueprint = false;
+
+    onLoad(): void {
+        view.setDesignResolutionSize(1334, 750, ResolutionPolicy.FIXED_HEIGHT);
+        const transform = this.node.getComponent(UITransform)
+            ?? this.node.addComponent(UITransform);
+        transform.setContentSize(1334, 750);
+        void this.initialize().catch((error: unknown) => {
+            console.error('[Hangar] 初始化失败', error);
+        });
+    }
+
+    private async initialize(): Promise<void> {
+        await AnimationCatalogManager.loadAll();
+        const [
+            catalogAsset,
+            screenPrefab,
+            commanderPrefab,
+        ] = await Promise.all([
+            this.loadJson('config/parts.p0'),
+            loadPrefab('ui/HangarUI/HangarUI'),
+            loadPrefab('ui/BattleCommander/BattleCommander'),
+        ]);
+
+        const catalog = new CatalogManager();
+        catalog.load(catalogAsset as unknown as PartCatalogJson);
+        this.catalog = catalog;
+        const store = new BlueprintStore(sys.localStorage);
+        const localBlueprint = store.load()
+            ?? new MechBlueprintModel('P0 标准主机甲', { ...DEFAULT_BLUEPRINT });
+        let player = this.createLocalPlayer(catalog);
+        let blueprint = localBlueprint;
+        const network = new NetworkManager(sys.localStorage);
+        this.network = network;
+        try {
+            const state = await network.loadPlayerState();
+            if (state.configVersion !== catalog.version) {
+                throw new Error(
+                    `客户端配置 ${catalog.version} 与服务端 ${state.configVersion} 不一致`,
+                );
+            }
+            this.remoteState = state;
+            player = playerFromServerState(state);
+            if (state.blueprint) {
+                blueprint = blueprintFromServer(state.blueprint);
+                store.save(blueprint);
+            }
+        } catch (error: unknown) {
+            console.warn('[Hangar] 服务端不可用，使用本地蓝图', error);
+        }
+        const players = new PlayerManager();
+        players.replace(player);
+
+        this.commanderPrefab = commanderPrefab;
+
+        const screenNode = instantiate(screenPrefab);
+        screenNode.parent = this.node;
+        screenNode.setPosition(0, 0, 0);
+        const screen = screenNode.getComponent(HangarScreenPrefab);
+        if (!screen) {
+            throw new Error('HangarUI 预制体缺少 HangarScreenPrefab');
+        }
+        this.screen = screen;
+        screen.setPreviewRenderer((selection) => {
+            this.syncPreview(selection);
+        });
+        screen.bindActions({
+            selectSlot: (slot) => this.controller?.selectSlot(slot),
+            cyclePart: (direction) => this.controller?.cyclePart(direction),
+            save: () => {
+                void this.persistBlueprint();
+            },
+            launch: () => {
+                void this.launchBattle();
+            },
+        });
+
+        this.controller = new HangarController(
+            catalog,
+            new AssemblyManager(catalog),
+            players,
+            screen,
+            blueprint,
+            store,
+        );
+        this.controller.initialize();
+        if (this.remoteState) {
+            screen.showSaveStatus('已加载服务端蓝图');
+        }
+    }
+
+    private syncPreview(selection: MechBlueprintModel['selection']): void {
+        if (!this.commander && this.commanderPrefab) {
+            const node = instantiate(this.commanderPrefab);
+            node.parent = this.node.getChildByName('HangarUI')?.getChildByName('PreviewAnchor') ?? this.node;
+            node.setPosition(0, 0, 0);
+            node.setScale(2.4, 2.4, 1);
+            this.commander = node.getComponent(BattleCommanderPrefab);
+        }
+        if (this.commander) {
+            this.commander.setFaction('PLAYER');
+            this.commander.applyPartAppearance(selection);
+        }
+    }
+
+    private async launchBattle(): Promise<void> {
+        if (!await this.persistBlueprint()) {
+            return;
+        }
+        void director.loadScene('WarTest');
+    }
+
+    private async persistBlueprint(): Promise<boolean> {
+        if (!this.controller?.save()) {
+            return false;
+        }
+        const blueprint = this.controller.currentBlueprint;
+        if (!this.network || this.syncingBlueprint) {
+            return Boolean(this.network);
+        }
+        this.syncingBlueprint = true;
+        try {
+            if (!this.remoteState) {
+                const state = await this.network.loadPlayerState();
+                if (!this.catalog || state.configVersion !== this.catalog.version) {
+                    throw new Error('客户端与服务端部件配置版本不一致');
+                }
+                this.remoteState = state;
+                if (state.blueprint) {
+                    blueprint.id = state.blueprint.id;
+                    blueprint.version = state.blueprint.version;
+                }
+            }
+            if (blueprint.id === null) {
+                throw new Error('服务端未返回可保存的蓝图 ID');
+            }
+            const result = await this.network.saveBlueprint(
+                blueprint,
+                this.remoteState.configVersion,
+            );
+            blueprint.id = result.id;
+            blueprint.name = result.name;
+            blueprint.version = result.version;
+            blueprint.authoritativeStats = { ...result.stats };
+            new BlueprintStore(sys.localStorage).save(blueprint);
+            this.screen?.showSaveStatus('蓝图已同步到服务端');
+            return true;
+        } catch (error: unknown) {
+            const message = formatError(error);
+            console.warn('[Hangar] 服务端蓝图保存失败', error);
+            this.screen?.showSaveStatus(
+                `服务端保存失败：${message}；本地草稿已保留`,
+            );
+            return true;
+        } finally {
+            this.syncingBlueprint = false;
+        }
+    }
+
+    private createLocalPlayer(catalog: CatalogManager): PlayerModel {
+        const player = new PlayerModel(1, '开发机师');
+        const inventory: Record<string, number> = {};
+        for (const part of catalog.all) {
+            inventory[part.id] = 1;
+        }
+        player.replaceInventory(inventory);
+        return player;
+    }
+
+    private loadJson(path: string): Promise<unknown> {
+        return new Promise<unknown>((resolve, reject) => {
+            resources.load(path, JsonAsset, (error, asset) => {
+                if (error || !asset) {
+                    reject(error ?? new Error(`JSON 加载失败：${path}`));
+                    return;
+                }
+                resolve(asset.json);
+            });
+        });
+    }
+}
+
+function formatError(error: unknown): string {
+    if (error instanceof NetworkRequestError) {
+        const details = error.details as { errors?: unknown } | null;
+        if (details && Array.isArray(details.errors)) {
+            const reasons = details.errors
+                .filter((value): value is string => typeof value === 'string')
+                .join('；');
+            if (reasons) {
+                return `${error.message}：${reasons}`;
+            }
+        }
+        return error.message;
+    }
+    return error instanceof Error ? error.message : '未知网络错误';
+}

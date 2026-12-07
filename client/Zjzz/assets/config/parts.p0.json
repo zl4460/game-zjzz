@@ -1,0 +1,132 @@
+{
+  "version": "p0.1",
+  "parts": [
+    {
+      "id": "core-r1",
+      "category": "CORE",
+      "name": "R1 标准反应堆",
+      "interfaceLevel": 1,
+      "mass": 12,
+      "hp": 30,
+      "armor": 2,
+      "energyCapacity": 40,
+      "energyRegen": 4,
+      "tags": ["standard"]
+    },
+    {
+      "id": "core-r2",
+      "category": "CORE",
+      "name": "R2 高功率反应堆",
+      "interfaceLevel": 2,
+      "mass": 18,
+      "hp": 24,
+      "armor": 1,
+      "energyCapacity": 65,
+      "energyRegen": 6,
+      "tags": ["high-power"]
+    },
+    {
+      "id": "upper-light",
+      "category": "UPPER",
+      "name": "轻型上身",
+      "interfaceLevel": 1,
+      "mass": 20,
+      "hp": 90,
+      "armor": 8,
+      "energyCapacity": 0,
+      "energyRegen": 0,
+      "tags": ["light"]
+    },
+    {
+      "id": "upper-heavy",
+      "category": "UPPER",
+      "name": "重型上身",
+      "interfaceLevel": 2,
+      "mass": 38,
+      "hp": 160,
+      "armor": 18,
+      "energyCapacity": 0,
+      "energyRegen": 0,
+      "tags": ["heavy"]
+    },
+    {
+      "id": "lower-track",
+      "category": "LOWER",
+      "name": "履带底盘",
+      "interfaceLevel": 2,
+      "mass": 32,
+      "hp": 120,
+      "armor": 10,
+      "carryCapacity": 160,
+      "speed": 3.2,
+      "energyDemand": 4,
+      "tags": ["track", "rough-ground"]
+    },
+    {
+      "id": "lower-hover",
+      "category": "LOWER",
+      "name": "悬浮底盘",
+      "interfaceLevel": 1,
+      "mass": 24,
+      "hp": 75,
+      "armor": 4,
+      "carryCapacity": 82,
+      "speed": 5.1,
+      "energyDemand": 14,
+      "tags": ["hover", "water"]
+    },
+    {
+      "id": "weapon-cannon",
+      "category": "WEAPON",
+      "name": "120mm 主炮",
+      "interfaceLevel": 2,
+      "weaponType": "PRIMARY",
+      "mass": 26,
+      "hp": 30,
+      "armor": 0,
+      "firepower": 48,
+      "energyDemand": 8,
+      "heatRate": 3,
+      "tags": ["projectile", "range"]
+    },
+    {
+      "id": "weapon-mg",
+      "category": "WEAPON",
+      "name": "双联机炮",
+      "interfaceLevel": 1,
+      "weaponType": "PRIMARY",
+      "mass": 14,
+      "hp": 20,
+      "armor": 0,
+      "firepower": 24,
+      "energyDemand": 4,
+      "heatRate": 1,
+      "tags": ["rapid", "close-range"]
+    },
+    {
+      "id": "weapon-missile",
+      "category": "WEAPON",
+      "name": "轻型导弹巢",
+      "interfaceLevel": 2,
+      "weaponType": "SECONDARY",
+      "mass": 18,
+      "hp": 20,
+      "armor": 0,
+      "firepower": 34,
+      "energyDemand": 12,
+      "heatRate": 4,
+      "tags": ["missile", "burst"]
+    },
+    {
+      "id": "aux-repair",
+      "category": "AUX",
+      "name": "维修机械臂",
+      "interfaceLevel": 1,
+      "mass": 10,
+      "hp": 15,
+      "armor": 0,
+      "energyDemand": 8,
+      "tags": ["repair"]
+    }
+  ]
+}

@@ -1,0 +1,567 @@
+{
+  "version": "1.0.0",
+  "defaultState": "idle",
+  "frameMode": "indexed",
+  "animations": {
+    "bingqi_enemy0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 45,
+          "height": 13,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": -7.5,
+          "offsetY": 23.5
+        }
+      }
+    },
+    "bingti_enemy0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 50,
+          "height": 50,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": -1.0,
+          "offsetY": -1.0
+        }
+      }
+    },
+    "daodan_enemy0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 64,
+          "height": 64,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        }
+      }
+    },
+    "daodan_enemy1": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 64,
+          "height": 64,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        }
+      }
+    },
+    "jiguang_enemy0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 64,
+          "height": 55,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": -4.5
+        }
+      }
+    },
+    "jiguang_enemy1": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 64,
+          "height": 55,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": -4.5
+        }
+      }
+    },
+    "jinzhan_enemy0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 64,
+          "height": 47,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": -8.5
+        }
+      }
+    },
+    "jinzhan_enemy1": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 64,
+          "height": 47,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": -8.5
+        }
+      }
+    },
+    "tuji_enemy0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 64,
+          "height": 58,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": -3.0
+        }
+      }
+    },
+    "tuji_enemy1": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 64,
+          "height": 58,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": -3.0
+        }
+      }
+    },
+    "yuancheng_enemy0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 64,
+          "height": 58,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": -3.0
+        }
+      }
+    },
+    "yuancheng_enemy1": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 64,
+          "height": 58,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": -3.0
+        }
+      }
+    },
+    "zhongpao_enemy0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 64,
+          "height": 61,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": -1.5
+        }
+      }
+    },
+    "zhongpao_enemy1": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 64,
+          "height": 61,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": -1.5
+        }
+      }
+    },
+    "zhongxing_enemy0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 64,
+          "height": 47,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": -8.5
+        }
+      }
+    },
+    "zhongxing_enemy1": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 64,
+          "height": 47,
+          "sourceWidth": 64,
+          "sourceHeight": 64,
+          "offsetX": 0.0,
+          "offsetY": -8.5
+        }
+      }
+    }
+  }
+}

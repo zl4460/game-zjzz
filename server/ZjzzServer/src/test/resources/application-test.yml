@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:zjzz;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  flyway:
+    enabled: false
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-h2.sql
+
+app:
+  dev-auth:
+    enabled: true
+    secret: test-secret-at-least-sixteen
+    token-ttl-seconds: 7200
+  cors:
+    allowed-origins: http://127.0.0.1:7456,http://localhost:7456
+  battle:
+    settlement-window-seconds: 600

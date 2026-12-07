@@ -1,0 +1,39 @@
+{
+  "name": "WarJoystick",
+  "width": 230,
+  "height": 230,
+  "children": [
+    {
+      "node": "Base",
+      "img": "ui/public/joystick_base",
+      "w": 230,
+      "h": 230,
+      "x": 0,
+      "y": 0,
+      "size_mode": 0
+    },
+    {
+      "node": "Thumb",
+      "img": "ui/public/joystick_thumb",
+      "w": 96,
+      "h": 96,
+      "x": 0,
+      "y": 0,
+      "size_mode": 0
+    },
+    {
+      "label": "Hint",
+      "text": "拖动移动",
+      "size": 13,
+      "color": [210, 230, 238, 190],
+      "w": 150,
+      "h": 24,
+      "x": 0,
+      "y": -94
+    }
+  ],
+  "script": "65635e46-4345-4cf0-9815-6faea97ba7e4",
+  "script_props": {
+    "thumb": "node:Thumb"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "version": "p0.1",
+  "commanders": {
+    "PLAYER": {
+      "muzzles": {
+        "PRIMARY": { "x": 32, "y": 4.5 },
+        "SECONDARY": { "x": -10.5, "y": 7.3 },
+        "ENERGY": { "x": 32, "y": 4.5 }
+      },
+      "hitPoint": { "x": 0, "y": 4 }
+    },
+    "ENEMY": {
+      "muzzles": {
+        "PRIMARY": { "x": 32, "y": 4.5 },
+        "SECONDARY": { "x": -10.5, "y": 7.3 },
+        "FLAME": { "x": 32, "y": 4.5 }
+      },
+      "hitPoint": { "x": 0, "y": 4 }
+    }
+  },
+  "minions": {
+    "ASSAULT": {
+      "muzzles": {
+        "BULLET": { "x": 13, "y": 1 }
+      },
+      "hitPoint": { "x": 0, "y": 2 }
+    },
+    "CANNON": {
+      "muzzles": {
+        "SHELL": { "x": 16.4, "y": 2.5 }
+      },
+      "hitPoint": { "x": 0, "y": 2 }
+    },
+    "MISSILE": {
+      "muzzles": {
+        "MISSILE": { "x": 10.5, "y": 4.5 }
+      },
+      "hitPoint": { "x": 0, "y": 2 }
+    },
+    "LASER": {
+      "muzzles": {
+        "LASER": { "x": 11, "y": -1.4 }
+      },
+      "hitPoint": { "x": 0, "y": 2 }
+    }
+  },
+  "boss": {
+    "muzzles": {
+      "SHELL": { "x": 78, "y": 8 },
+      "MISSILE": { "x": 34, "y": 28 }
+    },
+    "hitPoint": { "x": 0, "y": 0 }
+  }
+}

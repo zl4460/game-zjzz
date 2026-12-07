@@ -1,0 +1,300 @@
+{
+  "name": "WarHUD",
+  "width": 1334,
+  "height": 750,
+  "children": [
+    {
+      "node": "TopStatusPanel",
+      "img": "ui/public/panel_dark",
+      "w": 620,
+      "h": 118,
+      "x": 0,
+      "y": 270,
+      "size_mode": 0,
+      "sprite_type": 1
+    },
+    {
+      "label": "TitleLabel",
+      "text": "装甲战争  //  WAR TEST",
+      "size": 27,
+      "color": [224, 240, 246, 255],
+      "bold": true,
+      "w": 560,
+      "h": 40,
+      "x": 0,
+      "y": 292
+    },
+    {
+      "label": "StatsLabel",
+      "text": "玩家 62    电脑 62",
+      "size": 19,
+      "color": [101, 219, 250, 255],
+      "bold": true,
+      "w": 520,
+      "h": 30,
+      "x": 0,
+      "y": 250
+    },
+    {
+      "node": "DebugPanel",
+      "img": "ui/public/panel_dark",
+      "w": 326,
+      "h": 154,
+      "x": -474,
+      "y": 220,
+      "size_mode": 0,
+      "sprite_type": 1,
+      "children": [
+        {
+          "label": "DebugLabel",
+          "text": "FPS 60.0  DRAW 0  TICK 0\nTIME 0.0s  SPEED 1x\nPROJECTILES 0\nPOOL PROJ FREE 96  FX 0/128",
+          "size": 14,
+          "color": [206, 228, 239, 255],
+          "w": 282,
+          "h": 124,
+          "x": 0,
+          "y": -4,
+          "align": 0
+        }
+      ]
+    },
+    {
+      "node": "PauseButton",
+      "w": 88,
+      "h": 88,
+      "x": 382,
+      "y": 270,
+      "children": [
+        {
+          "node": "PauseBg",
+          "img": "ui/public/button_dark",
+          "w": 64,
+          "h": 64,
+          "x": 0,
+          "y": 0,
+          "size_mode": 0
+        },
+        {
+          "label": "PauseLabel",
+          "text": "暂停",
+          "size": 16,
+          "color": [232, 244, 249, 255],
+          "w": 60,
+          "h": 34,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "node": "HangarButton",
+      "w": 88,
+      "h": 88,
+      "x": 296,
+      "y": 270,
+      "children": [
+        {
+          "node": "HangarBg",
+          "img": "ui/public/button_dark",
+          "w": 64,
+          "h": 64,
+          "x": 0,
+          "y": 0,
+          "size_mode": 0
+        },
+        {
+          "label": "HangarLabel",
+          "text": "机库",
+          "size": 16,
+          "color": [232, 244, 249, 255],
+          "w": 60,
+          "h": 34,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "node": "SpeedButton",
+      "w": 88,
+      "h": 88,
+      "x": 468,
+      "y": 270,
+      "children": [
+        {
+          "node": "SpeedBg",
+          "img": "ui/public/button_amber",
+          "w": 64,
+          "h": 64,
+          "x": 0,
+          "y": 0,
+          "size_mode": 0
+        },
+        {
+          "label": "SpeedLabel",
+          "text": "1x",
+          "size": 19,
+          "color": [232, 244, 249, 255],
+          "w": 60,
+          "h": 34,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "node": "ResetButton",
+      "w": 88,
+      "h": 88,
+      "x": 554,
+      "y": 270,
+      "children": [
+        {
+          "node": "ResetBg",
+          "img": "ui/public/button_blue",
+          "w": 64,
+          "h": 64,
+          "x": 0,
+          "y": 0,
+          "size_mode": 0
+        },
+        {
+          "label": "ResetLabel",
+          "text": "重开",
+          "size": 16,
+          "color": [232, 244, 249, 255],
+          "w": 60,
+          "h": 34,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "node": "ManualButton",
+      "img": "ui/public/button_blue",
+      "w": 88,
+      "h": 88,
+      "x": -610,
+      "y": -34,
+      "size_mode": 0,
+      "children": [
+        {
+          "label": "ManualLabel",
+          "text": "手动",
+          "size": 18,
+          "color": [232, 244, 249, 255],
+          "w": 76,
+          "h": 38,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "node": "FormationButton",
+      "img": "ui/public/button_blue",
+      "w": 88,
+      "h": 88,
+      "x": -500,
+      "y": -34,
+      "size_mode": 0,
+      "children": [
+        {
+          "label": "FormationLabel",
+          "text": "跟随",
+          "size": 18,
+          "color": [232, 244, 249, 255],
+          "w": 76,
+          "h": 38,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "node": "JoystickAnchor",
+      "w": 230,
+      "h": 230,
+      "x": -458,
+      "y": -190
+    },
+    {
+      "node": "FireButton",
+      "img": "ui/public/button_coral",
+      "w": 150,
+      "h": 150,
+      "x": 526,
+      "y": -190,
+      "size_mode": 0,
+      "children": [
+        {
+          "label": "FireLabel",
+          "text": "开火",
+          "size": 24,
+          "color": [255, 248, 235, 255],
+          "bold": true,
+          "w": 126,
+          "h": 42,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "label": "StatusLabel",
+      "text": "拖动左侧摇杆移动玩家主机甲，按住右侧按钮开火",
+      "size": 15,
+      "color": [183, 210, 222, 255],
+      "w": 960,
+      "h": 30,
+      "x": 0,
+      "y": -316
+    },
+    {
+      "node": "ResultPanel",
+      "img": "ui/public/panel_alert",
+      "w": 760,
+      "h": 330,
+      "x": 0,
+      "y": 0,
+      "size_mode": 0,
+      "sprite_type": 1,
+      "active": false,
+      "children": [
+        {
+          "label": "ResultLabel",
+          "text": "玩家方胜利",
+          "size": 30,
+          "color": [232, 246, 252, 255],
+          "w": 650,
+          "h": 250,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    }
+  ],
+  "script": "c4eee6ce-6910-4f8b-9bb6-82de7d280e66",
+  "script_props": {
+    "titleLabel": "comp:TitleLabel:Label",
+    "statsLabel": "comp:StatsLabel:Label",
+    "debugLabel": "comp:DebugPanel/DebugLabel:Label",
+    "statusLabel": "comp:StatusLabel:Label",
+    "pauseLabel": "comp:PauseButton/PauseLabel:Label",
+    "speedLabel": "comp:SpeedButton/SpeedLabel:Label",
+    "manualLabel": "comp:ManualButton/ManualLabel:Label",
+    "formationLabel": "comp:FormationButton/FormationLabel:Label",
+    "fireLabel": "comp:FireButton/FireLabel:Label",
+    "pauseButton": "node:PauseButton",
+    "speedButton": "node:SpeedButton",
+    "resetButton": "node:ResetButton",
+    "hangarButton": "node:HangarButton",
+    "manualButton": "node:ManualButton",
+    "formationButton": "node:FormationButton",
+    "fireButton": "node:FireButton",
+    "joystickAnchor": "node:JoystickAnchor",
+    "resultPanel": "node:ResultPanel",
+    "resultLabel": "comp:ResultPanel/ResultLabel:Label"
+  }
+}

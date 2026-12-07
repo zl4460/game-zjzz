@@ -1,0 +1,250 @@
+{
+  "name": "HangarUI",
+  "width": 1334,
+  "height": 750,
+  "children": [
+    {
+      "node": "HeaderPanel",
+      "img": "ui/public/panel_dark",
+      "w": 1080,
+      "h": 92,
+      "x": 0,
+      "y": 318,
+      "size_mode": 0,
+      "sprite_type": 1,
+      "children": [
+        {
+          "label": "TitleLabel",
+          "text": "装甲战争  //  机库装配",
+          "size": 28,
+          "color": [220, 241, 250, 255],
+          "bold": true,
+          "w": 700,
+          "h": 40,
+          "x": 0,
+          "y": 14
+        },
+        {
+          "label": "BlueprintLabel",
+          "text": "P0 标准主机甲",
+          "size": 16,
+          "color": [104, 220, 250, 255],
+          "w": 440,
+          "h": 28,
+          "x": 0,
+          "y": -22
+        }
+      ]
+    },
+    {
+      "node": "PreviewAnchor",
+      "w": 480,
+      "h": 470,
+      "x": -330,
+      "y": 0
+    },
+    {
+      "node": "DetailPanel",
+      "img": "ui/public/panel_dark",
+      "w": 500,
+      "h": 430,
+      "x": 290,
+      "y": 25,
+      "size_mode": 0,
+      "sprite_type": 1,
+      "children": [
+        {
+          "label": "SlotLabel",
+          "text": "当前槽位：核心",
+          "size": 19,
+          "color": [130, 226, 251, 255],
+          "w": 440,
+          "h": 32,
+          "x": 0,
+          "y": 164
+        },
+        {
+          "label": "PartLabel",
+          "text": "R2 高功率反应堆",
+          "size": 30,
+          "color": [244, 249, 251, 255],
+          "bold": true,
+          "w": 440,
+          "h": 46,
+          "x": 0,
+          "y": 112
+        },
+        {
+          "label": "CandidateLabel",
+          "text": "2/2",
+          "size": 16,
+          "color": [255, 194, 83, 255],
+          "w": 120,
+          "h": 28,
+          "x": 160,
+          "y": 72
+        },
+        {
+          "label": "StatsLabel",
+          "text": "耐久 430    装甲 34\n重量 142    速度 3.2\n火力 82    能源 32/65",
+          "size": 20,
+          "color": [204, 226, 236, 255],
+          "w": 440,
+          "h": 130,
+          "x": 0,
+          "y": -4
+        },
+        {
+          "label": "ValidationLabel",
+          "text": "蓝图合法",
+          "size": 16,
+          "color": [125, 232, 183, 255],
+          "w": 440,
+          "h": 40,
+          "x": 0,
+          "y": -116
+        },
+        {
+          "label": "StatusLabel",
+          "text": "",
+          "size": 15,
+          "color": [159, 206, 224, 255],
+          "w": 440,
+          "h": 36,
+          "x": 0,
+          "y": -164
+        }
+      ]
+    },
+    {
+      "node": "SlotRow",
+      "w": 920,
+      "h": 68,
+      "x": 0,
+      "y": -236,
+      "children": [
+        {
+          "node": "CoreButton",
+          "img": "ui/public/button_dark",
+          "w": 124,
+          "h": 56,
+          "x": -370,
+          "y": 0,
+          "size_mode": 0,
+          "children": [{"label": "Label", "text": "核心", "size": 17, "color": [230, 242, 247, 255], "w": 110, "h": 34}]
+        },
+        {
+          "node": "UpperButton",
+          "img": "ui/public/button_dark",
+          "w": 124,
+          "h": 56,
+          "x": -222,
+          "y": 0,
+          "size_mode": 0,
+          "children": [{"label": "Label", "text": "上身", "size": 17, "color": [230, 242, 247, 255], "w": 110, "h": 34}]
+        },
+        {
+          "node": "LowerButton",
+          "img": "ui/public/button_dark",
+          "w": 124,
+          "h": 56,
+          "x": -74,
+          "y": 0,
+          "size_mode": 0,
+          "children": [{"label": "Label", "text": "下身", "size": 17, "color": [230, 242, 247, 255], "w": 110, "h": 34}]
+        },
+        {
+          "node": "PrimaryButton",
+          "img": "ui/public/button_dark",
+          "w": 124,
+          "h": 56,
+          "x": 74,
+          "y": 0,
+          "size_mode": 0,
+          "children": [{"label": "Label", "text": "主武器", "size": 17, "color": [230, 242, 247, 255], "w": 110, "h": 34}]
+        },
+        {
+          "node": "SecondaryButton",
+          "img": "ui/public/button_dark",
+          "w": 124,
+          "h": 56,
+          "x": 222,
+          "y": 0,
+          "size_mode": 0,
+          "children": [{"label": "Label", "text": "副武器", "size": 17, "color": [230, 242, 247, 255], "w": 110, "h": 34}]
+        },
+        {
+          "node": "AuxButton",
+          "img": "ui/public/button_dark",
+          "w": 124,
+          "h": 56,
+          "x": 370,
+          "y": 0,
+          "size_mode": 0,
+          "children": [{"label": "Label", "text": "辅助", "size": 17, "color": [230, 242, 247, 255], "w": 110, "h": 34}]
+        }
+      ]
+    },
+    {
+      "node": "PreviousButton",
+      "img": "ui/public/button_blue",
+      "w": 88,
+      "h": 88,
+      "x": -490,
+      "y": -130,
+      "size_mode": 0,
+      "children": [{"label": "Label", "text": "上一件", "size": 17, "color": [235, 247, 251, 255], "w": 76, "h": 34}]
+    },
+    {
+      "node": "NextButton",
+      "img": "ui/public/button_blue",
+      "w": 88,
+      "h": 88,
+      "x": -170,
+      "y": -130,
+      "size_mode": 0,
+      "children": [{"label": "Label", "text": "下一件", "size": 17, "color": [235, 247, 251, 255], "w": 76, "h": 34}]
+    },
+    {
+      "node": "SaveButton",
+      "img": "ui/public/button_amber",
+      "w": 150,
+      "h": 72,
+      "x": 310,
+      "y": -290,
+      "size_mode": 0,
+      "children": [{"label": "Label", "text": "保存蓝图", "size": 19, "color": [255, 246, 225, 255], "bold": true, "w": 130, "h": 38}]
+    },
+    {
+      "node": "BattleButton",
+      "img": "ui/public/button_coral",
+      "w": 190,
+      "h": 72,
+      "x": 465,
+      "y": -290,
+      "size_mode": 0,
+      "children": [{"label": "Label", "text": "开始战斗", "size": 20, "color": [255, 248, 235, 255], "bold": true, "w": 160, "h": 38}]
+    }
+  ],
+  "script": "161c6a29-961b-4a18-a500-22f2ad429ef9",
+  "script_props": {
+    "blueprintLabel": "comp:HeaderPanel/BlueprintLabel:Label",
+    "slotLabel": "comp:DetailPanel/SlotLabel:Label",
+    "partLabel": "comp:DetailPanel/PartLabel:Label",
+    "candidateLabel": "comp:DetailPanel/CandidateLabel:Label",
+    "statsLabel": "comp:DetailPanel/StatsLabel:Label",
+    "validationLabel": "comp:DetailPanel/ValidationLabel:Label",
+    "statusLabel": "comp:DetailPanel/StatusLabel:Label",
+    "previewAnchor": "node:PreviewAnchor",
+    "coreButton": "node:SlotRow/CoreButton",
+    "upperButton": "node:SlotRow/UpperButton",
+    "lowerButton": "node:SlotRow/LowerButton",
+    "primaryButton": "node:SlotRow/PrimaryButton",
+    "secondaryButton": "node:SlotRow/SecondaryButton",
+    "auxButton": "node:SlotRow/AuxButton",
+    "previousButton": "node:PreviousButton",
+    "nextButton": "node:NextButton",
+    "saveButton": "node:SaveButton",
+    "battleButton": "node:BattleButton"
+  }
+}

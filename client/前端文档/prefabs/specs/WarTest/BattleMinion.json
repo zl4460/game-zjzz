@@ -1,0 +1,108 @@
+{
+  "name": "BattleMinion",
+  "width": 32,
+  "height": 32,
+  "children": [
+    {
+      "node": "Shadow",
+      "img": "ui/hero/xiongying_enemy0_shadow_0",
+      "w": 28,
+      "h": 14,
+      "x": 0,
+      "y": -10,
+      "size_mode": 0
+    },
+    {
+      "node": "Body",
+      "img": "ui/soldier/tuji_enemy0_0",
+      "w": 32,
+      "h": 32,
+      "x": 0,
+      "y": 0,
+      "size_mode": 0
+    },
+    {
+      "node": "WeaponPivot",
+      "active": false,
+      "w": 24,
+      "h": 12,
+      "x": 2,
+      "y": 0,
+      "children": [
+        {
+          "node": "Weapon",
+          "img": "ui/soldier/bingqi_enemy0_0",
+          "w": 24,
+          "h": 8,
+          "x": 10,
+          "y": 0,
+          "size_mode": 0
+        }
+      ]
+    },
+    {
+      "node": "HealthBar",
+      "img": "ui/public/panel_dark",
+      "w": 28,
+      "h": 5,
+      "x": 0,
+      "y": 18,
+      "size_mode": 0,
+      "sprite_type": 1,
+      "progress_bar": true,
+      "total_length": 28,
+      "bar_sprite_key": "HealthBar/HealthFill",
+      "children": [
+        {
+          "node": "HealthFill",
+          "img": "ui/public/bar_white",
+          "w": 26,
+          "h": 3,
+          "x": 0,
+          "y": 0,
+          "size_mode": 0
+        }
+      ]
+    }
+  ],
+  "script": "6c956efb-0c8c-4f26-a004-c85765c04c91",
+  "script_props": {
+    "bodySprite": "comp:Body:Sprite",
+    "bodyNode": "node:Body",
+    "weaponSprite": "comp:WeaponPivot/Weapon:Sprite",
+    "weaponPivot": "node:WeaponPivot",
+    "healthBar": "comp:HealthBar:ProgressBar",
+    "playerAssaultFrame": {
+      "__uuid__": "8362ee13-33c0-5a57-bcf5-465acf39cf70@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "playerCannonFrame": {
+      "__uuid__": "f6e64d2c-8425-5173-ad74-d822d75ff5ef@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "playerMissileFrame": {
+      "__uuid__": "1f68b552-c5d7-5240-adb3-6b7e1c5a0652@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "playerLaserFrame": {
+      "__uuid__": "76c00f2b-3ff0-587c-b965-ea2e77d20d84@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "enemyAssaultFrame": {
+      "__uuid__": "b2e7f5ff-439f-57a9-995b-886870597390@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "enemyCannonFrame": {
+      "__uuid__": "ad2b9434-b729-5456-b0ef-be489a80e546@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "enemyMissileFrame": {
+      "__uuid__": "81417861-d9bc-5e53-af20-48dcd22ea464@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "enemyLaserFrame": {
+      "__uuid__": "8433dc8b-6a97-51f0-a229-709cfdf70acb@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    }
+  }
+}

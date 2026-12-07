@@ -1,0 +1,172 @@
+{
+  "name": "BattleCommander",
+  "width": 64,
+  "height": 64,
+  "children": [
+    {
+      "node": "Shadow",
+      "img": "ui/hero/xiongying_enemy0_shadow_0",
+      "w": 64,
+      "h": 32,
+      "x": 0,
+      "y": -18,
+      "size_mode": 0
+    },
+    {
+      "node": "Lower",
+      "img": "ui/hero/xiongying_enemy0_lower_0",
+      "w": 64,
+      "h": 64,
+      "x": 0,
+      "y": -8,
+      "size_mode": 0
+    },
+    {
+      "node": "Aux",
+      "img": "ui/hero/xiongying_enemy0_aux_0",
+      "w": 32,
+      "h": 32,
+      "x": -18,
+      "y": 3,
+      "size_mode": 0
+    },
+    {
+      "node": "Upper",
+      "img": "ui/hero/xiongying_enemy0_upper_0",
+      "w": 64,
+      "h": 64,
+      "x": 0,
+      "y": 4,
+      "size_mode": 0
+    },
+    {
+      "node": "Core",
+      "img": "ui/hero/xiongying_enemy0_core_0",
+      "w": 32,
+      "h": 32,
+      "x": 0,
+      "y": 5,
+      "size_mode": 0
+    },
+    {
+      "node": "PrimaryPivot",
+      "w": 64,
+      "h": 32,
+      "x": 4,
+      "y": 7,
+      "children": [
+        {
+          "node": "PrimaryWeapon",
+          "img": "ui/hero/xiongying_enemy0_primary_0",
+          "w": 64,
+          "h": 32,
+          "x": 18,
+          "y": 0,
+          "size_mode": 0
+        }
+      ]
+    },
+    {
+      "node": "SecondaryPivot",
+      "w": 64,
+      "h": 32,
+      "x": 0,
+      "y": -7,
+      "children": [
+        {
+          "node": "SecondaryWeapon",
+          "img": "ui/hero/xiongying_enemy0_secondary_0",
+          "w": 64,
+          "h": 32,
+          "x": 14,
+          "y": 0,
+          "size_mode": 0
+        }
+      ]
+    },
+    {
+      "node": "HealthBar",
+      "img": "ui/public/panel_dark",
+      "w": 54,
+      "h": 6,
+      "x": 0,
+      "y": 31,
+      "size_mode": 0,
+      "sprite_type": 1,
+      "progress_bar": true,
+      "total_length": 54,
+      "bar_sprite_key": "HealthBar/HealthFill",
+      "children": [
+        {
+          "node": "HealthFill",
+          "img": "ui/public/bar_white",
+          "w": 52,
+          "h": 4,
+          "x": 0,
+          "y": 0,
+          "size_mode": 0
+        }
+      ]
+    }
+  ],
+  "script": "d0ca71dd-5a4e-4755-a4cf-a822e6fbe3e4",
+  "script_props": {
+    "lowerSprite": "comp:Lower:Sprite",
+    "upperSprite": "comp:Upper:Sprite",
+    "coreSprite": "comp:Core:Sprite",
+    "primarySprite": "comp:PrimaryPivot/PrimaryWeapon:Sprite",
+    "secondarySprite": "comp:SecondaryPivot/SecondaryWeapon:Sprite",
+    "auxSprite": "comp:Aux:Sprite",
+    "primaryPivot": "node:PrimaryPivot",
+    "secondaryPivot": "node:SecondaryPivot",
+    "healthBar": "comp:HealthBar:ProgressBar",
+    "playerLowerFrame": {
+      "__uuid__": "9b30037e-4a15-549b-b82c-469b2f9e0033@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "playerUpperFrame": {
+      "__uuid__": "7cb29965-0712-5182-9e54-f6f7c38907e0@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "playerCoreFrame": {
+      "__uuid__": "26f4dddf-76ad-5173-a115-37aa321d70c5@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "playerPrimaryFrame": {
+      "__uuid__": "d3bb3470-2817-5798-830b-db99cd140bbe@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "playerSecondaryFrame": {
+      "__uuid__": "9547d8e7-cf19-5677-852d-029851684f6b@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "playerAuxFrame": {
+      "__uuid__": "59e0ad2b-031a-5b6d-a8cc-6b78f6301d27@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "enemyLowerFrame": {
+      "__uuid__": "d14d73c7-278b-59a4-a5b0-4f90b6d9737d@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "enemyUpperFrame": {
+      "__uuid__": "10359cb2-5ef7-571b-8705-59527b7d5d83@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "enemyCoreFrame": {
+      "__uuid__": "98f79183-819d-5381-8c06-5ea83742da15@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "enemyPrimaryFrame": {
+      "__uuid__": "92373846-9b1b-5eb0-9baf-f4f48b142ec9@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "enemySecondaryFrame": {
+      "__uuid__": "18c1b4b9-b868-57e5-a76b-3303a07b1899@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "enemyAuxFrame": {
+      "__uuid__": "9016ee18-2fff-5f0d-b7b4-2044f853a711@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    }
+  }
+}

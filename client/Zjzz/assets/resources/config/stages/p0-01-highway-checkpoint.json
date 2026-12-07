@@ -1,0 +1,70 @@
+{
+  "version": "p0.2",
+  "stageId": "p0-01-highway-checkpoint",
+  "displayName": "公路检查站",
+  "mapId": "p0-highway-checkpoint",
+  "mapFile": "maps/p0-highway-checkpoint/p0-highway-checkpoint.tmx",
+  "runtimeMapFile": "maps/p0-highway-checkpoint/p0-highway-checkpoint.runtime.json",
+  "world": {
+    "width": 1334,
+    "height": 750
+  },
+  "navigation": {
+    "cellSize": 24,
+    "agentRadius": 14,
+    "defaultCost": 1.18,
+    "maxFlowCache": 64
+  },
+  "objective": {
+    "type": "ELIMINATE_AND_EXTRACT",
+    "requiredEnemyKills": 15,
+    "extractionZone": "extract_main",
+    "failOnCommanderDestroyed": true,
+    "timeLimitSeconds": 480
+  },
+  "player": {
+    "spawn": "player_spawn",
+    "commandPost": "player_command",
+    "squad": [
+      { "role": "ASSAULT", "count": 2 },
+      { "role": "CANNON", "count": 2 },
+      { "role": "MISSILE", "count": 2 },
+      { "role": "LASER", "count": 2 }
+    ]
+  },
+  "waves": [
+    {
+      "id": "wave-01",
+      "spawn": "wave_1_spawn",
+      "route": "patrol_route_1",
+      "roles": ["ASSAULT", "CANNON", "MISSILE", "LASER"]
+    },
+    {
+      "id": "wave-02",
+      "spawn": "wave_2_spawn",
+      "route": "patrol_route_2",
+      "roles": ["ASSAULT", "ASSAULT", "CANNON", "MISSILE", "LASER"]
+    },
+    {
+      "id": "wave-03",
+      "spawn": "wave_3_spawn",
+      "route": "patrol_route_3",
+      "roles": ["ASSAULT", "ASSAULT", "CANNON", "CANNON", "MISSILE", "LASER"],
+      "commanderSpawn": "enemy_command"
+    }
+  ],
+  "boss": {
+    "spawn": "boss_spawn",
+    "route": "boss_route"
+  },
+  "environment": {
+    "checkpoint": "checkpoint_area",
+    "primaryRoute": "main_advance",
+    "flankRoute": "west_flank",
+    "extraction": "extract_main"
+  },
+  "rewards": {
+    "metal": 80,
+    "crystal": 2
+  }
+}

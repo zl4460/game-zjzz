@@ -1,0 +1,16 @@
+{
+  "name": "WarCombatFx",
+  "width": 64,
+  "height": 64,
+  "children": [
+    {
+      "node": "Glow",
+      "img": "ui/bullet_effect/glow_enemy0_0",
+      "w": 64,
+      "h": 64,
+      "x": 0,
+      "y": 0,
+      "size_mode": 0
+    }
+  ]
+}

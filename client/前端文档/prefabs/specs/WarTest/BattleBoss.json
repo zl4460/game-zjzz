@@ -1,0 +1,56 @@
+{
+  "name": "BattleBoss",
+  "width": 128,
+  "height": 128,
+  "children": [
+    {
+      "node": "Shadow",
+      "img": "ui/hero/xiongying_enemy0_shadow_0",
+      "w": 112,
+      "h": 42,
+      "x": 0,
+      "y": -42,
+      "size_mode": 0,
+      "active": false
+    },
+    {
+      "node": "Body",
+      "img": "ui/hero/chiyan_enemy1_boss_0",
+      "w": 192,
+      "h": 192,
+      "x": 0,
+      "y": 0,
+      "size_mode": 0
+    },
+    {
+      "node": "HealthBar",
+      "img": "ui/public/panel_dark",
+      "w": 108,
+      "h": 8,
+      "x": 0,
+      "y": 92,
+      "size_mode": 0,
+      "sprite_type": 1,
+      "progress_bar": true,
+      "total_length": 108,
+      "bar_sprite_key": "HealthBar/HealthFill",
+      "children": [
+        {
+          "node": "HealthFill",
+          "img": "ui/public/bar_white",
+          "w": 104,
+          "h": 5,
+          "x": 0,
+          "y": 0,
+          "size_mode": 0
+        }
+      ]
+    }
+  ],
+  "script": "4af2ff60-3cb0-4758-ad33-696415687962",
+  "script_props": {
+    "bodySprite": "comp:Body:Sprite",
+    "bodyNode": "node:Body",
+    "healthBar": "comp:HealthBar:ProgressBar"
+  }
+}

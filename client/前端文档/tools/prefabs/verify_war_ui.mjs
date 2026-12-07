@@ -1,0 +1,436 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(import.meta.dirname, '../../..');
+const clientRoot = path.join(root, 'Zjzz');
+const prefabRoot = path.join(clientRoot, 'assets/resources/ui');
+const heroAnimations = JSON.parse(await readFile(
+    path.join(prefabRoot, 'hero/hero_animations.json'),
+    'utf8',
+));
+const soldierAnimations = JSON.parse(await readFile(
+    path.join(prefabRoot, 'soldier/soldier_animations.json'),
+    'utf8',
+));
+
+for (const relative of [
+    'WarHUD/WarHUD',
+    'WarJoystick/WarJoystick',
+    'BattleCommander/BattleCommander',
+    'BattleMinion/BattleMinion',
+    'BattleBoss/BattleBoss',
+    'HangarUI/HangarUI',
+]) {
+    const prefabPath = path.join(prefabRoot, `${relative}.prefab`);
+    const prefabText = await readFile(prefabPath, 'utf8');
+    const objects = JSON.parse(prefabText);
+    assert.ok(Array.isArray(objects) && objects.length > 10, `${relative} 预制体为空`);
+    assert.equal(objects[0].__type__, 'cc.Prefab', `${relative} 根资源类型错误`);
+    assert.ok(
+        objects.some(
+            (object) =>
+                typeof object.__type__ === 'string'
+                && !object.__type__.startsWith('cc.'),
+        ),
+        `${relative} 未挂载 Prefab 绑定组件`,
+    );
+    assert.deepEqual(
+        prefabText.match(/"(?:node|comp):[^"]+"/g) ?? [],
+        [],
+        `${relative} 存在未解析的脚本属性引用`,
+    );
+    const meta = JSON.parse(await readFile(`${prefabPath}.meta`, 'utf8'));
+    assert.match(meta.uuid, /^[a-f0-9-]{36}$/);
+}
+
+for (const [relative, childName] of [
+    ['WarProjectile/WarProjectile', 'Sprite'],
+    ['WarCombatFx/WarCombatFx', 'Glow'],
+]) {
+    const prefabPath = path.join(prefabRoot, `${relative}.prefab`);
+    const objects = JSON.parse(await readFile(prefabPath, 'utf8'));
+    assert.equal(objects[0].__type__, 'cc.Prefab', `${relative} 根资源类型错误`);
+    const nodes = objects.filter((object) => object.__type__ === 'cc.Node');
+    assert.ok(
+        nodes.some((node) => node._name === childName),
+        `${relative} 缺少 ${childName} 节点`,
+    );
+    assert.ok(
+        objects.some((object) => object.__type__ === 'cc.Sprite'),
+        `${relative} 缺少 Sprite 渲染组件`,
+    );
+}
+
+const commander = JSON.parse(
+    await readFile(
+        path.join(prefabRoot, 'BattleCommander/BattleCommander.prefab'),
+        'utf8',
+    ),
+);
+const commanderNodes = new Set(
+    commander.filter((object) => object.__type__ === 'cc.Node').map((node) => node._name),
+);
+for (const requiredNode of [
+    'Lower',
+    'Upper',
+    'Core',
+    'PrimaryPivot',
+    'PrimaryWeapon',
+    'SecondaryPivot',
+    'SecondaryWeapon',
+    'Aux',
+]) {
+    assert.ok(commanderNodes.has(requiredNode), `BattleCommander 缺少模块 ${requiredNode}`);
+}
+assert.ok(
+    !commander.some((object) => object.__type__ === 'cc.Graphics'),
+    'BattleCommander 不应再使用 Graphics 组装',
+);
+assert.ok(
+    commander
+        .filter((object) => object.__type__ === 'cc.ProgressBar')
+        .every((progressBar) => progressBar._barSprite),
+    'BattleCommander 血条未绑定 barSprite',
+);
+const commanderBinding = commander.find(
+    (object) =>
+        typeof object.__type__ === 'string'
+        && !object.__type__.startsWith('cc.'),
+);
+const publicRoot = path.join(prefabRoot, 'public');
+const spriteMeta = async (name, folder = 'public') =>
+    JSON.parse(
+        await readFile(path.join(prefabRoot, folder, `${name}.png.meta`), 'utf8'),
+    );
+const spriteFrameUuid = async (name, folder = 'public') => (
+    await spriteMeta(name, folder)
+).subMetas.f9941.uuid;
+for (const [property, assetName] of [
+    ['playerLowerFrame', 'xiongying_enemy0_lower_0'],
+    ['playerUpperFrame', 'xiongying_enemy0_upper_0'],
+    ['playerCoreFrame', 'xiongying_enemy0_core_0'],
+    ['playerPrimaryFrame', 'xiongying_enemy0_primary_0'],
+    ['playerSecondaryFrame', 'xiongying_enemy0_secondary_0'],
+    ['playerAuxFrame', 'xiongying_enemy0_aux_0'],
+    ['enemyLowerFrame', 'xiongying_enemy1_lower_0'],
+    ['enemyUpperFrame', 'xiongying_enemy1_upper_0'],
+    ['enemyCoreFrame', 'xiongying_enemy1_core_0'],
+    ['enemyPrimaryFrame', 'xiongying_enemy1_primary_0'],
+    ['enemySecondaryFrame', 'xiongying_enemy1_secondary_0'],
+    ['enemyAuxFrame', 'xiongying_enemy1_aux_0'],
+]) {
+    assert.equal(
+        commanderBinding[property]?.__uuid__,
+        await spriteFrameUuid(assetName, 'hero'),
+        `BattleCommander.${property} 未绑定 ${assetName}`,
+    );
+    const layout = heroAnimations.animations[assetName].textures['0'];
+    const userData = (await spriteMeta(assetName, 'hero')).subMetas.f9941.userData;
+    assert.equal(layout.sourceWidth, 128, `${assetName} 原始宽度不是 128`);
+    assert.equal(layout.sourceHeight, 128, `${assetName} 原始高度不是 128`);
+    assert.ok(userData.width < layout.sourceWidth, `${assetName} 未裁掉透明留白`);
+}
+
+const minion = JSON.parse(
+    await readFile(
+        path.join(prefabRoot, 'BattleMinion/BattleMinion.prefab'),
+        'utf8',
+    ),
+);
+const minionNodes = new Set(
+    minion.filter((object) => object.__type__ === 'cc.Node').map((node) => node._name),
+);
+for (const requiredNode of ['Shadow', 'Body', 'WeaponPivot', 'Weapon', 'HealthBar']) {
+    assert.ok(minionNodes.has(requiredNode), `BattleMinion 缺少节点 ${requiredNode}`);
+}
+const minionBinding = minion.find(
+    (object) =>
+        typeof object.__type__ === 'string'
+        && !object.__type__.startsWith('cc.'),
+);
+for (const [property, assetName] of [
+    ['playerAssaultFrame', 'tuji_enemy0_0'],
+    ['playerCannonFrame', 'zhongpao_enemy0_0'],
+    ['playerMissileFrame', 'daodan_enemy0_0'],
+    ['playerLaserFrame', 'jiguang_enemy0_0'],
+    ['enemyAssaultFrame', 'tuji_enemy1_0'],
+    ['enemyCannonFrame', 'zhongpao_enemy1_0'],
+    ['enemyMissileFrame', 'daodan_enemy1_0'],
+    ['enemyLaserFrame', 'jiguang_enemy1_0'],
+]) {
+    assert.equal(
+        minionBinding[property]?.__uuid__,
+        await spriteFrameUuid(assetName, 'soldier'),
+        `BattleMinion.${property} 未绑定 ${assetName}`,
+    );
+    const key = assetName.replace(/_0$/, '');
+    const layout = soldierAnimations.animations[key].textures['0'];
+    const userData = (await spriteMeta(assetName, 'soldier')).subMetas.f9941.userData;
+    assert.equal(layout.sourceWidth, 64, `${assetName} 原始宽度不是 64`);
+    assert.equal(layout.sourceHeight, 64, `${assetName} 原始高度不是 64`);
+    assert.ok(userData.width <= layout.sourceWidth, `${assetName} 裁切宽度异常`);
+}
+assert.ok(minionBinding.bodyNode, 'BattleMinion 未绑定 Body 翻转节点');
+const weaponPivot = minion.find(
+    (object) => object.__type__ === 'cc.Node' && object._name === 'WeaponPivot',
+);
+assert.equal(
+    weaponPivot._active,
+    false,
+    'BattleMinion 的完整机身图已经包含武器，旧 WeaponPivot 必须隐藏',
+);
+assert.ok(
+    !minion.some((object) => object.__type__ === 'cc.Graphics'),
+    'BattleMinion 不应再使用 Graphics 组装',
+);
+assert.equal(
+    existsSync(path.join(clientRoot, 'assets/scripts/views/UnitView.ts')),
+    false,
+    '旧 UnitView 组装代码仍然存在',
+);
+
+const hud = JSON.parse(
+    await readFile(
+        path.join(prefabRoot, 'WarHUD/WarHUD.prefab'),
+        'utf8',
+    ),
+);
+const hudNodes = new Map(
+    hud
+        .filter((object) => object.__type__ === 'cc.Node')
+        .map((node) => [node._name, node]),
+);
+for (const requiredNode of [
+    'TopStatusPanel',
+    'DebugPanel',
+    'PauseButton',
+    'SpeedButton',
+    'ResetButton',
+    'HangarButton',
+    'ManualButton',
+    'FormationButton',
+    'JoystickAnchor',
+    'FireButton',
+    'StatusLabel',
+    'ResultPanel',
+]) {
+    assert.ok(hudNodes.has(requiredNode), `WarHUD 缺少节点 ${requiredNode}`);
+}
+const hudBinding = hud.find(
+    (object) =>
+        typeof object.__type__ === 'string'
+        && !object.__type__.startsWith('cc.'),
+);
+for (const property of [
+    'titleLabel',
+    'statsLabel',
+    'debugLabel',
+    'statusLabel',
+    'formationLabel',
+    'pauseButton',
+    'speedButton',
+    'resetButton',
+    'hangarButton',
+    'manualButton',
+    'formationButton',
+    'fireButton',
+    'joystickAnchor',
+    'resultPanel',
+    'resultLabel',
+]) {
+    assert.ok(hudBinding?.[property], `WarHUD 未绑定 ${property}`);
+}
+const nodeSpriteUuid = (nodeName) => {
+    const node = hudNodes.get(nodeName);
+    assert.ok(node, `WarHUD 缺少 Sprite 节点 ${nodeName}`);
+    const sprite = node._components
+        .map((reference) => hud[reference.__id__])
+        .find((component) => component?.__type__ === 'cc.Sprite');
+    assert.ok(sprite?._spriteFrame?.__uuid__, `WarHUD.${nodeName} 未绑定 SpriteFrame`);
+    return sprite._spriteFrame.__uuid__;
+};
+for (const [nodeName, assetName] of [
+    ['TopStatusPanel', 'panel_dark'],
+    ['DebugPanel', 'panel_dark'],
+    ['PauseBg', 'button_dark'],
+    ['SpeedBg', 'button_amber'],
+    ['ResetBg', 'button_blue'],
+    ['ManualButton', 'button_blue'],
+    ['FormationButton', 'button_blue'],
+    ['FireButton', 'button_coral'],
+    ['ResultPanel', 'panel_alert'],
+]) {
+    assert.equal(
+        nodeSpriteUuid(nodeName),
+        await spriteFrameUuid(assetName),
+        `WarHUD.${nodeName} 未绑定 ${assetName}`,
+    );
+}
+for (const [assetName, border] of [
+    ['panel_dark', 40],
+    ['panel_alert', 40],
+    ['button_dark', 24],
+    ['button_blue', 24],
+    ['button_amber', 24],
+    ['button_coral', 24],
+]) {
+    const userData = (await spriteMeta(assetName)).subMetas.f9941.userData;
+    assert.equal(userData.borderTop, border, `${assetName} 顶边九宫格宽度错误`);
+    assert.equal(userData.borderBottom, border, `${assetName} 底边九宫格宽度错误`);
+    assert.equal(userData.borderLeft, border, `${assetName} 左边九宫格宽度错误`);
+    assert.equal(userData.borderRight, border, `${assetName} 右边九宫格宽度错误`);
+}
+for (const [assetName, size] of [
+    ['joystick_base', [224, 224]],
+    ['joystick_thumb', [96, 96]],
+]) {
+    const userData = (await spriteMeta(assetName)).subMetas.f9941.userData;
+    assert.deepEqual(
+        [userData.width, userData.height],
+        size,
+        `${assetName} 尺寸错误`,
+    );
+}
+const hudCode = await readFile(
+    path.join(clientRoot, 'assets/scripts/views/prefabs/WarHUDPrefab.ts'),
+    'utf8',
+);
+assert.match(hudCode, /bindPressFeedback/, 'WarHUD 缺少按钮按压反馈');
+assert.match(hudCode, /drawCalls/, 'WarHUD 未显示运行时 DrawCall');
+
+const nodeSpriteUuidFrom = (objects, nodeName) => {
+    const node = objects.find(
+        (object) => object.__type__ === 'cc.Node' && object._name === nodeName,
+    );
+    assert.ok(node, `预制体缺少 Sprite 节点 ${nodeName}`);
+    const sprite = node._components
+        .map((reference) => objects[reference.__id__])
+        .find((component) => component?.__type__ === 'cc.Sprite');
+    assert.ok(sprite?._spriteFrame?.__uuid__, `${nodeName} 未绑定 SpriteFrame`);
+    return sprite._spriteFrame.__uuid__;
+};
+
+const boss = JSON.parse(await readFile(
+    path.join(prefabRoot, 'BattleBoss/BattleBoss.prefab'),
+    'utf8',
+));
+const bossBinding = boss.find(
+    (object) => typeof object.__type__ === 'string' && !object.__type__.startsWith('cc.'),
+);
+assert.ok(bossBinding?.bodySprite, 'BattleBoss 未绑定 bodySprite');
+assert.ok(bossBinding?.bodyNode, 'BattleBoss 未绑定 bodyNode');
+assert.ok(bossBinding?.healthBar, 'BattleBoss 未绑定 healthBar');
+assert.equal(
+    nodeSpriteUuidFrom(boss, 'Body'),
+    await spriteFrameUuid('chiyan_enemy1_boss_0', 'hero'),
+    'BattleBoss.Body 未绑定 chiyan_enemy1_boss_0',
+);
+
+for (const [folder, atlasName] of [
+    ['public', 'public'],
+    ['hero', 'hero'],
+    ['soldier', 'soldier'],
+    ['bullet', 'bullet'],
+    ['bullet_effect', 'bullet_effect'],
+]) {
+    const atlasMeta = JSON.parse(await readFile(
+        path.join(prefabRoot, folder, `${atlasName}.pac.meta`),
+        'utf8',
+    ));
+    assert.equal(atlasMeta.importer, 'auto-atlas', `${folder} 缺少 Auto Atlas`);
+}
+
+const hangar = JSON.parse(await readFile(
+    path.join(prefabRoot, 'HangarUI/HangarUI.prefab'),
+    'utf8',
+));
+const hangarBinding = hangar.find(
+    (object) => typeof object.__type__ === 'string' && !object.__type__.startsWith('cc.'),
+);
+for (const property of [
+    'blueprintLabel',
+    'slotLabel',
+    'partLabel',
+    'candidateLabel',
+    'statsLabel',
+    'validationLabel',
+    'statusLabel',
+    'previewAnchor',
+    'coreButton',
+    'upperButton',
+    'lowerButton',
+    'primaryButton',
+    'secondaryButton',
+    'auxButton',
+    'previousButton',
+    'nextButton',
+    'saveButton',
+    'battleButton',
+]) {
+    assert.ok(hangarBinding?.[property], `HangarUI 未绑定 ${property}`);
+}
+
+const projectileCode = await readFile(
+    path.join(clientRoot, 'assets/scripts/views/ProjectileView.ts'),
+    'utf8',
+);
+assert.doesNotMatch(projectileCode, /\bGraphics\b/, 'ProjectileView 不应再使用 Graphics');
+assert.match(projectileCode, /getChildByName\('Sprite'\)/, 'ProjectileView 未复用弹道预制体 Sprite');
+const effectCode = await readFile(
+    path.join(clientRoot, 'assets/scripts/views/BattleEffectView.ts'),
+    'utf8',
+);
+assert.match(effectCode, /ObjectPool/, '命中特效未使用对象池');
+assert.doesNotMatch(effectCode, /addComponent\(Graphics\)/, '命中特效不应运行时创建 Graphics');
+const minionCode = await readFile(
+    path.join(clientRoot, 'assets/scripts/views/prefabs/BattleMinionPrefab.ts'),
+    'utf8',
+);
+assert.match(minionCode, /getChildByName\('Shadow'\)/, '小兵未关闭独立阴影渲染');
+assert.match(minionCode, /healthBar\.node\.active = false/, '小兵未关闭血条渲染');
+
+const scene = JSON.parse(
+    await readFile(path.join(clientRoot, 'assets/scenes/WarTest.scene'), 'utf8'),
+);
+const canvas = scene.find(
+    (object) => object.__type__ === 'cc.Node' && object._name === 'WarTestCanvas',
+);
+assert.ok(canvas, 'WarTest.scene 缺少 WarTestCanvas');
+const canvasTransform = scene[canvas._components[0].__id__];
+assert.equal(canvasTransform.__type__, 'cc.UITransform');
+assert.equal(canvasTransform._contentSize.width, 1334);
+assert.equal(canvasTransform._contentSize.height, 750);
+assert.ok(
+    scene.some((object) => object.__type__ === '7d90d4ibopK2qNXZZpV7G5h'),
+    'WarTest.scene 未挂载 GameApp',
+);
+const hangarScene = JSON.parse(
+  await readFile(path.join(clientRoot, 'assets/scenes/Hangar.scene'), 'utf8'),
+);
+assert.ok(
+  hangarScene.some((object) => object.__type__ === '29343XJm2RFdLWxPGr/G2Yo'),
+  'Hangar.scene 未挂载 HangarApp',
+);
+
+const gameApp = await readFile(
+    path.join(clientRoot, 'assets/scripts/GameApp.ts'),
+    'utf8',
+);
+assert.match(gameApp, /ResolutionPolicy\.FIXED_HEIGHT/);
+
+const projectSettings = JSON.parse(
+    await readFile(
+        path.join(clientRoot, 'settings/v2/packages/project.json'),
+        'utf8',
+    ),
+);
+assert.deepEqual(projectSettings.general.designResolution, {
+    width: 1334,
+    height: 750,
+    fitHeight: true,
+    fitWidth: false,
+});
+
+console.log('WarTest UI 预制体、1334×750 场景和 Fit Height 配置校验通过');

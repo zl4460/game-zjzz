@@ -1,0 +1,497 @@
+{
+  "version": "1.0.0",
+  "defaultState": "idle",
+  "frameMode": "static",
+  "animations": {
+    "chiyan_enemy1_boss_0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 192,
+          "height": 164,
+          "sourceWidth": 192,
+          "sourceHeight": 192,
+          "offsetX": 0.0,
+          "offsetY": -14.0
+        }
+      }
+    },
+    "xiongying_enemy0_aux_0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 40,
+          "height": 41,
+          "sourceWidth": 128,
+          "sourceHeight": 128,
+          "offsetX": -22.0,
+          "offsetY": 31.5
+        }
+      }
+    },
+    "xiongying_enemy0_core_0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 18,
+          "height": 19,
+          "sourceWidth": 128,
+          "sourceHeight": 128,
+          "offsetX": -1.0,
+          "offsetY": 6.5
+        }
+      }
+    },
+    "xiongying_enemy0_lower_0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 91,
+          "height": 59,
+          "sourceWidth": 128,
+          "sourceHeight": 128,
+          "offsetX": -18.5,
+          "offsetY": -21.5
+        }
+      }
+    },
+    "xiongying_enemy0_primary_0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 68,
+          "height": 39,
+          "sourceWidth": 128,
+          "sourceHeight": 128,
+          "offsetX": 30.0,
+          "offsetY": 13.5
+        }
+      }
+    },
+    "xiongying_enemy0_secondary_0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 39,
+          "height": 37,
+          "sourceWidth": 128,
+          "sourceHeight": 128,
+          "offsetX": -40.5,
+          "offsetY": 14.5
+        }
+      }
+    },
+    "xiongying_enemy0_shadow_0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 57,
+          "height": 24,
+          "sourceWidth": 64,
+          "sourceHeight": 32,
+          "offsetX": 0.5,
+          "offsetY": -4.0
+        }
+      }
+    },
+    "xiongying_enemy0_upper_0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 59,
+          "height": 48,
+          "sourceWidth": 128,
+          "sourceHeight": 128,
+          "offsetX": -10.5,
+          "offsetY": 11.0
+        }
+      }
+    },
+    "xiongying_enemy1_aux_0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 40,
+          "height": 41,
+          "sourceWidth": 128,
+          "sourceHeight": 128,
+          "offsetX": -22.0,
+          "offsetY": 31.5
+        }
+      }
+    },
+    "xiongying_enemy1_core_0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 18,
+          "height": 19,
+          "sourceWidth": 128,
+          "sourceHeight": 128,
+          "offsetX": -1.0,
+          "offsetY": 6.5
+        }
+      }
+    },
+    "xiongying_enemy1_lower_0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 91,
+          "height": 59,
+          "sourceWidth": 128,
+          "sourceHeight": 128,
+          "offsetX": -18.5,
+          "offsetY": -21.5
+        }
+      }
+    },
+    "xiongying_enemy1_primary_0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 68,
+          "height": 39,
+          "sourceWidth": 128,
+          "sourceHeight": 128,
+          "offsetX": 30.0,
+          "offsetY": 13.5
+        }
+      }
+    },
+    "xiongying_enemy1_secondary_0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 39,
+          "height": 37,
+          "sourceWidth": 128,
+          "sourceHeight": 128,
+          "offsetX": -40.5,
+          "offsetY": 14.5
+        }
+      }
+    },
+    "xiongying_enemy1_upper_0": {
+      "states": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "move": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      },
+      "textures": {
+        "0": {
+          "width": 59,
+          "height": 48,
+          "sourceWidth": 128,
+          "sourceHeight": 128,
+          "offsetX": -10.5,
+          "offsetY": 11.0
+        }
+      }
+    }
+  }
+}
