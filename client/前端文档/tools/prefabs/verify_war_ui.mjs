@@ -129,8 +129,8 @@ for (const [property, assetName] of [
     );
     const layout = heroAnimations.animations[assetName].textures['0'];
     const userData = (await spriteMeta(assetName, 'hero')).subMetas.f9941.userData;
-    assert.equal(layout.sourceWidth, 128, `${assetName} 原始宽度不是 128`);
-    assert.equal(layout.sourceHeight, 128, `${assetName} 原始高度不是 128`);
+    assert.equal(layout.sourceWidth, 512, `${assetName} 原始宽度不是 512`);
+    assert.equal(layout.sourceHeight, 512, `${assetName} 原始高度不是 512`);
     assert.ok(userData.width < layout.sourceWidth, `${assetName} 未裁掉透明留白`);
 }
 

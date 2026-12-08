@@ -220,3 +220,20 @@ MainUI v2 采用 HOLO-A3 的“深蓝科技面板 + 细蓝线框 + 橙色重点�
 - 中央完全留出实时主机甲站位。
 - 仅保留少量导引线、蓝色灯带和橙色警示点。
 - 不放写实建筑、密集地图元素、文字、按钮或伪 UI。
+
+## 官方模板 MainUI 概念探索
+
+2026-12-08 使用 Holopix 官方模板「生成整套界面控件」输出四套主界面概念稿：
+
+- A `ui_concept_exploration_v2/01-holo-command.png`：深蓝全息战术舱。
+- B `ui_concept_exploration_v2/02-wasteland-workshop.png`：黄黑废土维修工坊。
+- C `ui_concept_exploration_v2/03-arena-flat.png`：冰蓝白电竞卡片。
+- D `ui_concept_exploration_v2/04-black-gold.png`：黑金硬核军武。
+- 对比图：`ui_concept_exploration_v2/concept-sheet.png`。
+
+官方模板生成的角色是风格占位，不能作为项目主机甲；正式主界面继续使用
+`BattleCommander` 六部位预制体。四套稿只确定面板比例、色彩、材质语言和信息层级。
+
+主机甲源拆件保持 1300 像素级，新增
+`tools/images/prepare_main_mech_hires.py`，输出 512 画布运行时版本。
+小兵不参与本次提精度。

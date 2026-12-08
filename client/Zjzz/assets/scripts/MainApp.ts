@@ -11,6 +11,7 @@ import {
     view,
 } from 'cc';
 import { loadPrefab } from './core/PrefabLoader';
+import { AnimationCatalogManager } from './managers/AnimationCatalogManager';
 import { NetworkManager, NetworkRequestError } from './managers/NetworkManager';
 import {
     DEFAULT_STAGE_SELECTION,
@@ -42,6 +43,7 @@ const DEFAULT_SELECTION: BlueprintSelection = {
 };
 
 interface CommanderView {
+    setFaction(faction: 'PLAYER' | 'ENEMY'): void;
     applyPartAppearance(selection: BlueprintSelection): void;
     setHealth(ratio: number): void;
     setFacing(radians: number): void;
@@ -82,6 +84,7 @@ export class MainApp extends Component {
     }
 
     private async initialize(): Promise<void> {
+        await AnimationCatalogManager.loadAll();
         const [prefab, commanderPrefab] = await Promise.all([
             loadPrefab('ui/MainUI/MainUI'),
             loadPrefab('ui/BattleCommander/BattleCommander'),
@@ -110,6 +113,7 @@ export class MainApp extends Component {
         this.commander = commanderNode.getComponent(
             'BattleCommanderPrefab',
         ) as unknown as CommanderView | null;
+        this.commander?.setFaction('PLAYER');
         this.commander?.setHealth(1);
         this.applyCommanderAppearance(DEFAULT_SELECTION);
         this.network = new NetworkManager(sys.localStorage);

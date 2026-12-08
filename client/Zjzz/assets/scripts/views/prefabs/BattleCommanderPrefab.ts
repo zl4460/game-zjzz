@@ -17,7 +17,7 @@ import { BlueprintSelection } from '../../models/BlueprintModel';
 import { TrimmedSpriteLayout } from './TrimmedSpriteLayout';
 
 const { ccclass, property } = _decorator;
-const MODULE_CANVAS_SCALE = 64 / 128;
+const MODULE_CANVAS_SCALE = 64 / 512;
 
 /**
  * 主机甲预制体的模块绑定组件。
