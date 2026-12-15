@@ -295,7 +295,67 @@ try {
             );
         }
     }
-    assert.ok(battle.result, '配置驱动战役必须在 240 秒内结束');
+    const commander = field.units.get('P-COMMANDER');
+    const targetEnemy = field.aliveUnits.find(
+        (unit) => unit.faction === 'ENEMY',
+    );
+    const navigation = battle.navigationManager;
+    assert.ok(
+        battle.result,
+        `配置驱动战役必须在 240 秒内结束：${JSON.stringify({
+            elapsedSeconds: field.elapsedSeconds,
+            waveNumber: field.waveNumber,
+            waveState: field.waveState,
+            waveCountdown: field.waveCountdown,
+            commanderNavigation: commander && targetEnemy && navigation
+                ? {
+                    direction: navigation.directionTo(
+                        commander.position,
+                        targetEnemy.position,
+                        commander.radius,
+                    ),
+                    lineWalkable: navigation.lineWalkable(
+                        commander.position,
+                        targetEnemy.position,
+                        commander.radius,
+                    ),
+                    commanderWalkable: navigation.isPointWalkable(
+                        commander.position,
+                        commander.radius,
+                    ),
+                    targetWalkable: navigation.isPointWalkable(
+                        targetEnemy.position,
+                        commander.radius,
+                    ),
+                }
+                : null,
+            playerAlive: field.aliveUnits.filter((unit) => unit.faction === 'PLAYER').length,
+            enemyAlive: field.aliveUnits.filter((unit) => unit.faction === 'ENEMY').length,
+            players: field.aliveUnits
+                .filter((unit) => unit.faction === 'PLAYER')
+                .map((unit) => ({
+                    id: unit.id,
+                    role: unit.role,
+                    hp: Math.round(unit.hp),
+                    state: unit.state,
+                    x: Math.round(unit.position.x),
+                    y: Math.round(unit.position.y),
+                    targetId: unit.targetId,
+                })),
+            enemies: field.aliveUnits
+                .filter((unit) => unit.faction === 'ENEMY')
+                .slice(0, 8)
+                .map((unit) => ({
+                    id: unit.id,
+                    role: unit.role,
+                    hp: Math.round(unit.hp),
+                    state: unit.state,
+                    x: Math.round(unit.position.x),
+                    y: Math.round(unit.position.y),
+                    targetId: unit.targetId,
+                })),
+        })}`,
+    );
     console.log(
         `TMX / Stage / Flow Field 校验通过；战役 ${battle.result.winner}，`
         + `${battle.result.durationSeconds.toFixed(1)} 秒`,

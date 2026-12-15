@@ -130,7 +130,7 @@ export class BattleAiManager {
                 unit.state = 'ATTACK';
                 return;
             }
-            if (!enemyMinionsAlive) {
+            if (!target.isCommander || !enemyMinionsAlive) {
                 unit.state = 'MOVE';
                 this.moveTowards(unit, target.position, deltaSeconds);
                 return;
