@@ -153,8 +153,9 @@
 3. 可重复资源生产脚本为 `tools/images/prepare_war_unit_assets.py`；修改源拆件后重新运行即可生成 PNG 与 Cocos meta。
 4. UI 仍需依据 `ui_concept_v2_1334x750.png` 校正布局，再参考 `ui_holo_a3_landscape_v2_1334x750.jpg` 与组件图集统一色板和材质。
 5. P0 公路检查站当前加载
-   `resources/maps/themes/industrial-wasteland-v2/ground`，官方俯视地图与
-   旧 `battlefield_empty` 只作为历史候选或加载回退。
+   `resources/maps/p0-highway-checkpoint-2d/ground`，源图为
+   `p0_highway_checkpoint_flat2d_v2.png`；旧工业底图与
+   `battlefield_empty` 只作为历史候选或加载回退。
 6. 预览入口直接使用 `?scene=<场景UUID>` 指定场景；`Main.scene` 的 UUID 为
    `f5d8f847-c60c-4a20-bccb-a113fe0a6c20`。
 
@@ -175,6 +176,23 @@ Holopix 输出的白色背景由 `tools/maps/build_holopix_map_assets_v2.py`
 确定性转换为透明，最终得到 6 个建筑和 6 个道具 Sprite。它们写入
 `resources/maps/themes/industrial-wasteland-v2/`，并通过 TMX 的
 `sprite / visible` 属性在 `MapElementView` 中动态初始化。
+
+## P0 Holopix Flat 2D 地图 v2 正式接入
+
+2026-12-09 将方形 Holopix 2D 地图正式接入 Cocos 战斗：
+
+- 源图：`p0_highway_checkpoint_flat2d_v2.png`，2048×2048。
+- 运行时底图：`resources/maps/p0-highway-checkpoint-2d/ground.jpg`。
+- 生产脚本：`tools/maps/build_holopix_flat2d_map.py`。
+- 世界尺寸：2048×2048，与源图像素 1:1，使用跟随玩家主机甲并受边界约束的摄像机。
+- 运行时渲染：Cocos `TiledMap` 组件直接加载 TMX，场景中实际存在
+  `ground / collision / markers / routes / navigation` 五个图层。
+- TMX 空间数据：20 个建筑、水渠、岩壁、容器和路障碰撞元素，
+  16 个出生、目标、物资和路线标记。
+- 渲染模式：底图 `artMode: baked`；建筑已烘焙进底图，不再叠加旧版矩形元素。
+- 第一章 1-1、1-2、1-3 均使用该地图；游戏运行时直接从 TMX 对象组读取
+  空间数据，runtime JSON 仅保留给纯逻辑回归和离线编译校验。
+- Cocos 实际运行截图：`p0_highway_checkpoint_flat2d_v2_cocos.png`。
 
 ## P1 主城基地背景 v1
 
@@ -221,9 +239,10 @@ MainUI v2 采用 HOLO-A3 的“深蓝科技面板 + 细蓝线框 + 橙色重点�
 - 仅保留少量导引线、蓝色灯带和橙色警示点。
 - 不放写实建筑、密集地图元素、文字、按钮或伪 UI。
 
-## 官方模板 MainUI 概念探索
+## 官方模板机库 UI 概念探索
 
-2026-12-08 使用 Holopix 官方模板「生成整套界面控件」输出四套主界面概念稿：
+2026-12-08 使用 Holopix 官方模板「生成整套界面控件」输出四套机库/装甲库
+二级界面概念稿：
 
 - A `ui_concept_exploration_v2/01-holo-command.png`：深蓝全息战术舱。
 - B `ui_concept_exploration_v2/02-wasteland-workshop.png`：黄黑废土维修工坊。
@@ -231,8 +250,22 @@ MainUI v2 采用 HOLO-A3 的“深蓝科技面板 + 细蓝线框 + 橙色重点�
 - D `ui_concept_exploration_v2/04-black-gold.png`：黑金硬核军武。
 - 对比图：`ui_concept_exploration_v2/concept-sheet.png`。
 
-官方模板生成的角色是风格占位，不能作为项目主机甲；正式主界面继续使用
+官方模板生成的角色是风格占位，不能作为项目主机甲；正式机库继续使用
 `BattleCommander` 六部位预制体。四套稿只确定面板比例、色彩、材质语言和信息层级。
+
+## 官方模板主 UI 概念探索
+
+同日使用同一官方模板重做四套真正的第一层主 UI，生成画布为
+`https://holopix.cn/board/450202` 与 `https://holopix.cn/board/450238`：
+
+- A `main_ui_concept_v1/01-holo-command-main-hub.png`：全息基地主城。
+- B `main_ui_concept_v1/02-wasteland-base-overview.png`：荒原基地总览。
+- C `main_ui_concept_v1/03-arena-command-center.png`：电竞战区指挥中心。
+- D `main_ui_concept_v1/04-black-gold-war-room.png`：黑金夜间作战室。
+- 对比图：`main_ui_concept_v1/concept-sheet.png`。
+
+四张图均使用 2048×1152、16:9、全能编辑 V3，并关闭拆分雪碧图。画面只表现
+游戏启动后的主城/任务总览，不使用机库换装、六部位装备槽或装甲库布局。
 
 主机甲源拆件保持 1300 像素级，新增
 `tools/images/prepare_main_mech_hires.py`，输出 512 画布运行时版本。
