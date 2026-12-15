@@ -22,3 +22,17 @@ logs/
 # Test and Python caches
 __pycache__/
 *.py[cod]
+
+# Local-only third-party reference checkout
+client/前端文档/TileMapDual-main/
+
+# Local terrain/tile experiments; promote selected outputs later
+client/前端文档/tiled素材/
+client/前端文档/tools/maps/build_tile47_blob.py
+client/前端文档/tools/maps/build_tile47_tiled_map.py
+client/前端文档/tools/maps/build_dual_grid_tiled_map.py
+
+# Unreferenced local previews and superseded generated images
+client/前端文档/ui_concept_exploration_v2/workshop-main-cocos-preview.png
+client/前端文档/holopix_sessions/p0_highway_checkpoint_flat2d_v1.png
+client/前端文档/p0-flat2d-checkpoint-elements.png
