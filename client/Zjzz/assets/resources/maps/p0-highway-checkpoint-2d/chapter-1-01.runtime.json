@@ -1,0 +1,996 @@
+{
+  "version": "1.1.0",
+  "stageId": "chapter-1-01-highway-checkpoint",
+  "mapId": "p0-highway-checkpoint-2d",
+  "style": "flat2d",
+  "ground": "maps/p0-highway-checkpoint-2d/ground/spriteFrame",
+  "artMode": "baked",
+  "source": {
+    "width": 2048.0,
+    "height": 2048.0
+  },
+  "world": {
+    "width": 2048.0,
+    "height": 2048.0,
+    "minX": -1024.0,
+    "minY": -1024.0,
+    "maxX": 1024.0,
+    "maxY": 1024.0
+  },
+  "markers": {
+    "player_spawn": {
+      "id": "200",
+      "name": "player_spawn",
+      "type": "spawn",
+      "x": -224.0,
+      "y": -746.0,
+      "width": 0.0,
+      "height": 0.0
+    },
+    "player_command": {
+      "id": "201",
+      "name": "player_command",
+      "type": "command",
+      "x": -264.0,
+      "y": -611.0,
+      "width": 0.0,
+      "height": 0.0
+    },
+    "patrol_1": {
+      "id": "202",
+      "name": "patrol_1",
+      "type": "enemy_spawn",
+      "x": -679.0,
+      "y": 119.0,
+      "width": 0.0,
+      "height": 0.0
+    },
+    "patrol_2": {
+      "id": "203",
+      "name": "patrol_2",
+      "type": "enemy_spawn",
+      "x": -264.0,
+      "y": -461.0,
+      "width": 0.0,
+      "height": 0.0
+    },
+    "patrol_3": {
+      "id": "204",
+      "name": "patrol_3",
+      "type": "enemy_spawn",
+      "x": 616.0,
+      "y": -386.0,
+      "width": 0.0,
+      "height": 0.0
+    },
+    "wave_1_spawn": {
+      "id": "205",
+      "name": "wave_1_spawn",
+      "type": "wave_spawn",
+      "x": 56.0,
+      "y": -396.0,
+      "width": 0.0,
+      "height": 0.0
+    },
+    "wave_2_spawn": {
+      "id": "206",
+      "name": "wave_2_spawn",
+      "type": "wave_spawn",
+      "x": 256.0,
+      "y": -66.0,
+      "width": 0.0,
+      "height": 0.0
+    },
+    "wave_3_spawn": {
+      "id": "207",
+      "name": "wave_3_spawn",
+      "type": "wave_spawn",
+      "x": 446.0,
+      "y": 169.0,
+      "width": 0.0,
+      "height": 0.0
+    },
+    "enemy_command": {
+      "id": "208",
+      "name": "enemy_command",
+      "type": "command",
+      "x": 526.0,
+      "y": 404.0,
+      "width": 0.0,
+      "height": 0.0
+    },
+    "boss_spawn": {
+      "id": "209",
+      "name": "boss_spawn",
+      "type": "boss_spawn",
+      "x": 686.0,
+      "y": 694.0,
+      "width": 0.0,
+      "height": 0.0
+    },
+    "checkpoint_gate": {
+      "id": "210",
+      "name": "checkpoint_gate",
+      "type": "objective",
+      "x": 436.0,
+      "y": 264.0,
+      "width": 0.0,
+      "height": 0.0
+    },
+    "checkpoint_area": {
+      "id": "211",
+      "name": "checkpoint_area",
+      "type": "zone",
+      "x": 631.0,
+      "y": 249.0,
+      "width": 530.0,
+      "height": 430.0
+    },
+    "extract_main": {
+      "id": "212",
+      "name": "extract_main",
+      "type": "extraction",
+      "x": 776.0,
+      "y": 684.0,
+      "width": 220.0,
+      "height": 170.0
+    },
+    "supply_garage": {
+      "id": "213",
+      "name": "supply_garage",
+      "type": "supply",
+      "x": -679.0,
+      "y": 84.0,
+      "width": 0.0,
+      "height": 0.0
+    },
+    "supply_road": {
+      "id": "214",
+      "name": "supply_road",
+      "type": "supply",
+      "x": -179.0,
+      "y": -486.0,
+      "width": 0.0,
+      "height": 0.0
+    },
+    "supply_warehouse": {
+      "id": "215",
+      "name": "supply_warehouse",
+      "type": "supply",
+      "x": 586.0,
+      "y": -436.0,
+      "width": 0.0,
+      "height": 0.0
+    }
+  },
+  "elements": [
+    {
+      "id": "warehouse_west",
+      "name": "warehouse_west",
+      "type": "building",
+      "layer": "collision",
+      "x": -559.0,
+      "y": 536.5,
+      "width": 440.0,
+      "height": 345.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 20,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "repair_shed",
+      "name": "repair_shed",
+      "type": "building",
+      "layer": "collision",
+      "x": -239.0,
+      "y": 536.5,
+      "width": 180.0,
+      "height": 255.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 22,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "container_yard_north",
+      "name": "container_yard_north",
+      "type": "container",
+      "layer": "collision",
+      "x": -621.5,
+      "y": 769.0,
+      "width": 275.0,
+      "height": 150.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 8,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "container_yard_center",
+      "name": "container_yard_center",
+      "type": "container",
+      "layer": "collision",
+      "x": -209.0,
+      "y": 769.0,
+      "width": 330.0,
+      "height": 160.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 8,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "checkpoint_service",
+      "name": "checkpoint_service",
+      "type": "building",
+      "layer": "collision",
+      "x": 248.5,
+      "y": 806.5,
+      "width": 135.0,
+      "height": 185.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 24,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "checkpoint_tower_west",
+      "name": "checkpoint_tower_west",
+      "type": "tower",
+      "layer": "collision",
+      "x": 223.5,
+      "y": 349.0,
+      "width": 135.0,
+      "height": 190.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 34,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "checkpoint_tower_east",
+      "name": "checkpoint_tower_east",
+      "type": "tower",
+      "layer": "collision",
+      "x": 683.5,
+      "y": 261.5,
+      "width": 175.0,
+      "height": 205.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 34,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "canal_east",
+      "name": "canal_east",
+      "type": "water",
+      "layer": "collision",
+      "x": 906.0,
+      "y": -201.0,
+      "width": 190.0,
+      "height": 1640.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 0,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "container_yard_west",
+      "name": "container_yard_west",
+      "type": "container",
+      "layer": "collision",
+      "x": -626.5,
+      "y": 129.0,
+      "width": 285.0,
+      "height": 350.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 9,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "warehouse_south_west",
+      "name": "warehouse_south_west",
+      "type": "building",
+      "layer": "collision",
+      "x": -741.5,
+      "y": -613.5,
+      "width": 275.0,
+      "height": 335.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 21,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "warehouse_east",
+      "name": "warehouse_east",
+      "type": "building",
+      "layer": "collision",
+      "x": 613.5,
+      "y": -526.0,
+      "width": 355.0,
+      "height": 630.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 23,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "container_yard_east",
+      "name": "container_yard_east",
+      "type": "container",
+      "layer": "collision",
+      "x": 626.0,
+      "y": -321.0,
+      "width": 230.0,
+      "height": 450.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 10,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "rock_north_west",
+      "name": "rock_north_west",
+      "type": "rock",
+      "layer": "collision",
+      "x": -829.0,
+      "y": 951.5,
+      "width": 390.0,
+      "height": 145.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 2,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "rock_north_east",
+      "name": "rock_north_east",
+      "type": "rock",
+      "layer": "collision",
+      "x": 516.0,
+      "y": 971.5,
+      "width": 1000.0,
+      "height": 105.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 2,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "rock_west",
+      "name": "rock_west",
+      "type": "rock",
+      "layer": "collision",
+      "x": -978.0,
+      "y": -66.0,
+      "width": 92.0,
+      "height": 1920.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 2,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "rock_south",
+      "name": "rock_south",
+      "type": "rock",
+      "layer": "collision",
+      "x": 0.0,
+      "y": -967.5,
+      "width": 2048.0,
+      "height": 113.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 2,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "rock_east",
+      "name": "rock_east",
+      "type": "rock",
+      "layer": "collision",
+      "x": 997.5,
+      "y": 0.0,
+      "width": 53.0,
+      "height": 2048.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 2,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "cargo_center",
+      "name": "cargo_center",
+      "type": "crates",
+      "layer": "collision",
+      "x": -321.5,
+      "y": 366.5,
+      "width": 105.0,
+      "height": 105.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 12,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "road_barrier_west",
+      "name": "road_barrier_west",
+      "type": "barrier",
+      "layer": "collision",
+      "x": -99.0,
+      "y": 233.0,
+      "width": 100.0,
+      "height": 32.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 18,
+      "collision": true,
+      "visible": false
+    },
+    {
+      "id": "road_barrier_east",
+      "name": "road_barrier_east",
+      "type": "barrier",
+      "layer": "collision",
+      "x": 543.5,
+      "y": 108.0,
+      "width": 105.0,
+      "height": 32.0,
+      "rotation": 0.0,
+      "prefab": "",
+      "sprite": "",
+      "renderMode": "baked",
+      "depth": 18,
+      "collision": true,
+      "visible": false
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "1",
+      "name": "warehouse_west",
+      "type": "building",
+      "x": -559.0,
+      "y": 536.5,
+      "width": 440.0,
+      "height": 345.0
+    },
+    {
+      "id": "2",
+      "name": "repair_shed",
+      "type": "building",
+      "x": -239.0,
+      "y": 536.5,
+      "width": 180.0,
+      "height": 255.0
+    },
+    {
+      "id": "3",
+      "name": "container_yard_north",
+      "type": "container",
+      "x": -621.5,
+      "y": 769.0,
+      "width": 275.0,
+      "height": 150.0
+    },
+    {
+      "id": "4",
+      "name": "container_yard_center",
+      "type": "container",
+      "x": -209.0,
+      "y": 769.0,
+      "width": 330.0,
+      "height": 160.0
+    },
+    {
+      "id": "5",
+      "name": "checkpoint_service",
+      "type": "building",
+      "x": 248.5,
+      "y": 806.5,
+      "width": 135.0,
+      "height": 185.0
+    },
+    {
+      "id": "6",
+      "name": "checkpoint_tower_west",
+      "type": "tower",
+      "x": 223.5,
+      "y": 349.0,
+      "width": 135.0,
+      "height": 190.0
+    },
+    {
+      "id": "7",
+      "name": "checkpoint_tower_east",
+      "type": "tower",
+      "x": 683.5,
+      "y": 261.5,
+      "width": 175.0,
+      "height": 205.0
+    },
+    {
+      "id": "8",
+      "name": "canal_east",
+      "type": "water",
+      "x": 906.0,
+      "y": -201.0,
+      "width": 190.0,
+      "height": 1640.0
+    },
+    {
+      "id": "9",
+      "name": "container_yard_west",
+      "type": "container",
+      "x": -626.5,
+      "y": 129.0,
+      "width": 285.0,
+      "height": 350.0
+    },
+    {
+      "id": "10",
+      "name": "warehouse_south_west",
+      "type": "building",
+      "x": -741.5,
+      "y": -613.5,
+      "width": 275.0,
+      "height": 335.0
+    },
+    {
+      "id": "11",
+      "name": "warehouse_east",
+      "type": "building",
+      "x": 613.5,
+      "y": -526.0,
+      "width": 355.0,
+      "height": 630.0
+    },
+    {
+      "id": "12",
+      "name": "container_yard_east",
+      "type": "container",
+      "x": 626.0,
+      "y": -321.0,
+      "width": 230.0,
+      "height": 450.0
+    },
+    {
+      "id": "13",
+      "name": "rock_north_west",
+      "type": "rock",
+      "x": -829.0,
+      "y": 951.5,
+      "width": 390.0,
+      "height": 145.0
+    },
+    {
+      "id": "14",
+      "name": "rock_north_east",
+      "type": "rock",
+      "x": 516.0,
+      "y": 971.5,
+      "width": 1000.0,
+      "height": 105.0
+    },
+    {
+      "id": "15",
+      "name": "rock_west",
+      "type": "rock",
+      "x": -978.0,
+      "y": -66.0,
+      "width": 92.0,
+      "height": 1920.0
+    },
+    {
+      "id": "16",
+      "name": "rock_south",
+      "type": "rock",
+      "x": 0.0,
+      "y": -967.5,
+      "width": 2048.0,
+      "height": 113.0
+    },
+    {
+      "id": "17",
+      "name": "rock_east",
+      "type": "rock",
+      "x": 997.5,
+      "y": 0.0,
+      "width": 53.0,
+      "height": 2048.0
+    },
+    {
+      "id": "18",
+      "name": "cargo_center",
+      "type": "crates",
+      "x": -321.5,
+      "y": 366.5,
+      "width": 105.0,
+      "height": 105.0
+    },
+    {
+      "id": "19",
+      "name": "road_barrier_west",
+      "type": "barrier",
+      "x": -99.0,
+      "y": 233.0,
+      "width": 100.0,
+      "height": 32.0
+    },
+    {
+      "id": "20",
+      "name": "road_barrier_east",
+      "type": "barrier",
+      "x": 543.5,
+      "y": 108.0,
+      "width": 105.0,
+      "height": 32.0
+    }
+  ],
+  "terrainAreas": [
+    {
+      "id": "400",
+      "name": "rough_ground",
+      "type": "rough",
+      "cost": 1.18,
+      "points": [
+        {
+          "x": -1024.0,
+          "y": 1024.0
+        },
+        {
+          "x": 1024.0,
+          "y": 1024.0
+        },
+        {
+          "x": 1024.0,
+          "y": -1024.0
+        },
+        {
+          "x": -1024.0,
+          "y": -1024.0
+        }
+      ]
+    },
+    {
+      "id": "401",
+      "name": "main_road",
+      "type": "road",
+      "cost": 1.0,
+      "points": [
+        {
+          "x": -374.0,
+          "y": -1024.0
+        },
+        {
+          "x": -94.0,
+          "y": -1024.0
+        },
+        {
+          "x": 106.0,
+          "y": -426.0
+        },
+        {
+          "x": 296.0,
+          "y": -76.0
+        },
+        {
+          "x": 456.0,
+          "y": 264.0
+        },
+        {
+          "x": 656.0,
+          "y": 624.0
+        },
+        {
+          "x": 1024.0,
+          "y": 1024.0
+        },
+        {
+          "x": 1024.0,
+          "y": 724.0
+        },
+        {
+          "x": 726.0,
+          "y": 374.0
+        },
+        {
+          "x": 566.0,
+          "y": 84.0
+        },
+        {
+          "x": 396.0,
+          "y": -226.0
+        },
+        {
+          "x": 186.0,
+          "y": -556.0
+        },
+        {
+          "x": 16.0,
+          "y": -1024.0
+        }
+      ]
+    },
+    {
+      "id": "402",
+      "name": "south_parking",
+      "type": "concrete",
+      "cost": 1.02,
+      "points": [
+        {
+          "x": -964.0,
+          "y": -486.0
+        },
+        {
+          "x": -424.0,
+          "y": -486.0
+        },
+        {
+          "x": -424.0,
+          "y": -996.0
+        },
+        {
+          "x": -994.0,
+          "y": -996.0
+        }
+      ]
+    }
+  ],
+  "routes": {
+    "main_advance": {
+      "id": "300",
+      "name": "main_advance",
+      "type": "route",
+      "points": [
+        {
+          "x": -224.0,
+          "y": -746.0
+        },
+        {
+          "x": -154.0,
+          "y": -546.0
+        },
+        {
+          "x": -44.0,
+          "y": -366.0
+        },
+        {
+          "x": 86.0,
+          "y": -186.0
+        },
+        {
+          "x": 216.0,
+          "y": -6.0
+        },
+        {
+          "x": 336.0,
+          "y": 149.0
+        },
+        {
+          "x": 436.0,
+          "y": 264.0
+        },
+        {
+          "x": 526.0,
+          "y": 404.0
+        },
+        {
+          "x": 626.0,
+          "y": 594.0
+        },
+        {
+          "x": 686.0,
+          "y": 694.0
+        }
+      ]
+    },
+    "west_flank": {
+      "id": "301",
+      "name": "west_flank",
+      "type": "route",
+      "points": [
+        {
+          "x": -224.0,
+          "y": -746.0
+        },
+        {
+          "x": -414.0,
+          "y": -576.0
+        },
+        {
+          "x": -504.0,
+          "y": -346.0
+        },
+        {
+          "x": -394.0,
+          "y": -146.0
+        },
+        {
+          "x": -174.0,
+          "y": -16.0
+        },
+        {
+          "x": 56.0,
+          "y": 94.0
+        },
+        {
+          "x": 296.0,
+          "y": 189.0
+        },
+        {
+          "x": 436.0,
+          "y": 264.0
+        }
+      ]
+    },
+    "patrol_route_1": {
+      "id": "302",
+      "name": "patrol_route_1",
+      "type": "patrol",
+      "points": [
+        {
+          "x": -679.0,
+          "y": 119.0
+        },
+        {
+          "x": -504.0,
+          "y": 124.0
+        },
+        {
+          "x": -469.0,
+          "y": -6.0
+        },
+        {
+          "x": -604.0,
+          "y": -66.0
+        },
+        {
+          "x": -679.0,
+          "y": 119.0
+        }
+      ]
+    },
+    "patrol_route_2": {
+      "id": "303",
+      "name": "patrol_route_2",
+      "type": "patrol",
+      "points": [
+        {
+          "x": -264.0,
+          "y": -461.0
+        },
+        {
+          "x": -134.0,
+          "y": -396.0
+        },
+        {
+          "x": -54.0,
+          "y": -486.0
+        },
+        {
+          "x": -174.0,
+          "y": -566.0
+        },
+        {
+          "x": -264.0,
+          "y": -461.0
+        }
+      ]
+    },
+    "patrol_route_3": {
+      "id": "304",
+      "name": "patrol_route_3",
+      "type": "patrol",
+      "points": [
+        {
+          "x": 616.0,
+          "y": -386.0
+        },
+        {
+          "x": 756.0,
+          "y": -346.0
+        },
+        {
+          "x": 826.0,
+          "y": -456.0
+        },
+        {
+          "x": 676.0,
+          "y": -516.0
+        },
+        {
+          "x": 616.0,
+          "y": -386.0
+        }
+      ]
+    },
+    "boss_route": {
+      "id": "305",
+      "name": "boss_route",
+      "type": "patrol",
+      "points": [
+        {
+          "x": 686.0,
+          "y": 694.0
+        },
+        {
+          "x": 776.0,
+          "y": 744.0
+        },
+        {
+          "x": 846.0,
+          "y": 634.0
+        },
+        {
+          "x": 736.0,
+          "y": 554.0
+        },
+        {
+          "x": 686.0,
+          "y": 694.0
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "version": "mission-v1.0",
+  "stageId": "chapter-1-01-highway-checkpoint",
+  "chapterId": "chapter-1",
+  "displayName": "公路检查站",
+  "mapId": "p0-highway-checkpoint-2d",
+  "mapFile": "maps/p0-highway-checkpoint-2d/p0-highway-checkpoint-2d.tmx",
+  "runtimeMapFile": "maps/p0-highway-checkpoint-2d/chapter-1-01.runtime.json",
+  "playerSpawn": "player_spawn",
+  "navigation": {
+    "cellSize": 24,
+    "agentRadius": 14,
+    "defaultCost": 1.18,
+    "maxFlowCache": 64
+  },
+  "deployment": {
+    "baseCapacity": 12,
+    "maxCapacity": 20,
+    "autoRoster": true
+  },
+  "objectives": [
+    {
+      "id": "clear_checkpoint",
+      "type": "ELIMINATE_GROUP",
+      "required": true,
+      "targetId": "checkpoint_garrison",
+      "description": "消灭检查站驻军"
+    },
+    {
+      "id": "clear_flank",
+      "type": "OPTIONAL_KILL",
+      "required": false,
+      "targetId": "flank_patrol",
+      "description": "可选：消灭侧翼巡逻队"
+    }
+  ],
+  "enemyGroups": [
+    {
+      "id": "checkpoint_garrison",
+      "behavior": "GARRISON",
+      "spawn": "enemy_command",
+      "aggroRadius": 420,
+      "maxChaseDistance": 520,
+      "units": [
+        { "role": "ASSAULT", "count": 2 },
+        { "role": "CANNON", "count": 2 },
+        { "role": "MISSILE", "count": 1 },
+        { "role": "LASER", "count": 1 }
+      ]
+    },
+    {
+      "id": "flank_patrol",
+      "behavior": "PATROL",
+      "spawn": "patrol_1",
+      "patrolRoute": "patrol_route_1",
+      "aggroRadius": 360,
+      "maxChaseDistance": 480,
+      "units": [
+        { "role": "ASSAULT", "count": 1 },
+        { "role": "CANNON", "count": 1 }
+      ]
+    }
+  ],
+  "interactables": [],
+  "triggers": [],
+  "completion": {
+    "requiredObjectives": ["clear_checkpoint"],
+    "delayMs": 1000,
+    "freezeCombat": true
+  },
+  "failure": {
+    "failOnCommanderDestroyed": true,
+    "timeLimitSeconds": 600
+  },
+  "rewardTableId": "chapter-1-01"
+}

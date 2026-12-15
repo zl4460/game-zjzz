@@ -1,0 +1,143 @@
+{
+  "version": "mission-v1.0",
+  "stageId": "chapter-1-03-supply-recovery",
+  "chapterId": "chapter-1",
+  "displayName": "物资回收",
+  "mapId": "p0-highway-checkpoint-2d",
+  "mapFile": "maps/p0-highway-checkpoint-2d/p0-highway-checkpoint-2d.tmx",
+  "runtimeMapFile": "maps/p0-highway-checkpoint-2d/chapter-1-03.runtime.json",
+  "playerSpawn": "player_spawn",
+  "navigation": {
+    "cellSize": 24,
+    "agentRadius": 14,
+    "defaultCost": 1.18,
+    "maxFlowCache": 64
+  },
+  "deployment": {
+    "baseCapacity": 18,
+    "maxCapacity": 30,
+    "autoRoster": true
+  },
+  "objectives": [
+    {
+      "id": "collect_garage_supply",
+      "type": "INTERACT",
+      "required": true,
+      "targetId": "supply_garage",
+      "description": "搜集废弃车库物资"
+    },
+    {
+      "id": "collect_road_supply",
+      "type": "INTERACT",
+      "required": true,
+      "targetId": "supply_road",
+      "description": "搜集山道检查点物资"
+    },
+    {
+      "id": "collect_warehouse_supply",
+      "type": "INTERACT",
+      "required": true,
+      "targetId": "supply_warehouse",
+      "description": "搜集仓库物资"
+    },
+    {
+      "id": "clear_garage_guards",
+      "type": "ELIMINATE_GROUP",
+      "required": true,
+      "targetId": "garage_guards",
+      "description": "消灭车库守卫"
+    },
+    {
+      "id": "clear_road_guards",
+      "type": "ELIMINATE_GROUP",
+      "required": true,
+      "targetId": "road_guards",
+      "description": "消灭山道守卫"
+    },
+    {
+      "id": "clear_warehouse_guards",
+      "type": "ELIMINATE_GROUP",
+      "required": true,
+      "targetId": "warehouse_guards",
+      "description": "消灭仓库守卫"
+    }
+  ],
+  "enemyGroups": [
+    {
+      "id": "garage_guards",
+      "behavior": "GUARD",
+      "spawn": "wave_1_spawn",
+      "aggroRadius": 400,
+      "maxChaseDistance": 320,
+      "units": [
+        { "role": "ASSAULT", "count": 2 },
+        { "role": "CANNON", "count": 1 }
+      ]
+    },
+    {
+      "id": "road_guards",
+      "behavior": "GUARD",
+      "spawn": "wave_2_spawn",
+      "aggroRadius": 400,
+      "maxChaseDistance": 320,
+      "units": [
+        { "role": "ASSAULT", "count": 1 },
+        { "role": "MISSILE", "count": 2 }
+      ]
+    },
+    {
+      "id": "warehouse_guards",
+      "behavior": "GUARD",
+      "spawn": "wave_3_spawn",
+      "aggroRadius": 420,
+      "maxChaseDistance": 340,
+      "units": [
+        { "role": "CANNON", "count": 1 },
+        { "role": "LASER", "count": 2 }
+      ]
+    }
+  ],
+  "interactables": [
+    {
+      "id": "supply_garage",
+      "markerId": "supply_garage",
+      "type": "SUPPLY",
+      "durationSeconds": 1.5,
+      "itemId": "mission_supply_crate",
+      "itemCount": 1
+    },
+    {
+      "id": "supply_road",
+      "markerId": "supply_road",
+      "type": "SUPPLY",
+      "durationSeconds": 1.5,
+      "itemId": "mission_supply_crate",
+      "itemCount": 1
+    },
+    {
+      "id": "supply_warehouse",
+      "markerId": "supply_warehouse",
+      "type": "SUPPLY",
+      "durationSeconds": 1.5,
+      "itemId": "mission_supply_crate",
+      "itemCount": 1
+    }
+  ],
+  "triggers": [],
+  "completion": {
+    "requiredObjectives": [
+      "collect_garage_supply",
+      "collect_road_supply",
+      "collect_warehouse_supply",
+      "clear_garage_guards",
+      "clear_road_guards",
+      "clear_warehouse_guards"
+    ],
+    "delayMs": 1000,
+    "freezeCombat": true
+  },
+  "failure": {
+    "failOnCommanderDestroyed": true
+  },
+  "rewardTableId": "chapter-1-03"
+}

@@ -1,7 +1,10 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "stageId": "p0-01-highway-checkpoint",
   "mapId": "p0-highway-checkpoint",
+  "style": "2.5d",
+  "ground": "maps/themes/industrial-wasteland-v2/ground/spriteFrame",
+  "artMode": "layered",
   "source": {
     "width": 2400.0,
     "height": 1350.0
@@ -146,6 +149,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "maps/themes/industrial-wasteland-v2/elements/warehouse/spriteFrame",
+      "renderMode": "sprite",
+      "depth": 0,
       "collision": true,
       "visible": true
     },
@@ -161,6 +166,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "maps/themes/industrial-wasteland-v2/elements/warehouse/spriteFrame",
+      "renderMode": "sprite",
+      "depth": 0,
       "collision": true,
       "visible": true
     },
@@ -176,6 +183,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "maps/themes/industrial-wasteland-v2/elements/small_warehouse/spriteFrame",
+      "renderMode": "sprite",
+      "depth": 0,
       "collision": true,
       "visible": true
     },
@@ -191,6 +200,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "",
+      "renderMode": "debug",
+      "depth": 0,
       "collision": true,
       "visible": false
     },
@@ -206,6 +217,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "",
+      "renderMode": "debug",
+      "depth": 0,
       "collision": true,
       "visible": false
     },
@@ -221,6 +234,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "",
+      "renderMode": "debug",
+      "depth": 0,
       "collision": true,
       "visible": false
     },
@@ -236,6 +251,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "maps/themes/industrial-wasteland-v2/elements/small_warehouse/spriteFrame",
+      "renderMode": "sprite",
+      "depth": 0,
       "collision": true,
       "visible": true
     },
@@ -251,6 +268,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "maps/themes/industrial-wasteland-v2/elements/checkpoint_gate/spriteFrame",
+      "renderMode": "sprite",
+      "depth": 0,
       "collision": false,
       "visible": true
     },
@@ -266,6 +285,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "maps/themes/industrial-wasteland-v2/elements/guard_tower/spriteFrame",
+      "renderMode": "sprite",
+      "depth": 0,
       "collision": false,
       "visible": true
     },
@@ -281,6 +302,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "maps/themes/industrial-wasteland-v2/elements/warehouse/spriteFrame",
+      "renderMode": "sprite",
+      "depth": 0,
       "collision": false,
       "visible": true
     },
@@ -296,6 +319,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "maps/themes/industrial-wasteland-v2/elements/repair_shed/spriteFrame",
+      "renderMode": "sprite",
+      "depth": 0,
       "collision": false,
       "visible": true
     },
@@ -311,6 +336,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "maps/themes/industrial-wasteland-v2/elements/road_barrier/spriteFrame",
+      "renderMode": "sprite",
+      "depth": 0,
       "collision": false,
       "visible": true
     },
@@ -326,6 +353,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "maps/themes/industrial-wasteland-v2/elements/road_barrier/spriteFrame",
+      "renderMode": "sprite",
+      "depth": 0,
       "collision": false,
       "visible": true
     },
@@ -341,6 +370,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "maps/themes/industrial-wasteland-v2/elements/crates/spriteFrame",
+      "renderMode": "sprite",
+      "depth": 0,
       "collision": false,
       "visible": true
     },
@@ -356,6 +387,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "maps/themes/industrial-wasteland-v2/elements/crates/spriteFrame",
+      "renderMode": "sprite",
+      "depth": 0,
       "collision": false,
       "visible": true
     },
@@ -371,6 +404,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "maps/themes/industrial-wasteland-v2/elements/rock_cluster/spriteFrame",
+      "renderMode": "sprite",
+      "depth": 0,
       "collision": false,
       "visible": true
     },
@@ -386,6 +421,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "maps/themes/industrial-wasteland-v2/elements/fuel_tank/spriteFrame",
+      "renderMode": "sprite",
+      "depth": 0,
       "collision": false,
       "visible": true
     },
@@ -401,6 +438,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "maps/themes/industrial-wasteland-v2/elements/turret/spriteFrame",
+      "renderMode": "sprite",
+      "depth": 0,
       "collision": false,
       "visible": true
     },
@@ -416,6 +455,8 @@
       "rotation": 0.0,
       "prefab": "",
       "sprite": "maps/themes/industrial-wasteland-v2/elements/concrete_barrier/spriteFrame",
+      "renderMode": "sprite",
+      "depth": 0,
       "collision": false,
       "visible": true
     }

@@ -1,0 +1,94 @@
+{
+  "version": "mission-v1.0",
+  "stageId": "chapter-1-02-wasteland-relay",
+  "chapterId": "chapter-1",
+  "displayName": "废土中继站",
+  "mapId": "p0-highway-checkpoint-2d",
+  "mapFile": "maps/p0-highway-checkpoint-2d/p0-highway-checkpoint-2d.tmx",
+  "runtimeMapFile": "maps/p0-highway-checkpoint-2d/chapter-1-02.runtime.json",
+  "playerSpawn": "player_spawn",
+  "navigation": {
+    "cellSize": 24,
+    "agentRadius": 14,
+    "defaultCost": 1.18,
+    "maxFlowCache": 64
+  },
+  "deployment": {
+    "baseCapacity": 16,
+    "maxCapacity": 28,
+    "autoRoster": true
+  },
+  "objectives": [
+    {
+      "id": "reach_relay",
+      "type": "REACH_ZONE",
+      "required": true,
+      "targetId": "checkpoint_area",
+      "description": "到达废土中继站"
+    },
+    {
+      "id": "clear_relay_guards",
+      "type": "ELIMINATE_GROUP",
+      "required": true,
+      "targetId": "relay_guards",
+      "dependsOn": ["reach_relay"],
+      "description": "消灭中继站守军"
+    },
+    {
+      "id": "activate_relay",
+      "type": "INTERACT",
+      "required": true,
+      "targetId": "relay_terminal",
+      "dependsOn": ["clear_relay_guards"],
+      "durationSeconds": 2,
+      "description": "激活中继终端"
+    }
+  ],
+  "enemyGroups": [
+    {
+      "id": "relay_guards",
+      "behavior": "GUARD",
+      "spawn": "wave_3_spawn",
+      "aggroRadius": 440,
+      "maxChaseDistance": 380,
+      "triggerId": "relay_zone_entered",
+      "units": [
+        { "role": "ASSAULT", "count": 2 },
+        { "role": "CANNON", "count": 2 },
+        { "role": "MISSILE", "count": 1 },
+        { "role": "LASER", "count": 1 }
+      ]
+    }
+  ],
+  "interactables": [
+    {
+      "id": "relay_terminal",
+      "markerId": "checkpoint_gate",
+      "type": "RELAY",
+      "durationSeconds": 2
+    }
+  ],
+  "triggers": [
+    {
+      "id": "relay_zone_entered",
+      "type": "ON_ENTER_ZONE",
+      "sourceId": "checkpoint_area",
+      "targetId": "relay_guards",
+      "once": true
+    }
+  ],
+  "completion": {
+    "requiredObjectives": [
+      "reach_relay",
+      "clear_relay_guards",
+      "activate_relay"
+    ],
+    "delayMs": 1000,
+    "freezeCombat": true
+  },
+  "failure": {
+    "failOnCommanderDestroyed": true,
+    "timeLimitSeconds": 600
+  },
+  "rewardTableId": "chapter-1-02"
+}

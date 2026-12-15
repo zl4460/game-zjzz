@@ -1,8 +1,10 @@
 import {
     director,
     Node,
+    TiledMapAsset,
 } from 'cc';
 import { BattleManager } from '../managers/BattleManager';
+import { BattleRuntime } from '../managers/BattleRuntime';
 import { FormationCommand } from '../models/SquadModel';
 import { FixedStepClock } from '../utils/FixedStepClock';
 import { WarTestView } from '../views/WarTestView';
@@ -29,12 +31,13 @@ export class WarTestController {
 
     constructor(
         root: Node,
-        private readonly battle = new BattleManager('CAMPAIGN'),
+        private readonly battle: BattleRuntime = new BattleManager('CAMPAIGN'),
         private readonly onResult: ((
             result: BattleResultModel,
             waveReached: number,
             bossDefeated: boolean,
         ) => Promise<string | null> | string | null) | null = null,
+        private readonly tiledMapAsset?: TiledMapAsset,
     ) {
         this.view = new WarTestView(root, {
             togglePause: () => this.togglePause(),
@@ -48,7 +51,7 @@ export class WarTestController {
             openMain: () => {
                 void director.loadScene('Main');
             },
-        }, battle.stage);
+        }, battle.stage, tiledMapAsset);
     }
 
     async initialize(): Promise<void> {
@@ -100,6 +103,9 @@ export class WarTestController {
     }
 
     cycleFormation(): void {
+        if (this.battle.battlefield.mode === 'MISSION') {
+            return;
+        }
         const currentIndex = FORMATION_ORDER.indexOf(this.battle.formationCommand);
         const next = FORMATION_ORDER[(currentIndex + 1) % FORMATION_ORDER.length];
         this.battle.setFormationCommand(next);

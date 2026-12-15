@@ -4,15 +4,14 @@ import {
     EventTouch,
     Node,
     UITransform,
-    Vec2,
-    Vec3,
+    view,
 } from 'cc';
+import { DynamicJoystickModel } from '../../utils/DynamicJoystickModel';
 
 const { ccclass, property } = _decorator;
 
 /**
- * 半浮动虚拟摇杆预制体组件。
- * 只输出二维方向，不直接修改战斗模型。
+ * 动态虚拟摇杆视觉组件。触摸起点固定手势中心，松手后整体隐藏。
  */
 @ccclass('VirtualJoystickPrefab')
 export class VirtualJoystickPrefab extends Component {
@@ -22,66 +21,131 @@ export class VirtualJoystickPrefab extends Component {
     @property
     radius = 80;
 
-    private readonly direction = new Vec2();
-    private transform: UITransform | null = null;
-    private touchId: number | null = null;
+    @property
+    deadZone = 7;
 
-    onLoad(): void {
-        this.transform = this.node.getComponent(UITransform);
-        this.node.on(Node.EventType.TOUCH_START, this.onTouchStart, this);
-        this.node.on(Node.EventType.TOUCH_MOVE, this.onTouchMove, this);
-        this.node.on(Node.EventType.TOUCH_END, this.onTouchEnd, this);
-        this.node.on(Node.EventType.TOUCH_CANCEL, this.onTouchEnd, this);
+    private readonly model = new DynamicJoystickModel();
+    private captureNode: Node | null = null;
+    private visualTransform: UITransform | null = null;
+
+    bindInput(captureNode: Node): void {
+        this.unbindInput();
+        this.captureNode = captureNode;
+        this.visualTransform = this.node.getComponent(UITransform);
+        captureNode.on(Node.EventType.TOUCH_START, this.onTouchStart, this);
+        captureNode.on(Node.EventType.TOUCH_MOVE, this.onTouchMove, this);
+        captureNode.on(Node.EventType.TOUCH_END, this.onTouchEnd, this);
+        captureNode.on(Node.EventType.TOUCH_CANCEL, this.onTouchEnd, this);
+        this.hide();
     }
 
     onDestroy(): void {
-        this.node.off(Node.EventType.TOUCH_START, this.onTouchStart, this);
-        this.node.off(Node.EventType.TOUCH_MOVE, this.onTouchMove, this);
-        this.node.off(Node.EventType.TOUCH_END, this.onTouchEnd, this);
-        this.node.off(Node.EventType.TOUCH_CANCEL, this.onTouchEnd, this);
+        this.unbindInput();
     }
 
-    getDirection(): Vec2 {
-        return this.direction;
+    getDirection(): Readonly<{ x: number; y: number }> {
+        return this.model.direction;
+    }
+
+    isActive(): boolean {
+        return this.node.active && this.model.touchId !== null;
+    }
+
+    reset(): void {
+        this.model.cancel();
+        this.hide();
     }
 
     private onTouchStart(event: EventTouch): void {
-        this.touchId = event.getID();
-        this.updateTouch(event);
+        if (this.model.touchId !== null) {
+            return;
+        }
+        const center = this.toLocal(event);
+        if (!center) {
+            return;
+        }
+        const clamped = this.clampCenter(center);
+        this.node.active = true;
+        this.node.setPosition(clamped.x, clamped.y, 0);
+        this.model.begin(event.getID(), clamped);
+        this.syncThumb();
     }
 
     private onTouchMove(event: EventTouch): void {
-        if (event.getID() === this.touchId) {
-            this.updateTouch(event);
+        const point = this.toLocal(event);
+        if (!point) {
+            return;
+        }
+        if (this.model.move(
+            event.getID(),
+            point,
+            this.radius,
+            this.deadZone,
+        )) {
+            this.syncThumb();
         }
     }
 
     private onTouchEnd(event: EventTouch): void {
-        if (event.getID() !== this.touchId) {
-            return;
+        if (this.model.end(event.getID())) {
+            this.hide();
         }
-        this.touchId = null;
-        this.direction.set(0, 0);
-        this.thumb?.setPosition(0, 0, 0);
     }
 
-    private updateTouch(event: EventTouch): void {
-        if (!this.transform) {
-            return;
-        }
-        const location = event.getUILocation();
-        const local = this.transform.convertToNodeSpaceAR(
-            new Vec3(location.x, location.y, 0),
+    private syncThumb(): void {
+        this.thumb?.setPosition(
+            this.model.thumb.x,
+            this.model.thumb.y,
+            0,
         );
-        const length = Math.hypot(local.x, local.y);
-        const scale = length > this.radius ? this.radius / length : 1;
-        const x = local.x * scale;
-        const y = local.y * scale;
-        this.thumb?.setPosition(x, y, 0);
-        if (length < 8) {
-            this.direction.set(0, 0);
+    }
+
+    private hide(): void {
+        this.syncThumb();
+        this.node.active = false;
+    }
+
+    private toLocal(event: EventTouch): { x: number; y: number } | null {
+        const location = event.getUILocation();
+        const visible = view.getVisibleSize();
+        return {
+            x: location.x - visible.width / 2,
+            y: location.y - visible.height / 2,
+        };
+    }
+
+    private clampCenter(point: { x: number; y: number }): {
+        x: number;
+        y: number;
+    } {
+        const visible = view.getVisibleSize();
+        const visualRadius = Math.max(
+            this.radius,
+            (this.visualTransform?.width ?? this.radius * 2) / 2,
+        );
+        const halfWidth = visible.width / 2;
+        const halfHeight = visible.height / 2;
+        return {
+            x: Math.max(
+                -halfWidth + visualRadius,
+                Math.min(halfWidth - visualRadius, point.x),
+            ),
+            y: Math.max(
+                -halfHeight + visualRadius,
+                Math.min(halfHeight - visualRadius, point.y),
+            ),
+        };
+    }
+
+    private unbindInput(): void {
+        const captureNode = this.captureNode;
+        this.captureNode = null;
+        if (!captureNode?.isValid) {
             return;
         }
-        this.direction.set(x / this.radius, y / this.radius);
+        captureNode.off(Node.EventType.TOUCH_START, this.onTouchStart, this);
+        captureNode.off(Node.EventType.TOUCH_MOVE, this.onTouchMove, this);
+        captureNode.off(Node.EventType.TOUCH_END, this.onTouchEnd, this);
+        captureNode.off(Node.EventType.TOUCH_CANCEL, this.onTouchEnd, this);
     }
 }

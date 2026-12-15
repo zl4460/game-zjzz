@@ -8,6 +8,8 @@ import {
     resources,
     Sprite,
     SpriteFrame,
+    TiledMap,
+    TiledMapAsset,
     UITransform,
 } from 'cc';
 import {
@@ -40,6 +42,10 @@ import {
 import { VirtualJoystickPrefab } from './prefabs/VirtualJoystickPrefab';
 import { ObjectPool } from '../utils/ObjectPool';
 import {
+    cameraCenter,
+    worldOffsetForCamera,
+} from '../utils/WorldCamera';
+import {
     FactionSpriteFrameMap,
     WeaponFrameMap,
 } from './prefabs/WeaponVisualFrames';
@@ -49,17 +55,29 @@ import { MapElementView } from './MapElementView';
 const PROJECTILE_POOL_CAPACITY = 256;
 const PROJECTILE_POOL_PREWARM = 96;
 const UNIT_SORT_INTERVAL = 0.1;
+const VIEWPORT_WIDTH = 1334;
+const VIEWPORT_HEIGHT = 750;
 const CAMPAIGN_BACKGROUND_PATH =
     'maps/themes/industrial-wasteland-v2/ground/spriteFrame';
 const FALLBACK_BACKGROUND_PATH =
     'ui/public/battlefield_empty/spriteFrame';
+
+interface StructureVisual {
+    node: Node;
+    graphics: Graphics;
+    radius: number;
+    lastHealthRatio: number;
+}
 
 /**
  * WarTest 世界表现和预制体装配入口。
  * 战场地面/单位/弹道属于玩法表现；全部可视 UI 从 resources 预制体加载。
  */
 export class WarTestView {
+    private readonly worldLayer: Node;
+    private readonly groundLayer: Node;
     private readonly unitLayer: Node;
+    private readonly mapElementLayer: Node;
     private readonly mapElementView: MapElementView;
     private readonly projectileLayer: Node;
     private readonly hitEffectLayer: Node;
@@ -69,6 +87,7 @@ export class WarTestView {
         string,
         CommanderUnitView | MinionUnitView | BossUnitView
     >();
+    private readonly structureViews = new Map<string, StructureVisual>();
     private readonly projectileViews = new Map<string, ProjectileView>();
     private hitEffects: BattleEffectView | null = null;
     private deathEffects: BattleEffectView | null = null;
@@ -90,6 +109,7 @@ export class WarTestView {
     private glowFrames: FactionSpriteFrameMap = {};
     private hud: WarHUDPrefab | null = null;
     private joystick: VirtualJoystickPrefab | null = null;
+    private tiledMapNode: Node | null = null;
     private readonly weaponAudio: WeaponAudioView;
     private groundFallback: Node | null = null;
     private sortElapsed = 0;
@@ -99,23 +119,43 @@ export class WarTestView {
         root: Node,
         actions: WarHudActions,
         private readonly stage: StageDefinition | null = null,
+        private readonly tiledMapAsset?: TiledMapAsset,
     ) {
         this.actions = actions;
         const rootTransform = root.getComponent(UITransform) ?? root.addComponent(UITransform);
-        rootTransform.setContentSize(1334, 750);
+        rootTransform.setContentSize(VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
 
-        const groundLayer = this.createLayer(root, 'GroundLayer');
-        this.createLayer(root, 'ShadowLayer');
-        const mapElementLayer = this.createLayer(root, 'MapElementLayer');
-        this.mapElementView = new MapElementView(mapElementLayer);
-        this.unitLayer = this.createLayer(root, 'UnitLayer');
-        this.projectileLayer = this.createLayer(root, 'ProjectileLayer');
-        this.hitEffectLayer = this.createLayer(root, 'HitEffectLayer');
-        this.deathEffectLayer = this.createLayer(root, 'DeathEffectLayer');
+        this.worldLayer = this.createLayer(root, 'WorldLayer');
+        if (this.stage) {
+            this.worldLayer.getComponent(UITransform)?.setContentSize(
+                this.stage.map.world.width,
+                this.stage.map.world.height,
+            );
+        }
+        this.groundLayer = this.createLayer(this.worldLayer, 'GroundLayer');
+        this.createLayer(this.worldLayer, 'ShadowLayer');
+        this.mapElementLayer = this.createLayer(
+            this.worldLayer,
+            'MapElementLayer',
+        );
+        this.mapElementView = new MapElementView(this.mapElementLayer);
+        this.unitLayer = this.createLayer(this.worldLayer, 'UnitLayer');
+        this.projectileLayer = this.createLayer(
+            this.worldLayer,
+            'ProjectileLayer',
+        );
+        this.hitEffectLayer = this.createLayer(
+            this.worldLayer,
+            'HitEffectLayer',
+        );
+        this.deathEffectLayer = this.createLayer(
+            this.worldLayer,
+            'DeathEffectLayer',
+        );
         this.uiLayer = this.createLayer(root, 'UILayer');
         this.weaponAudio = new WeaponAudioView(this.uiLayer);
 
-        this.drawGround(groundLayer);
+        this.drawGround(this.groundLayer);
     }
 
     async initialize(): Promise<void> {
@@ -140,7 +180,9 @@ export class WarTestView {
             loadPrefab('ui/WarCombatFx/WarCombatFx'),
             instantiatePrefab('ui/WarHUD/WarHUD'),
             instantiatePrefab('ui/WarJoystick/WarJoystick'),
-            this.loadBattlefieldFrame(),
+            this.tiledMapAsset
+                ? Promise.resolve(null)
+                : this.loadBattlefieldFrame(),
             this.loadWeaponFrames('bullet'),
             this.loadWeaponFrames('bullet_effect'),
             this.loadSpriteFrame('ui/public/bar_white/spriteFrame')
@@ -149,13 +191,15 @@ export class WarTestView {
                     return null;
                 }),
             this.loadGlowFrames(),
-            this.stage
+            this.stage && !this.tiledMapAsset
                 ? this.mapElementView.initialize(this.stage)
                 : Promise.resolve(),
             this.weaponAudio.initialize(),
             // null,
         ]);
-        if (battlefieldFrame) {
+        if (this.tiledMapAsset) {
+            this.initializeTiledMap(this.tiledMapAsset);
+        } else if (battlefieldFrame) {
             this.applyBattlefieldBackground(battlefieldFrame);
         }
         this.commanderPrefab = commanderPrefab;
@@ -195,16 +239,17 @@ export class WarTestView {
         this.hud.bindActions(this.actions);
         this.hud.bindFireButton();
 
-        const anchor = this.hud.joystickAnchor;
-        if (!anchor) {
-            throw new Error('WarHUD 未绑定 JoystickAnchor');
-        }
-        joystickNode.parent = anchor;
+        const captureNode = this.createJoystickCapture();
+        joystickNode.parent = this.uiLayer;
         joystickNode.setPosition(0, 0, 0);
         this.joystick = joystickNode.getComponent(VirtualJoystickPrefab);
         if (!this.joystick) {
             throw new Error('WarJoystick 预制体缺少 VirtualJoystickPrefab 组件');
         }
+        this.joystick.bindInput(captureNode);
+        captureNode.setSiblingIndex(0);
+        joystickNode.setSiblingIndex(1);
+        hudNode.setSiblingIndex(2);
     }
 
     sync(
@@ -216,8 +261,13 @@ export class WarTestView {
         manualControl: boolean,
         formationCommand: FormationCommand,
     ): void {
+        this.syncWorldCamera(field);
         for (const unit of field.units.values()) {
-            this.syncUnit(unit, deltaSeconds);
+            if (unit.isStructure) {
+                this.syncStructureUnit(unit);
+            } else {
+                this.syncUnit(unit, deltaSeconds);
+            }
         }
         this.syncProjectiles(field.projectiles);
         this.sortElapsed += deltaSeconds;
@@ -242,6 +292,7 @@ export class WarTestView {
             effectPoolFree: (this.hitEffects?.freeCount ?? 0)
                 + (this.deathEffects?.freeCount ?? 0),
             mode: field.mode,
+            missionStatus: field.missionStatusText,
             waveNumber: field.waveNumber,
             waveCount: field.waveCount,
             waveState: field.waveState,
@@ -265,6 +316,8 @@ export class WarTestView {
                     `第 ${field.waveNumber}/${field.waveCount} 波 · 消灭全部敌人`,
                 );
             }
+        } else if (field.mode === 'MISSION') {
+            this.hud?.setStatus(field.missionStatusText || '正在执行任务');
         } else {
             this.hud?.setStatus(
                 manualControl
@@ -296,9 +349,13 @@ export class WarTestView {
 
     reset(): void {
         this.syncStatus = null;
+        this.joystick?.reset();
         this.hitEffects?.reset();
         this.deathEffects?.reset();
         for (const view of this.unitViews.values()) {
+            view.node.active = false;
+        }
+        for (const view of this.structureViews.values()) {
             view.node.active = false;
         }
         for (const view of this.projectileViews.values()) {
@@ -336,6 +393,71 @@ export class WarTestView {
             this.unitViews.set(unit.id, view);
         }
         view.sync(unit, deltaSeconds);
+    }
+
+    private syncStructureUnit(unit: BattleUnitModel): void {
+        let view = this.structureViews.get(unit.id);
+        if (!view) {
+            const node = new Node(`DefendTarget:${unit.structureId ?? unit.id}`);
+            node.layer = this.mapElementLayer.layer;
+            node.parent = this.mapElementLayer;
+            node.addComponent(UITransform).setContentSize(
+                unit.radius * 3,
+                unit.radius * 3,
+            );
+            const graphics = node.addComponent(Graphics);
+            view = {
+                node,
+                graphics,
+                radius: unit.radius,
+                lastHealthRatio: -1,
+            };
+            this.structureViews.set(unit.id, view);
+        }
+        view.node.setPosition(unit.position.x, unit.position.y, 0);
+        view.node.active = unit.alive;
+        const flashScale = unit.hitFlashSeconds > 0 ? 1.08 : 1;
+        view.node.setScale(flashScale, flashScale, 1);
+        const ratio = unit.maxHp > 0 ? unit.hp / unit.maxHp : 0;
+        if (Math.abs(ratio - view.lastHealthRatio) > 0.001) {
+            view.lastHealthRatio = ratio;
+            this.drawStructureTarget(view, ratio);
+        }
+    }
+
+    private drawStructureTarget(
+        view: StructureVisual,
+        healthRatio: number,
+    ): void {
+        const graphics = view.graphics;
+        const radius = view.radius;
+        const barWidth = Math.max(64, radius * 2);
+        const barHeight = 7;
+        const barY = radius + 17;
+        graphics.clear();
+        graphics.fillColor = new Color(27, 47, 54, 105);
+        graphics.circle(0, 0, radius);
+        graphics.fill();
+        graphics.lineWidth = 2;
+        graphics.strokeColor = new Color(86, 222, 234, 210);
+        graphics.circle(0, 0, radius);
+        graphics.stroke();
+        graphics.fillColor = new Color(15, 27, 31, 225);
+        graphics.roundRect(-barWidth / 2, barY, barWidth, barHeight, 2);
+        graphics.fill();
+        graphics.fillColor = healthRatio > 0.5
+            ? new Color(77, 222, 207, 245)
+            : healthRatio > 0.25
+                ? new Color(245, 183, 72, 245)
+                : new Color(238, 83, 73, 245);
+        graphics.roundRect(
+            -barWidth / 2,
+            barY,
+            barWidth * Math.max(0, Math.min(1, healthRatio)),
+            barHeight,
+            2,
+        );
+        graphics.fill();
     }
 
     private syncProjectiles(projectiles: readonly BattleProjectileModel[]): void {
@@ -393,44 +515,63 @@ export class WarTestView {
     }
 
     private drawGround(layer: Node): void {
+        const worldWidth = this.stage?.map.world.width ?? VIEWPORT_WIDTH;
+        const worldHeight = this.stage?.map.world.height ?? VIEWPORT_HEIGHT;
         const node = new Node('GroundFallback');
         node.layer = layer.layer;
         node.parent = layer;
-        node.addComponent(UITransform).setContentSize(1300, 690);
+        node.addComponent(UITransform).setContentSize(worldWidth, worldHeight);
         this.groundFallback = node;
         const graphics = node.addComponent(Graphics);
         graphics.fillColor = new Color(39, 48, 52, 255);
-        graphics.roundRect(-650, -345, 1300, 690, 12);
+        graphics.rect(
+            -worldWidth / 2,
+            -worldHeight / 2,
+            worldWidth,
+            worldHeight,
+        );
         graphics.fill();
 
         const grid = new Node('GroundGrid');
         grid.layer = layer.layer;
         grid.parent = layer;
-        grid.addComponent(UITransform).setContentSize(1300, 690);
+        grid.addComponent(UITransform).setContentSize(
+            worldWidth,
+            worldHeight,
+        );
         const gridGraphics = grid.addComponent(Graphics);
         gridGraphics.lineWidth = 1;
         gridGraphics.strokeColor = new Color(62, 77, 83, 45);
-        for (let x = -600; x <= 600; x += 40) {
-            gridGraphics.moveTo(x, -325);
-            gridGraphics.lineTo(x, 325);
+        for (let x = -worldWidth / 2; x <= worldWidth / 2; x += 120) {
+            gridGraphics.moveTo(x, -worldHeight / 2);
+            gridGraphics.lineTo(x, worldHeight / 2);
         }
-        for (let y = -300; y <= 300; y += 40) {
-            gridGraphics.moveTo(-630, y);
-            gridGraphics.lineTo(630, y);
+        for (let y = -worldHeight / 2; y <= worldHeight / 2; y += 120) {
+            gridGraphics.moveTo(-worldWidth / 2, y);
+            gridGraphics.lineTo(worldWidth / 2, y);
         }
         gridGraphics.stroke();
         gridGraphics.lineWidth = 2;
         gridGraphics.strokeColor = new Color(110, 132, 140, 80);
-        gridGraphics.roundRect(-650, -345, 1300, 690, 12);
+        gridGraphics.rect(
+            -worldWidth / 2,
+            -worldHeight / 2,
+            worldWidth,
+            worldHeight,
+        );
         gridGraphics.stroke();
     }
 
     private applyBattlefieldBackground(frame: SpriteFrame): void {
         const node = new Node('BattlefieldBackground');
-        node.layer = this.unitLayer.layer;
-        node.parent = this.unitLayer.parent;
+        node.layer = this.worldLayer.layer;
+        node.parent = this.worldLayer;
+        node.setPosition(0, 0, 0);
         const transform = node.addComponent(UITransform);
-        transform.setContentSize(1334, 750);
+        transform.setContentSize(
+            this.stage?.map.world.width ?? VIEWPORT_WIDTH,
+            this.stage?.map.world.height ?? VIEWPORT_HEIGHT,
+        );
         const sprite = node.addComponent(Sprite);
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
         sprite.spriteFrame = frame;
@@ -438,6 +579,42 @@ export class WarTestView {
         if (this.groundFallback) {
             this.groundFallback.active = false;
         }
+    }
+
+    private initializeTiledMap(asset: TiledMapAsset): void {
+        const node = new Node('TiledMapRuntime');
+        node.layer = this.groundLayer.layer;
+        node.parent = this.groundLayer;
+        node.setPosition(0, 0, 0);
+        node.addComponent(UITransform);
+        const tiledMap = node.addComponent(TiledMap);
+        tiledMap.enableCulling = false;
+        tiledMap.tmxAsset = asset;
+        this.tiledMapNode = node;
+        if (this.groundFallback) {
+            this.groundFallback.active = false;
+        }
+    }
+
+    private syncWorldCamera(field: BattlefieldModel): void {
+        if (!this.stage) {
+            this.worldLayer.setPosition(0, 0, 0);
+            return;
+        }
+        const commander = field.units.get('P-COMMANDER');
+        const fallback = this.stage.map.markers.player_command;
+        const center = commander?.alive
+            ? commander.position
+            : fallback ?? { x: 0, y: 0 };
+        const world = this.stage.map.world;
+        const camera = cameraCenter(
+            center,
+            world,
+            VIEWPORT_WIDTH,
+            VIEWPORT_HEIGHT,
+        );
+        const offset = worldOffsetForCamera(camera);
+        this.worldLayer.setPosition(offset.x, offset.y, 0);
     }
 
     private loadSpriteFrame(path: string): Promise<SpriteFrame> {
@@ -453,6 +630,14 @@ export class WarTestView {
     }
 
     private async loadBattlefieldFrame(): Promise<SpriteFrame | null> {
+        const stageGround = this.stage?.map.ground;
+        if (stageGround) {
+            try {
+                return await this.loadSpriteFrame(stageGround);
+            } catch (error: unknown) {
+                console.warn(`[WarTest] 关卡底图加载失败：${stageGround}`, error);
+            }
+        }
         try {
             return await this.loadSpriteFrame(CAMPAIGN_BACKGROUND_PATH);
         } catch (error: unknown) {
@@ -537,6 +722,18 @@ export class WarTestView {
         node.layer = parent.layer;
         node.parent = parent;
         node.addComponent(UITransform).setContentSize(1334, 750);
+        return node;
+    }
+
+    private createJoystickCapture(): Node {
+        const node = new Node('DynamicJoystickInput');
+        node.layer = this.uiLayer.layer;
+        node.parent = this.uiLayer;
+        node.setPosition(0, 0, 0);
+        node.addComponent(UITransform).setContentSize(
+            VIEWPORT_WIDTH,
+            VIEWPORT_HEIGHT,
+        );
         return node;
     }
 }

@@ -165,6 +165,13 @@ export class StageManager {
             version: mapVersion ?? '',
             stageId,
             mapId,
+            style: isNonEmptyString(mapValue.style)
+                ? mapValue.style
+                : '2.5d',
+            ground: isNonEmptyString(mapValue.ground)
+                ? mapValue.ground
+                : '',
+            artMode: mapValue.artMode === 'baked' ? 'baked' : 'layered',
             source,
             world: {
                 width: worldWidth,
@@ -330,6 +337,8 @@ function readElements(value: unknown, issues: string[]): RuntimeMapElement[] {
                 rotation: 0,
                 prefab: '',
                 sprite: '',
+                renderMode: 'debug',
+                depth: 0,
                 collision: false,
                 visible: false,
             };
@@ -351,10 +360,32 @@ function readElements(value: unknown, issues: string[]): RuntimeMapElement[] {
             rotation: readFiniteNumber(entry, 'rotation', path, issues) ?? 0,
             prefab: String(entry.prefab ?? ''),
             sprite: String(entry.sprite ?? ''),
+            renderMode: readElementRenderMode(entry),
+            depth: typeof entry.depth === 'number'
+                && Number.isFinite(entry.depth)
+                ? entry.depth
+                : 0,
             collision: entry.collision === true,
             visible: entry.visible === true,
         };
     });
+}
+
+function readElementRenderMode(
+    entry: Record<string, unknown>,
+): RuntimeMapElement['renderMode'] {
+    const value = entry.renderMode;
+    if (value === 'baked' || value === 'sprite'
+        || value === 'prefab' || value === 'debug') {
+        return value;
+    }
+    if (isNonEmptyString(entry.prefab)) {
+        return 'prefab';
+    }
+    if (isNonEmptyString(entry.sprite)) {
+        return 'sprite';
+    }
+    return 'debug';
 }
 
 function readTerrainAreas(value: unknown, issues: string[]): RuntimeTerrainArea[] {

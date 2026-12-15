@@ -21,6 +21,12 @@ export class MapElementPrefab extends Component {
     elementLayer = '';
 
     @property
+    renderMode = '';
+
+    @property
+    depth = 0;
+
+    @property
     collision = false;
 
     @property
@@ -33,6 +39,8 @@ export class MapElementPrefab extends Component {
         this.elementId = element.id;
         this.elementType = element.type;
         this.elementLayer = element.layer;
+        this.renderMode = element.renderMode;
+        this.depth = element.depth;
         this.collision = element.collision;
         this.elementWidth = element.width;
         this.elementHeight = element.height;

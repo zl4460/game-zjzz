@@ -1,5 +1,6 @@
 import {
     BattleFaction,
+    BattlePoint,
     BattleRole,
     BattleUnitModel,
 } from '../models/BattleUnitModel';
@@ -14,6 +15,10 @@ import {
     StageDefinition,
     StageMinionRole,
 } from '../models/StageModel';
+import {
+    MissionEnemyGroupDefinition,
+    MissionMinionRole,
+} from '../models/MissionStageModel';
 
 interface UnitStats {
     maxHp: number;
@@ -159,6 +164,59 @@ export class UnitManager {
         return [commander, ...minions];
     }
 
+    createMissionPlayerArmy(
+        loadout: PlayerCommanderLoadout | undefined,
+        stage: StageDefinition,
+        capacity: number,
+    ): BattleUnitModel[] {
+        const spawn = stage.marker(stage.playerSpawn);
+        const commander = this.createCommander('PLAYER', spawn.x, spawn.y, loadout);
+        const roles = automaticMissionRoles(capacity);
+        const minions = roles.map((role, index) => {
+            const column = Math.floor(index / 3);
+            const row = index % 3;
+            return this.createRoleUnit(
+                'PLAYER',
+                `P-SQUAD-${twoDigit(index + 1)}`,
+                role,
+                spawn.x - 52 - column * 30,
+                spawn.y + (row - 1) * 42,
+            );
+        });
+        return [commander, ...minions];
+    }
+
+    createMissionEnemyGroup(
+        group: MissionEnemyGroupDefinition,
+        stage: StageDefinition,
+    ): BattleUnitModel[] {
+        const spawn = stage.marker(group.spawn);
+        const units: BattleUnitModel[] = [];
+        let index = 0;
+        for (const unit of group.units) {
+            if (!isRuntimeMinionRole(unit.role)) {
+                throw new Error(`任务敌人兵种尚未接入战斗：${unit.role}`);
+            }
+            for (let repeat = 0; repeat < unit.count; repeat += 1) {
+                units.push(this.createRoleUnit(
+                    'ENEMY',
+                    `E-${group.id}-${twoDigit(index + 1)}`,
+                    unit.role,
+                    spawn.x + (index % 3) * 32,
+                    spawn.y + (index - 1.5) * 36,
+                    group.patrolRoute,
+                    {
+                        aggroRange: group.aggroRadius,
+                        homePoint: spawn,
+                        leashDistance: group.maxChaseDistance,
+                    },
+                ));
+                index += 1;
+            }
+        }
+        return units;
+    }
+
     createCampaignWave(
         waveNumber: number,
         stage?: StageDefinition,
@@ -278,6 +336,11 @@ export class UnitManager {
         x: number,
         y: number,
         routeId?: string,
+        missionBehavior?: {
+            aggroRange: number;
+            homePoint: BattlePoint;
+            leashDistance?: number;
+        },
     ): BattleUnitModel {
         const stats = ROLE_STATS[role];
         const profile = UnitCombatConfigStore.active.profile(role, faction);
@@ -289,11 +352,14 @@ export class UnitManager {
             x,
             y,
             routeId,
+            homePoint: missionBehavior?.homePoint,
+            leashDistance: missionBehavior?.leashDistance,
             initialCooldown: 0.2 + Math.random() * 0.3,
             weapons: [WeaponCatalog.get(WEAPON_BY_ROLE[role])],
             muzzleOffsets: profile.muzzles,
             hitOffset: profile.hitPoint,
             ...stats,
+            aggroRange: missionBehavior?.aggroRange ?? stats.aggroRange,
         });
     }
 
@@ -309,6 +375,21 @@ export class UnitManager {
                 return '激光机';
         }
     }
+}
+
+function automaticMissionRoles(capacity: number): MinionRole[] {
+    const order: MinionRole[] = ['ASSAULT', 'CANNON', 'MISSILE', 'LASER'];
+    return Array.from(
+        { length: Math.max(0, Math.floor(capacity)) },
+        (_, index) => order[index % order.length],
+    );
+}
+
+function isRuntimeMinionRole(role: MissionMinionRole): role is MinionRole {
+    return role === 'ASSAULT'
+        || role === 'CANNON'
+        || role === 'MISSILE'
+        || role === 'LASER';
 }
 
 function twoDigit(value: number): string {

@@ -4,6 +4,8 @@ import {
 } from './BattleUnitModel';
 
 export type StageMinionRole = Exclude<BattleRole, 'COMMANDER' | 'BOSS'>;
+export type MapArtMode = 'baked' | 'layered';
+export type MapElementRenderMode = 'baked' | 'sprite' | 'prefab' | 'debug';
 
 export interface StageWaveDefinition {
     id: string;
@@ -46,6 +48,8 @@ export interface RuntimeMapElement extends BattlePoint {
     rotation: number;
     prefab: string;
     sprite: string;
+    renderMode: MapElementRenderMode;
+    depth: number;
     collision: boolean;
     visible: boolean;
 }
@@ -69,6 +73,9 @@ export interface RuntimeMapData {
     version: string;
     stageId: string;
     mapId: string;
+    style?: string;
+    ground?: string;
+    artMode: MapArtMode;
     source: {
         width: number;
         height: number;

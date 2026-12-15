@@ -12,11 +12,13 @@ import {
 } from 'cc';
 import { loadPrefab } from './core/PrefabLoader';
 import { AnimationCatalogManager } from './managers/AnimationCatalogManager';
+import { ChapterStageManager } from './managers/ChapterStageManager';
 import { NetworkManager, NetworkRequestError } from './managers/NetworkManager';
 import {
-    DEFAULT_STAGE_SELECTION,
     StageSelectionStore,
 } from './managers/StageSelectionStore';
+import type { StageSelection } from './managers/StageSelectionStore';
+import type { ChapterStageState } from './models/ChapterStageModel';
 import {
     DEFAULT_PROGRESS,
 } from './models/P1Model';
@@ -28,8 +30,8 @@ import type { BlueprintSelection } from './models/BlueprintModel';
 
 const { ccclass } = _decorator;
 
-const P1_STAGE = {
-    configPath: 'config/stages/p1-01-wasteland-relay',
+const ARENA_STAGE = {
+    configPath: 'config/stages/mission-v1/chapter-1-02-wasteland-relay',
     displayName: '废土中继站',
 } as const;
 
@@ -56,6 +58,7 @@ export class MainApp extends Component {
     private state: ServerPlayerState | null = null;
     private wallet: ServerWallet = { metal: 0, crystal: 0, version: 0 };
     private progress: ServerProgress = { ...DEFAULT_PROGRESS };
+    private selectedChapterStageId: string | null = null;
     private commander: CommanderView | null = null;
     private commanderNode: Node | null = null;
     private idleElapsed = 0;
@@ -104,7 +107,7 @@ export class MainApp extends Component {
         const commanderNode = instantiate(commanderPrefab as Prefab);
         commanderNode.parent = anchor;
         commanderNode.setPosition(0, 20, 0);
-        commanderNode.setScale(4.75, 4.75, 1);
+        commanderNode.setScale(6, 6, 1);
         const healthBar = commanderNode.getChildByName('HealthBar');
         if (healthBar) {
             healthBar.active = false;
@@ -119,19 +122,17 @@ export class MainApp extends Component {
         this.network = new NetworkManager(sys.localStorage);
         mainUi.bindActions({
             openHangar: () => director.loadScene('Hangar'),
-            launchCampaign: () => this.launchStage({
-                ...DEFAULT_STAGE_SELECTION,
-            }),
-            launchExpedition: () => this.launchStage({
-                ...P1_STAGE,
-                battleStageId: 'p1-01-wasteland-relay',
-                mode: 'EXPEDITION',
-            }),
+            launchCampaign: () => this.launchSelectedChapterStage(),
+            launchExpedition: () => this.launchChapterStage(
+                'chapter-1-02-wasteland-relay',
+                'EXPEDITION',
+            ),
+            selectChapterStage: (stage) => this.selectChapterStage(stage),
             openArena: () => {
                 void this.openArena();
             },
             challenge: (opponent) => this.launchStage({
-                ...P1_STAGE,
+                ...ARENA_STAGE,
                 battleStageId: opponent.stageId,
                 displayName: `${opponent.nickname} 防守战`,
                 mode: 'ARENA',
@@ -161,11 +162,7 @@ export class MainApp extends Component {
             this.mainUi?.showStatus(
                 `服务端离线：${formatError(error)}；可使用本地演示数据`,
             );
-            this.mainUi?.render(
-                '离线机师',
-                this.wallet,
-                this.progress,
-            );
+            this.renderHome('离线机师');
         }
     }
 
@@ -177,11 +174,7 @@ export class MainApp extends Component {
             this.mainUi?.showStatus('正在连接异步竞技场...');
             const board = await this.network.loadArenaOpponents();
             this.progress.arenaRating = board.arenaRating;
-            this.mainUi?.render(
-                this.state?.nickname ?? '开发机师',
-                this.wallet,
-                this.progress,
-            );
+            this.renderHome();
             this.mainUi?.showArena(board);
         } catch (error: unknown) {
             this.mainUi?.showStatus(`竞技场不可用：${formatError(error)}`);
@@ -209,25 +202,99 @@ export class MainApp extends Component {
                     : await this.network.upgradeCommander();
             this.wallet = result.wallet;
             this.progress = result.progress;
-            this.mainUi?.render(
-                this.state?.nickname ?? '开发机师',
-                this.wallet,
-                this.progress,
-            );
+            this.renderHome();
             this.mainUi?.showStatus(result.message);
         } catch (error: unknown) {
             this.mainUi?.showStatus(formatError(error));
         }
     }
 
-    private launchStage(selection: {
-        configPath: string;
-        battleStageId: string;
-        displayName: string;
-        mode: 'CAMPAIGN' | 'EXPEDITION' | 'ARENA';
-    }): void {
+    private selectChapterStage(stage: ChapterStageState): void {
+        const state = ChapterStageManager.state(this.progress, stage.id);
+        if (!state?.unlocked) {
+            this.mainUi?.showStatus(
+                state?.lockedBy
+                    ? `关卡尚未解锁：请先通关 ${state.lockedBy}`
+                    : '关卡尚未解锁',
+            );
+            return;
+        }
+        this.selectedChapterStageId = state.id;
+        this.saveChapterSelection(state);
+        this.renderHome();
+        this.mainUi?.showStatus(
+            `已选择 1-${state.stageNumber} ${state.displayName}：${state.objective}`,
+        );
+    }
+
+    private launchSelectedChapterStage(): void {
+        const state = this.currentChapterState();
+        if (!state?.unlocked) {
+            this.mainUi?.showStatus('当前章节关卡尚未解锁');
+            return;
+        }
+        this.launchStage({
+            configPath: state.configPath,
+            battleStageId: state.battleStageId,
+            displayName: `1-${state.stageNumber} ${state.displayName}`,
+            mode: 'CAMPAIGN',
+        });
+    }
+
+    private launchChapterStage(
+        stageId: string,
+        mode: 'CAMPAIGN' | 'EXPEDITION',
+    ): void {
+        const state = ChapterStageManager.state(this.progress, stageId);
+        if (!state?.unlocked) {
+            this.mainUi?.showStatus(
+                state?.lockedBy
+                    ? `关卡尚未解锁：请先通关 ${state.lockedBy}`
+                    : '关卡尚未解锁',
+            );
+            return;
+        }
+        this.selectedChapterStageId = state.id;
+        this.launchStage({
+            configPath: state.configPath,
+            battleStageId: state.battleStageId,
+            displayName: `1-${state.stageNumber} ${state.displayName}`,
+            mode,
+        });
+    }
+
+    private saveChapterSelection(stage: ChapterStageState): void {
+        new StageSelectionStore(sys.localStorage).save({
+            configPath: stage.configPath,
+            battleStageId: stage.battleStageId,
+            displayName: `1-${stage.stageNumber} ${stage.displayName}`,
+            mode: 'CAMPAIGN',
+        });
+    }
+
+    private launchStage(selection: StageSelection): void {
         new StageSelectionStore(sys.localStorage).save(selection);
         void director.loadScene('WarTest');
+    }
+
+    private currentChapterState(): ChapterStageState | null {
+        const states = ChapterStageManager.states(
+            this.progress,
+            this.selectedChapterStageId ?? undefined,
+        );
+        const selected = states.find((state) => state.selected) ?? null;
+        this.selectedChapterStageId = selected?.id ?? null;
+        return selected;
+    }
+
+    private renderHome(nickname = this.state?.nickname ?? '开发机师'): void {
+        const states = ChapterStageManager.states(
+            this.progress,
+            this.selectedChapterStageId ?? undefined,
+        );
+        const selected = states.find((state) => state.selected) ?? null;
+        this.selectedChapterStageId = selected?.id ?? null;
+        this.mainUi?.render(nickname, this.wallet, this.progress, states);
     }
 
     private applyServerState(state: ServerPlayerState): void {
@@ -239,7 +306,7 @@ export class MainApp extends Component {
                 stages: { ...(state.progress.stages ?? {}) },
             }
             : { ...DEFAULT_PROGRESS };
-        this.mainUi?.render(state.nickname, this.wallet, this.progress);
+        this.renderHome(state.nickname);
         this.applyCommanderAppearance(
             state.blueprint?.selection ?? DEFAULT_SELECTION,
         );

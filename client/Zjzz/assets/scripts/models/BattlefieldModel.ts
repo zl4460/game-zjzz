@@ -7,7 +7,7 @@ import {
     StageDefinition,
 } from './StageModel';
 
-export type BattleMode = 'STRESS' | 'CAMPAIGN';
+export type BattleMode = 'STRESS' | 'CAMPAIGN' | 'MISSION';
 export type CampaignWaveState =
     | 'FIGHTING'
     | 'CLEARED'
@@ -28,6 +28,10 @@ export class BattlefieldModel {
     waveState: CampaignWaveState = 'FIGHTING';
     waveCountdown = 0;
     stage: StageDefinition | null = null;
+    missionPhase: 'ACTIVE' | 'RESULT_PENDING' | 'VICTORY' | 'DEFEAT' = 'ACTIVE';
+    missionStatusText = '';
+    missionObjectiveCount = 0;
+    missionCompleteCount = 0;
 
     get aliveUnits(): BattleUnitModel[] {
         return [...this.units.values()].filter((unit) => unit.alive);
@@ -36,7 +40,7 @@ export class BattlefieldModel {
     aliveCount(faction: BattleUnitModel['faction']): number {
         let count = 0;
         for (const unit of this.units.values()) {
-            if (unit.faction === faction && unit.alive) {
+            if (unit.faction === faction && unit.alive && !unit.isStructure) {
                 count += 1;
             }
         }

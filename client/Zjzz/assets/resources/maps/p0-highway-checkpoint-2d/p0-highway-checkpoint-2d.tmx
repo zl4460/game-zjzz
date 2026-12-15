@@ -1,0 +1,325 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.0" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="32" height="32" tilewidth="64" tileheight="64" infinite="0" nextlayerid="7" nextobjectid="100">
+ <properties>
+  <property name="stageId" type="string" value="p0-highway-checkpoint-2d" />
+  <property name="displayName" type="string" value="公路检查站 2D" />
+  <property name="mapFamily" type="string" value="flat2d-highway" />
+  <property name="artMode" type="string" value="baked" />
+  <property name="mapStyle" type="string" value="flat2d" />
+  <property name="groundPath" type="string" value="maps/p0-highway-checkpoint-2d/ground/spriteFrame" />
+  <property name="worldWidth" type="int" value="2048" />
+  <property name="worldHeight" type="int" value="2048" />
+  <property name="configVersion" type="string" value="p0.2" />
+ </properties>
+ <imagelayer id="1" name="ground" offsetx="0" offsety="0">
+  <image source="ground.jpg" width="2048" height="2048" />
+ </imagelayer>
+ <tileset firstgid="1" name="editor_grid" tilewidth="64" tileheight="64" tilecount="1" columns="1">
+  <image source="editor_tile.png" width="64" height="64" />
+ </tileset>
+ <objectgroup id="2" name="collision" color="#d95763">
+  <object id="1" name="warehouse_west" type="building" x="245.0" y="315.0" width="440.0" height="345.0">
+   <properties>
+    <property name="kind" value="building" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="20" type="int" />
+   </properties>
+  </object>
+  <object id="2" name="repair_shed" type="building" x="695.0" y="360.0" width="180.0" height="255.0">
+   <properties>
+    <property name="kind" value="building" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="22" type="int" />
+   </properties>
+  </object>
+  <object id="3" name="container_yard_north" type="container" x="265.0" y="180.0" width="275.0" height="150.0">
+   <properties>
+    <property name="kind" value="container" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="8" type="int" />
+   </properties>
+  </object>
+  <object id="4" name="container_yard_center" type="container" x="650.0" y="175.0" width="330.0" height="160.0">
+   <properties>
+    <property name="kind" value="container" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="8" type="int" />
+   </properties>
+  </object>
+  <object id="5" name="checkpoint_service" type="building" x="1205.0" y="125.0" width="135.0" height="185.0">
+   <properties>
+    <property name="kind" value="building" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="24" type="int" />
+   </properties>
+  </object>
+  <object id="6" name="checkpoint_tower_west" type="tower" x="1180.0" y="580.0" width="135.0" height="190.0">
+   <properties>
+    <property name="kind" value="tower" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="34" type="int" />
+   </properties>
+  </object>
+  <object id="7" name="checkpoint_tower_east" type="tower" x="1620.0" y="660.0" width="175.0" height="205.0">
+   <properties>
+    <property name="kind" value="tower" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="34" type="int" />
+   </properties>
+  </object>
+  <object id="8" name="canal_east" type="water" x="1835.0" y="405.0" width="190.0" height="1640.0">
+   <properties>
+    <property name="kind" value="water" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="0" type="int" />
+   </properties>
+  </object>
+  <object id="9" name="container_yard_west" type="container" x="255.0" y="720.0" width="285.0" height="350.0">
+   <properties>
+    <property name="kind" value="container" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="9" type="int" />
+   </properties>
+  </object>
+  <object id="10" name="warehouse_south_west" type="building" x="145.0" y="1470.0" width="275.0" height="335.0">
+   <properties>
+    <property name="kind" value="building" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="21" type="int" />
+   </properties>
+  </object>
+  <object id="11" name="warehouse_east" type="building" x="1460.0" y="1235.0" width="355.0" height="630.0">
+   <properties>
+    <property name="kind" value="building" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="23" type="int" />
+   </properties>
+  </object>
+  <object id="12" name="container_yard_east" type="container" x="1535.0" y="1120.0" width="230.0" height="450.0">
+   <properties>
+    <property name="kind" value="container" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="10" type="int" />
+   </properties>
+  </object>
+  <object id="13" name="rock_north_west" type="rock" x="0.0" y="0.0" width="390.0" height="145.0">
+   <properties>
+    <property name="kind" value="rock" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="2" type="int" />
+   </properties>
+  </object>
+  <object id="14" name="rock_north_east" type="rock" x="1040.0" y="0.0" width="1000.0" height="105.0">
+   <properties>
+    <property name="kind" value="rock" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="2" type="int" />
+   </properties>
+  </object>
+  <object id="15" name="rock_west" type="rock" x="0.0" y="130.0" width="92.0" height="1920.0">
+   <properties>
+    <property name="kind" value="rock" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="2" type="int" />
+   </properties>
+  </object>
+  <object id="16" name="rock_south" type="rock" x="0.0" y="1935.0" width="2048.0" height="113.0">
+   <properties>
+    <property name="kind" value="rock" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="2" type="int" />
+   </properties>
+  </object>
+  <object id="17" name="rock_east" type="rock" x="1995.0" y="0.0" width="53.0" height="2048.0">
+   <properties>
+    <property name="kind" value="rock" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="2" type="int" />
+   </properties>
+  </object>
+  <object id="18" name="cargo_center" type="crates" x="650.0" y="605.0" width="105.0" height="105.0">
+   <properties>
+    <property name="kind" value="crates" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="12" type="int" />
+   </properties>
+  </object>
+  <object id="19" name="road_barrier_west" type="barrier" x="875.0" y="775.0" width="100.0" height="32.0">
+   <properties>
+    <property name="kind" value="barrier" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="18" type="int" />
+   </properties>
+  </object>
+  <object id="20" name="road_barrier_east" type="barrier" x="1515.0" y="900.0" width="105.0" height="32.0">
+   <properties>
+    <property name="kind" value="barrier" type="string" />
+    <property name="renderMode" value="baked" type="string" />
+    <property name="visible" value="false" type="bool" />
+    <property name="depth" value="18" type="int" />
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="3" name="markers" color="#64c8ff">
+  <object id="200" name="player_spawn" type="spawn" x="800.0" y="1770.0">
+   <properties>
+    <property name="kind" value="spawn" type="string" />
+   </properties>
+  </object>
+  <object id="201" name="player_command" type="command" x="760.0" y="1635.0">
+   <properties>
+    <property name="kind" value="command" type="string" />
+   </properties>
+  </object>
+  <object id="202" name="patrol_1" type="enemy_spawn" x="345.0" y="905.0">
+   <properties>
+    <property name="kind" value="enemy_spawn" type="string" />
+   </properties>
+  </object>
+  <object id="203" name="patrol_2" type="enemy_spawn" x="760.0" y="1485.0">
+   <properties>
+    <property name="kind" value="enemy_spawn" type="string" />
+   </properties>
+  </object>
+  <object id="204" name="patrol_3" type="enemy_spawn" x="1640.0" y="1410.0">
+   <properties>
+    <property name="kind" value="enemy_spawn" type="string" />
+   </properties>
+  </object>
+  <object id="205" name="wave_1_spawn" type="wave_spawn" x="1080.0" y="1420.0">
+   <properties>
+    <property name="kind" value="wave_spawn" type="string" />
+   </properties>
+  </object>
+  <object id="206" name="wave_2_spawn" type="wave_spawn" x="1280.0" y="1090.0">
+   <properties>
+    <property name="kind" value="wave_spawn" type="string" />
+   </properties>
+  </object>
+  <object id="207" name="wave_3_spawn" type="wave_spawn" x="1470.0" y="855.0">
+   <properties>
+    <property name="kind" value="wave_spawn" type="string" />
+   </properties>
+  </object>
+  <object id="208" name="enemy_command" type="command" x="1550.0" y="620.0">
+   <properties>
+    <property name="kind" value="command" type="string" />
+   </properties>
+  </object>
+  <object id="209" name="boss_spawn" type="boss_spawn" x="1710.0" y="330.0">
+   <properties>
+    <property name="kind" value="boss_spawn" type="string" />
+   </properties>
+  </object>
+  <object id="210" name="checkpoint_gate" type="objective" x="1460.0" y="760.0">
+   <properties>
+    <property name="kind" value="objective" type="string" />
+   </properties>
+  </object>
+  <object id="211" name="checkpoint_area" type="zone" x="1390.0" y="560.0" width="530.0" height="430.0">
+   <properties>
+    <property name="kind" value="zone" type="string" />
+   </properties>
+  </object>
+  <object id="212" name="extract_main" type="extraction" x="1690.0" y="255.0" width="220.0" height="170.0">
+   <properties>
+    <property name="kind" value="extraction" type="string" />
+   </properties>
+  </object>
+  <object id="213" name="supply_garage" type="supply" x="345.0" y="940.0">
+   <properties>
+    <property name="kind" value="supply" type="string" />
+   </properties>
+  </object>
+  <object id="214" name="supply_road" type="supply" x="845.0" y="1510.0">
+   <properties>
+    <property name="kind" value="supply" type="string" />
+   </properties>
+  </object>
+  <object id="215" name="supply_warehouse" type="supply" x="1610.0" y="1460.0">
+   <properties>
+    <property name="kind" value="supply" type="string" />
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="4" name="routes" color="#8cd990">
+  <object id="300" name="main_advance" type="route" x="0" y="0">
+   <properties>
+    <property name="kind" value="route" />
+   </properties>
+   <polyline points="800.0,1770.0 870.0,1570.0 980.0,1390.0 1110.0,1210.0 1240.0,1030.0 1360.0,875.0 1460.0,760.0 1550.0,620.0 1650.0,430.0 1710.0,330.0" />
+  </object>
+  <object id="301" name="west_flank" type="route" x="0" y="0">
+   <properties>
+    <property name="kind" value="route" />
+   </properties>
+   <polyline points="800.0,1770.0 610.0,1600.0 520.0,1370.0 630.0,1170.0 850.0,1040.0 1080.0,930.0 1320.0,835.0 1460.0,760.0" />
+  </object>
+  <object id="302" name="patrol_route_1" type="patrol" x="0" y="0">
+   <properties>
+    <property name="kind" value="patrol" />
+   </properties>
+   <polyline points="345.0,905.0 520.0,900.0 555.0,1030.0 420.0,1090.0 345.0,905.0" />
+  </object>
+  <object id="303" name="patrol_route_2" type="patrol" x="0" y="0">
+   <properties>
+    <property name="kind" value="patrol" />
+   </properties>
+   <polyline points="760.0,1485.0 890.0,1420.0 970.0,1510.0 850.0,1590.0 760.0,1485.0" />
+  </object>
+  <object id="304" name="patrol_route_3" type="patrol" x="0" y="0">
+   <properties>
+    <property name="kind" value="patrol" />
+   </properties>
+   <polyline points="1640.0,1410.0 1780.0,1370.0 1850.0,1480.0 1700.0,1540.0 1640.0,1410.0" />
+  </object>
+  <object id="305" name="boss_route" type="patrol" x="0" y="0">
+   <properties>
+    <property name="kind" value="patrol" />
+   </properties>
+   <polyline points="1710.0,330.0 1800.0,280.0 1870.0,390.0 1760.0,470.0 1710.0,330.0" />
+  </object>
+ </objectgroup>
+ <objectgroup id="5" name="navigation" color="#7ed6a7">
+  <object id="400" name="rough_ground" type="rough" x="0" y="0">
+   <properties>
+    <property name="kind" value="rough" />
+    <property name="cost" type="float" value="1.18" />
+   </properties>
+   <polygon points="0.0,0.0 2048.0,0.0 2048.0,2048.0 0.0,2048.0" />
+  </object>
+  <object id="401" name="main_road" type="road" x="0" y="0">
+   <properties>
+    <property name="kind" value="road" />
+    <property name="cost" type="float" value="1.0" />
+   </properties>
+   <polygon points="650.0,2048.0 930.0,2048.0 1130.0,1450.0 1320.0,1100.0 1480.0,760.0 1680.0,400.0 2048.0,0.0 2048.0,300.0 1750.0,650.0 1590.0,940.0 1420.0,1250.0 1210.0,1580.0 1040.0,2048.0" />
+  </object>
+  <object id="402" name="south_parking" type="concrete" x="0" y="0">
+   <properties>
+    <property name="kind" value="concrete" />
+    <property name="cost" type="float" value="1.02" />
+   </properties>
+   <polygon points="60.0,1510.0 600.0,1510.0 600.0,2020.0 30.0,2020.0" />
+  </object>
+ </objectgroup>
+</map>

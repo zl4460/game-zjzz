@@ -7,6 +7,7 @@ import {
     view,
 } from 'cc';
 import { BattleResultModel } from '../../models/BattleResultModel';
+import { BattleMode } from '../../models/BattlefieldModel';
 import { FormationCommand } from '../../models/SquadModel';
 
 const { ccclass, property } = _decorator;
@@ -35,7 +36,8 @@ export interface WarHudStats {
     projectilePoolFree: number;
     effectPoolActive: number;
     effectPoolFree: number;
-    mode: 'STRESS' | 'CAMPAIGN';
+    mode: BattleMode;
+    missionStatus: string;
     waveNumber: number;
     waveCount: number;
     waveState: string;
@@ -301,18 +303,25 @@ export class WarHUDPrefab extends Component {
     setStats(stats: WarHudStats, deltaSeconds = 0): void {
         const title = stats.mode === 'CAMPAIGN'
             ? '装甲战争 // P0 CAMPAIGN'
-            : '装甲战争 // WAR TEST';
+            : stats.mode === 'MISSION'
+                ? '装甲战争 // MISSION'
+                : '装甲战争 // WAR TEST';
         if (title !== this.lastTitle) {
             this.lastTitle = title;
             this.setLabel(this.titleLabel, title);
         }
         const wave = stats.mode === 'CAMPAIGN'
             ? `  第 ${stats.waveNumber}/${stats.waveCount} 波`
-            : '';
+            : stats.mode === 'MISSION'
+                ? `  任务 ${stats.waveNumber}/${stats.waveCount}`
+                : '';
         const summary = `玩家 ${stats.playerAlive}    电脑 ${stats.enemyAlive}${wave}`;
         if (summary !== this.lastStats) {
             this.lastStats = summary;
             this.setLabel(this.statsLabel, summary);
+        }
+        if (this.formationButton) {
+            this.formationButton.active = stats.mode !== 'MISSION';
         }
         this.debugRefreshElapsed += deltaSeconds;
         if (this.debugRefreshElapsed >= 0.25) {

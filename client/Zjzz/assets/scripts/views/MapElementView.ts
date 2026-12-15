@@ -39,9 +39,15 @@ export class MapElementView {
     }
 
     async initialize(stage: StageDefinition): Promise<void> {
-        await Promise.all(stage.map.elements.map(
+        const ordered = [...stage.map.elements].sort(
+            (left, right) => right.depth - left.depth,
+        );
+        await Promise.all(ordered.map(
             (element) => this.createElement(element),
         ));
+        ordered.forEach((element, index) => {
+            this.elementsById.get(element.id)?.setSiblingIndex(index);
+        });
     }
 
     setDebugVisible(visible: boolean): void {
@@ -70,7 +76,12 @@ export class MapElementView {
         this.elementsById.set(element.id, node);
         this.elements.set(element.id, element);
 
-        if (element.prefab) {
+        if (element.renderMode === 'baked') {
+            this.hiddenElements.add(element);
+            node.active = false;
+            return;
+        }
+        if (element.renderMode === 'prefab' && element.prefab) {
             try {
                 const prefab = await loadPrefab(element.prefab);
                 this.attachPrefab(node, prefab, element);
@@ -78,7 +89,7 @@ export class MapElementView {
                 console.warn(`[MapElement] Prefab 加载失败：${element.prefab}`, error);
                 this.hiddenElements.add(element);
             }
-        } else if (element.sprite) {
+        } else if (element.renderMode === 'sprite' && element.sprite) {
             try {
                 const frame = await this.loadSpriteFrame(element.sprite);
                 this.attachSprite(node, frame);

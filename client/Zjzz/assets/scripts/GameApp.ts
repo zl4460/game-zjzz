@@ -10,14 +10,19 @@ import {
 } from 'cc';
 import { WarTestController } from './controllers/WarTestController';
 import { BattleManager } from './managers/BattleManager';
+import { BattleRuntime } from './managers/BattleRuntime';
+import { MissionBattleManager } from './managers/MissionBattleManager';
 import { AnimationCatalogManager } from './managers/AnimationCatalogManager';
 import { UnitCombatConfigManager } from './managers/UnitCombatConfigManager';
+import { PlayerCommanderLoadout } from './managers/UnitManager';
 import { BlueprintStore } from './managers/BlueprintStore';
 import { CatalogManager } from './managers/CatalogManager';
 import { AssemblyManager } from './managers/AssemblyManager';
 import { PartCatalogJson } from './models/PartModel';
-import { StageAssetManager } from './managers/StageAssetManager';
-import { StageDefinition } from './models/StageModel';
+import {
+    LoadedStage,
+    StageAssetManager,
+} from './managers/StageAssetManager';
 import { NetworkManager } from './managers/NetworkManager';
 import { BattleSessionStore } from './managers/BattleSessionStore';
 import { BattleSyncManager } from './managers/BattleSyncManager';
@@ -53,7 +58,7 @@ export class GameApp extends Component {
     }
 
     private async initialize(): Promise<void> {
-        const [, , stage] = await Promise.all([
+        const [, , loadedStage] = await Promise.all([
             AnimationCatalogManager.loadAll(),
             UnitCombatConfigManager.load(),
             this.loadStage(),
@@ -62,7 +67,7 @@ export class GameApp extends Component {
             director.loadScene('Hangar');
             return;
         }
-        const battle = await this.createBattle(stage);
+        const battle = await this.createBattle(loadedStage);
         this.controller = new WarTestController(
             this.node,
             battle,
@@ -78,11 +83,12 @@ export class GameApp extends Component {
                     ? `战斗已结算：金属 +${settlement.rewards.metal} / 晶体 +${settlement.rewards.crystal}`
                     : null);
             },
+            loadedStage?.tiledMapAsset,
         );
         await this.controller.initialize();
     }
 
-    private async createBattle(stage: StageDefinition | null): Promise<BattleManager> {
+    private async createBattle(loadedStage: LoadedStage | null): Promise<BattleRuntime> {
         try {
             const catalogJson = await this.loadCatalog();
             const catalog = new CatalogManager();
@@ -90,7 +96,7 @@ export class GameApp extends Component {
             const store = new BlueprintStore(sys.localStorage);
             let blueprint = store.load();
             if (!blueprint) {
-                return new BattleManager('CAMPAIGN', undefined, stage);
+                return this.createRuntime(loadedStage);
             }
             let remoteState: ServerPlayerState | null = null;
             const network = new NetworkManager(sys.localStorage);
@@ -112,7 +118,7 @@ export class GameApp extends Component {
             const validation = new AssemblyManager(catalog).validate(blueprint);
             if (!validation.valid) {
                 console.warn('[WarTest] 本地蓝图无效，使用默认配置', validation.errors);
-                return new BattleManager('CAMPAIGN', undefined, stage);
+                return this.createRuntime(loadedStage);
             }
             if (
                 remoteState
@@ -140,7 +146,7 @@ export class GameApp extends Component {
             const hull = remoteState?.progress?.hullCondition ?? 100;
             const levelBonus = 1 + Math.max(0, level - 1) * 0.08;
             const hullRatio = Math.max(0.05, Math.min(1, hull / 100));
-            return new BattleManager('CAMPAIGN', {
+            return this.createRuntime(loadedStage, {
                 selection: blueprint.selection,
                 stats: {
                     ...validation.stats,
@@ -151,14 +157,28 @@ export class GameApp extends Component {
                     ),
                     speed: validation.stats.speed * (0.94 + hullRatio * 0.06),
                 },
-            }, stage);
+            });
         } catch (error) {
             console.warn('[WarTest] 无法读取拼装蓝图，使用默认配置', error);
-            return new BattleManager('CAMPAIGN', undefined, stage);
+            return this.createRuntime(loadedStage);
         }
     }
 
-    private async loadStage(): Promise<StageDefinition | null> {
+    private createRuntime(
+        loadedStage: LoadedStage | null,
+        loadout?: PlayerCommanderLoadout,
+    ): BattleRuntime {
+        if (loadedStage?.kind === 'mission') {
+            return new MissionBattleManager(loadedStage.mission, loadout);
+        }
+        return new BattleManager(
+            'CAMPAIGN',
+            loadout,
+            loadedStage?.kind === 'legacy' ? loadedStage.stage : null,
+        );
+    }
+
+    private async loadStage(): Promise<LoadedStage | null> {
         try {
             return await StageAssetManager.loadActive();
         } catch (error) {

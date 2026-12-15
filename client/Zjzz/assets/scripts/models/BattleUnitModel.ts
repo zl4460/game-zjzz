@@ -38,8 +38,11 @@ export class BattleUnitModel {
     readonly attackInterval: number;
     readonly radius: number;
     readonly routeId: string | null;
+    readonly homePoint: BattlePoint | null;
+    readonly leashDistance: number | null;
     readonly weapons: readonly UnitWeaponModel[];
     readonly appearance: BlueprintSelection | null;
+    readonly structureId: string | null;
     readonly muzzleOffsets: Partial<Record<WeaponKind, BattlePoint>>;
     readonly hitOffset: BattlePoint;
 
@@ -70,9 +73,12 @@ export class BattleUnitModel {
         attackInterval: number;
         radius: number;
         routeId?: string;
+        homePoint?: BattlePoint;
+        leashDistance?: number;
         initialCooldown?: number;
         weapons?: readonly WeaponDefinition[];
         appearance?: BlueprintSelection;
+        structureId?: string;
         muzzleOffsets?: Partial<Record<WeaponKind, BattlePoint>>;
         hitOffset?: BattlePoint;
     }) {
@@ -94,6 +100,10 @@ export class BattleUnitModel {
         this.cooldown = config.initialCooldown ?? Math.random() * config.attackInterval;
         this.radius = config.radius;
         this.routeId = config.routeId ?? null;
+        this.homePoint = config.homePoint ? { ...config.homePoint } : null;
+        this.leashDistance = config.leashDistance && config.leashDistance > 0
+            ? config.leashDistance
+            : null;
         this.weapons = (config.weapons ?? []).map(
             (weapon, index) => new UnitWeaponModel(
                 weapon,
@@ -103,6 +113,7 @@ export class BattleUnitModel {
         this.appearance = config.appearance
             ? { ...config.appearance }
             : null;
+        this.structureId = config.structureId ?? null;
         const muzzleOffsets: Partial<Record<WeaponKind, BattlePoint>> = {};
         for (const kind of Object.keys(config.muzzleOffsets ?? {}) as WeaponKind[]) {
             const point = config.muzzleOffsets?.[kind];
@@ -126,6 +137,10 @@ export class BattleUnitModel {
 
     get isBoss(): boolean {
         return this.role === 'BOSS';
+    }
+
+    get isStructure(): boolean {
+        return this.structureId !== null;
     }
 
     get actionLocked(): boolean {

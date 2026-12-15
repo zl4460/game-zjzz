@@ -64,7 +64,11 @@ export class FormationManager {
                 continue;
             }
             const minions = units
-                .filter((unit) => unit.faction === faction && !unit.isCommander)
+                .filter(
+                    (unit) => unit.faction === faction
+                        && !unit.isCommander
+                        && !unit.isStructure,
+                )
                 .sort((a, b) => a.id.localeCompare(b.id));
             const squadCount = Math.min(10, minions.length);
             const baseSquadSize = Math.floor(minions.length / Math.max(1, squadCount));
@@ -120,7 +124,7 @@ export class FormationManager {
                 .map((unit) => [unit.faction, unit]),
         );
         for (const unit of units) {
-            if (unit.isCommander) {
+            if (unit.isCommander || unit.isStructure) {
                 continue;
             }
             const commander = commanders.get(unit.faction);
@@ -147,10 +151,15 @@ export class FormationManager {
         }
         const anchor = SQUAD_ANCHORS[squad.formationIndex];
         const offset = MEMBER_OFFSETS[slot];
-        const facingSign = unit.faction === 'PLAYER' ? 1 : -1;
+        const forwardX = Math.cos(commander.facingRadians);
+        const forwardY = Math.sin(commander.facingRadians);
+        const rightX = -forwardY;
+        const rightY = forwardX;
+        const localX = anchor.x + offset.x;
+        const localY = anchor.y + offset.y;
         return {
-            x: commander.position.x - facingSign * anchor.x + offset.x,
-            y: commander.position.y + anchor.y + offset.y,
+            x: commander.position.x + forwardX * localX + rightX * localY,
+            y: commander.position.y + forwardY * localX + rightY * localY,
         };
     }
 
