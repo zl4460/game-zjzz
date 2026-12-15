@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import {
+    existsSync,
+    mkdtempSync,
+    readFileSync,
+    rmSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const clientRoot = path.resolve(import.meta.dirname, '../../..');
+const projectRoot = path.join(clientRoot, 'Zjzz');
+const compiler = process.env.COCOS_TSC
+    ?? '/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/app.asar.unpacked/node_modules/typescript/bin/tsc';
+const output = mkdtempSync(path.join(tmpdir(), 'zjzz-chapter-stage-'));
+
+try {
+    execFileSync(process.execPath, [
+        compiler,
+        path.join(projectRoot, 'assets/scripts/managers/ChapterStageManager.ts'),
+        path.join(projectRoot, 'assets/scripts/managers/StageSelectionStore.ts'),
+        '--module',
+        'commonjs',
+        '--target',
+        'es2020',
+        '--skipLibCheck',
+        '--outDir',
+        output,
+    ], { stdio: 'inherit' });
+
+    const require = createRequire(import.meta.url);
+    const { ChapterStageManager } = require(
+        path.join(output, 'managers/ChapterStageManager.js'),
+    );
+    const { StageSelectionStore } = require(
+        path.join(output, 'managers/StageSelectionStore.js'),
+    );
+    const progress = () => ({
+        level: 1,
+        xp: 0,
+        xpToNext: 180,
+        hullCondition: 100,
+        mainProgress: 0,
+        arenaRating: 1000,
+        supplyReadyAt: new Date(0).toISOString(),
+        stages: {},
+    });
+
+    const initial = progress();
+    const initialStates = ChapterStageManager.states(initial);
+    assert.deepEqual(
+        initialStates.map((stage) => stage.unlocked),
+        [true, false, false],
+        '初始进度只开放 1-1',
+    );
+    assert.equal(
+        initialStates.find((stage) => stage.selected)?.id,
+        'chapter-1-01-highway-checkpoint',
+    );
+    assert.equal(
+        initialStates[2].lockedBy,
+        '1-2 废土中继站',
+        '1-3 应显示前置关卡',
+    );
+
+    const lockedSelection = ChapterStageManager.states(
+        initial,
+        'chapter-1-03-supply-recovery',
+    );
+    assert.equal(
+        lockedSelection.find((stage) => stage.selected)?.stageNumber,
+        1,
+        '锁定关卡不能成为当前选择',
+    );
+
+    const afterCheckpoint = progress();
+    afterCheckpoint.stages['p0-01-highway-checkpoint'] = {
+        attempts: 1,
+        completions: 1,
+        bestDurationMs: 62_000,
+        lastResult: 'VICTORY',
+    };
+    const relayStates = ChapterStageManager.states(afterCheckpoint);
+    assert.deepEqual(
+        relayStates.map((stage) => stage.unlocked),
+        [true, true, false],
+    );
+    assert.equal(
+        relayStates.find((stage) => stage.selected)?.id,
+        'chapter-1-02-wasteland-relay',
+        '通关 1-1 后应推荐 1-2',
+    );
+
+    const afterRelay = structuredClone(afterCheckpoint);
+    afterRelay.stages['p1-01-wasteland-relay'] = {
+        attempts: 2,
+        completions: 1,
+        bestDurationMs: 68_000,
+        lastResult: 'VICTORY',
+    };
+    const recoveryStates = ChapterStageManager.states(afterRelay);
+    assert.deepEqual(
+        recoveryStates.map((stage) => stage.unlocked),
+        [true, true, true],
+    );
+    const recovery = recoveryStates.find(
+        (stage) => stage.id === 'chapter-1-03-supply-recovery',
+    );
+    assert.equal(recovery?.selected, true, '通关 1-2 后应推荐 1-3');
+    assert.equal(recovery?.battleStageId, 'p1-02-supply-recovery');
+
+    for (const stage of ChapterStageManager.stages('chapter-1')) {
+        const configPath = path.join(
+            projectRoot,
+            'assets/resources',
+            `${stage.configPath}.json`,
+        );
+        assert.ok(existsSync(configPath), `关卡配置不存在：${stage.configPath}`);
+        const config = JSON.parse(readFileSync(configPath, 'utf8'));
+        assert.equal(
+            config.mapId,
+            'p0-highway-checkpoint-2d',
+            `${stage.displayName} 未使用 Holopix 2D 地图`,
+        );
+        assert.ok(
+            existsSync(path.join(
+                projectRoot,
+                'assets/resources',
+                config.runtimeMapFile.replace(/\.json$/, '') + '.json',
+            )),
+            `${stage.displayName} 缺少编译后的 2D 运行时地图`,
+        );
+    }
+
+    const storage = new Map([
+        [
+            'zjzz.stage.selection.v1',
+            JSON.stringify({
+                configPath: 'config/stages/p1-01-wasteland-relay',
+                battleStageId: 'p1-01-wasteland-relay',
+                displayName: '废土中继站',
+                mode: 'EXPEDITION',
+            }),
+        ],
+    ]);
+    const migrated = new StageSelectionStore({
+        getItem: (key) => storage.get(key) ?? null,
+        setItem: (key, value) => storage.set(key, value),
+    }).load();
+    assert.equal(
+        migrated.configPath,
+        'config/stages/mission-v1/chapter-1-02-wasteland-relay',
+        '旧探索入口应迁移到任务关卡配置',
+    );
+
+    console.log('第一章选关、顺序解锁、锁定提示、旧存档迁移和配置路径校验通过');
+} finally {
+    rmSync(output, { recursive: true, force: true });
+}

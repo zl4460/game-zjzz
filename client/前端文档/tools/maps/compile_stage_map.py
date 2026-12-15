@@ -5,9 +5,11 @@ from __future__ import annotations
 
 import json
 import sys
+import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 
 def text_number(value: str) -> float:
@@ -69,10 +71,27 @@ def object_point(
 def compile_map(stage_path: Path, tmx_path: Path, output_path: Path) -> None:
     stage = json.loads(stage_path.read_text(encoding='utf-8'))
     root = ET.parse(tmx_path).getroot()
+    map_properties = properties(root)
     source_width = float(root.attrib['width']) * float(root.attrib['tilewidth'])
     source_height = float(root.attrib['height']) * float(root.attrib['tileheight'])
-    world_width = float(stage['world']['width'])
-    world_height = float(stage['world']['height'])
+    world_width = float(
+        stage.get('world', {}).get('width')
+        or map_properties.get('worldWidth')
+        or source_width
+    )
+    world_height = float(
+        stage.get('world', {}).get('height')
+        or map_properties.get('worldHeight')
+        or source_height
+    )
+    map_style = str(map_properties.get('mapStyle', '2.5d'))
+    art_mode = str(map_properties.get('artMode', 'layered'))
+    ground_path = str(map_properties.get('groundPath', ''))
+    ground_layer = root.find("imagelayer[@name='ground']")
+    if not ground_path and ground_layer is not None:
+        image = ground_layer.find('image')
+        source = image.get('source', '') if image is not None else ''
+        ground_path = resource_sprite_path(tmx_path, source)
 
     markers: dict[str, Any] = {}
     elements: list[dict[str, Any]] = []
@@ -111,6 +130,7 @@ def compile_map(stage_path: Path, tmx_path: Path, output_path: Path) -> None:
                     ),
                 }
             elif group_name == 'collision':
+                props = properties(obj)
                 obstacles.append({
                     'id': obj.get('id'),
                     'name': name,
@@ -142,10 +162,15 @@ def compile_map(stage_path: Path, tmx_path: Path, output_path: Path) -> None:
                         3,
                     ),
                     'rotation': float(obj.get('rotation', 0)),
-                    'prefab': str(properties(obj).get('prefab', '')),
-                    'sprite': str(properties(obj).get('sprite', '')),
+                    'prefab': str(props.get('prefab', '')),
+                    'sprite': str(props.get('sprite', '')),
+                    'renderMode': str(props.get(
+                        'renderMode',
+                        'sprite' if props.get('visible', False) else 'debug',
+                    )),
+                    'depth': int(props.get('depth', 0)),
                     'collision': True,
-                    'visible': bool(properties(obj).get('visible', False)),
+                    'visible': bool(props.get('visible', False)),
                 })
             elif group_name == 'props':
                 width = round(
@@ -171,6 +196,13 @@ def compile_map(stage_path: Path, tmx_path: Path, output_path: Path) -> None:
                     'rotation': float(obj.get('rotation', 0)),
                     'prefab': str(props.get('prefab', '')),
                     'sprite': str(props.get('sprite', '')),
+                    'renderMode': str(props.get(
+                        'renderMode',
+                        'prefab' if props.get('prefab')
+                        else 'sprite' if props.get('sprite')
+                        else 'debug',
+                    )),
+                    'depth': int(props.get('depth', 0)),
                     'collision': bool(props.get('collision', False)),
                     'visible': bool(props.get('visible', False)),
                 })
@@ -238,20 +270,27 @@ def compile_map(stage_path: Path, tmx_path: Path, output_path: Path) -> None:
                     'points': points,
                 })
 
-    required = [
-        stage['player']['spawn'],
-        stage['player']['commandPost'],
-        *[wave['spawn'] for wave in stage['waves']],
-        stage['boss']['spawn'],
-    ]
+    if 'player' in stage:
+        required = [
+            stage['player']['spawn'],
+            stage['player']['commandPost'],
+            *[wave['spawn'] for wave in stage.get('waves', [])],
+        ]
+        if stage.get('boss', {}).get('spawn'):
+            required.append(stage['boss']['spawn'])
+    else:
+        required = [stage['playerSpawn']]
     missing = [name for name in required if name not in markers]
     if missing:
         raise ValueError(f'TMX 缺少关卡标记：{missing}')
 
     payload = {
-        'version': '1.0.0',
+        'version': '1.1.0',
         'stageId': stage['stageId'],
         'mapId': stage['mapId'],
+        'style': map_style,
+        'ground': ground_path,
+        'artMode': art_mode,
         'source': {
             'width': source_width,
             'height': source_height,
@@ -274,7 +313,38 @@ def compile_map(stage_path: Path, tmx_path: Path, output_path: Path) -> None:
         json.dumps(payload, ensure_ascii=False, indent=2) + '\n',
         encoding='utf-8',
     )
+    ensure_json_meta(output_path)
     print(output_path)
+
+
+def ensure_json_meta(path: Path) -> None:
+    meta_path = path.with_suffix(path.suffix + '.meta')
+    if meta_path.exists():
+        return
+    meta_path.write_text(
+        json.dumps({
+            'ver': '2.0.1',
+            'importer': 'json',
+            'imported': True,
+            'uuid': str(uuid.uuid4()),
+            'files': ['.json'],
+            'subMetas': {},
+            'userData': {},
+        }, ensure_ascii=False, indent=2) + '\n',
+        encoding='utf-8',
+    )
+
+
+def resource_sprite_path(tmx_path: Path, source: str) -> str:
+    if not source:
+        return ''
+    image_path = (tmx_path.parent / unquote(source)).resolve()
+    for parent in image_path.parents:
+        if parent.name != 'resources':
+            continue
+        relative = image_path.relative_to(parent).with_suffix('')
+        return f"{relative.as_posix()}/spriteFrame"
+    raise ValueError(f'地图底图不在 resources 下：{image_path}')
 
 
 def main() -> None:

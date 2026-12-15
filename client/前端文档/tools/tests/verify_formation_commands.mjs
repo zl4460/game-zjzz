@@ -97,7 +97,10 @@ try {
     };
 
     {
-        const { field, minions, enemies, query, ai } = createScene();
+        const { field, minions, enemies, query, ai } = createScene(
+            [[500, 0]],
+            [[250, 0]],
+        );
         ai.update(field, 1 / 15, 'P-COMMANDER');
         assert.equal(minions[0].targetId, enemies[0].id, '跟随应接敌');
         assert.equal(minions[0].state, 'MOVE', '跟随应追击警戒目标');

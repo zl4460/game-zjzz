@@ -69,12 +69,25 @@ class P1FlowIntegrationTest {
                 .andExpect(jsonPath("$.data.progress.hullCondition").value(100));
 
         settleStage(token, blueprintId, "p1-01-wasteland-relay");
+        settleStage(token, blueprintId, "p1-02-supply-recovery");
+        mvc.perform(get("/api/v1/player/state")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.wallet.metal").value(234))
+                .andExpect(jsonPath("$.data.wallet.crystal").value(15))
+                .andExpect(jsonPath("$.data.progress.hullCondition").value(84))
+                .andExpect(jsonPath("$.data.progress.mainProgress").value(58))
+                .andExpect(jsonPath("$.data.progress.stages['p1-01-wasteland-relay']"
+                        + ".completions").value(1))
+                .andExpect(jsonPath("$.data.progress.stages['p1-02-supply-recovery']"
+                        + ".completions").value(1));
+
         mvc.perform(post("/api/v1/progress/upgrade")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.progress.level").value(2))
-                .andExpect(jsonPath("$.data.wallet.metal").value(54))
-                .andExpect(jsonPath("$.data.wallet.crystal").value(8));
+                .andExpect(jsonPath("$.data.wallet.metal").value(134))
+                .andExpect(jsonPath("$.data.wallet.crystal").value(13));
     }
 
     private void settleStage(

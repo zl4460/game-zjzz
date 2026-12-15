@@ -123,6 +123,16 @@ try {
     for (let tick = 0; tick < 15 * 240 && !autoBattle.result; tick += 1) {
         autoBattle.update(1 / 15);
     }
+    if (!autoBattle.result) {
+        console.log([...autoBattle.battlefield.units.values()]
+            .filter((unit) => unit.alive)
+            .map((unit) => ({
+                id: unit.id,
+                state: unit.state,
+                position: unit.position,
+                targetId: unit.targetId,
+            })));
+    }
     assert.ok(autoBattle.result, '自动战斗应在 240 秒内结束，不能波次卡死');
     console.log(
         `自动战役结果：${autoBattle.result.winner}，`

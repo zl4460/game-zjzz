@@ -29,6 +29,9 @@ try {
         BattleAiManager,
         PLAYER_MINION_FOLLOW_RANGE,
         PLAYER_MINION_ALERT_RANGE,
+        PLAYER_MINION_CHASE_RANGE,
+        PLAYER_MINION_SWARM_SETTLE_RADIUS,
+        PLAYER_MINION_SWARM_REGROUP_RADIUS,
     } = require(path.join(output, 'managers/BattleAiManager.js'));
     const { BattlefieldModel } = require(path.join(output, 'models/BattlefieldModel.js'));
     const { BattleUnitModel } = require(path.join(output, 'models/BattleUnitModel.js'));
@@ -37,6 +40,9 @@ try {
 
     assert.equal(PLAYER_MINION_FOLLOW_RANGE, 400);
     assert.equal(PLAYER_MINION_ALERT_RANGE, 800);
+    assert.equal(PLAYER_MINION_CHASE_RANGE, 440);
+    assert.equal(PLAYER_MINION_SWARM_SETTLE_RADIUS, 28);
+    assert.equal(PLAYER_MINION_SWARM_REGROUP_RADIUS, 76);
 
     const unit = (id, faction, role, x, y) => new BattleUnitModel({
         id,
@@ -77,6 +83,7 @@ try {
             commander,
             minion,
             enemy,
+            formation,
             ai: new BattleAiManager(query, formation),
         };
     };
@@ -87,6 +94,47 @@ try {
         ai.update(field, 1 / 15, 'P-COMMANDER');
         assert.equal(minion.targetId, null, '800 外目标不应进入警戒');
         assert.equal(minion.state, 'MOVE', '超出 400 跟随范围后必须归队');
+    }
+
+    {
+        const { field, commander, minion, enemy, formation, ai } = scene();
+        enemy.position = { x: 500, y: 0 };
+        minion.position = { x: 100, y: 0 };
+        ai.update(field, 1 / 15, 'P-COMMANDER');
+        assert.equal(
+            minion.targetId,
+            null,
+            '超过主机甲 440 牵引距离且不在射程内的敌人不得继续追击',
+        );
+
+        const slot = formation.followTargetFor(minion, commander);
+        assert.ok(slot);
+        minion.position = {
+            x: slot.x + PLAYER_MINION_SWARM_SETTLE_RADIUS - 2,
+            y: slot.y,
+        };
+        const settled = { ...minion.position };
+        ai.update(field, 1 / 15, 'P-COMMANDER');
+        assert.equal(minion.state, 'IDLE', '进入蜂群待机区后应停止微调');
+        assert.deepEqual(minion.position, settled);
+
+        minion.position = {
+            x: slot.x + PLAYER_MINION_SWARM_REGROUP_RADIUS - 8,
+            y: slot.y,
+        };
+        const beforeSoftRegroup = { ...minion.position };
+        ai.update(field, 1 / 15, 'P-COMMANDER');
+        const softDistance = Math.hypot(
+            minion.position.x - beforeSoftRegroup.x,
+            minion.position.y - beforeSoftRegroup.y,
+        );
+        assert.equal(minion.state, 'MOVE');
+        assert.ok(softDistance > 0 && softDistance < 100 / 15);
+        assert.equal(
+            minion.targetId,
+            null,
+            '软归位时不得重新选中牵引范围外敌人',
+        );
     }
 
     {
