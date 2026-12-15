@@ -70,6 +70,11 @@ P0 只做三件事：
 普通战役按路线配置生成约 24 个单位；124 单位压测仍独立保留在
 `BattleManager('STRESS')`。
 
+正式可玩关卡统一使用 `MissionStageManager + MissionBattleManager`。
+旧 `StageManager` 和 `BattleManager('CAMPAIGN')` 仅作历史回归保留，不再由
+`GameApp` 或资源加载器调用；迁移与删除条件见
+[关卡系统收敛说明](client/前端文档/关卡系统收敛说明.md)。
+
 ## P1 核心循环 MVP
 
 P1 当前用于验证一条可重玩的完整循环：

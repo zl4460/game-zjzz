@@ -1,4 +1,5 @@
 import { KeyValueStorage } from './BlueprintStore';
+import { ChapterStageManager } from './ChapterStageManager';
 
 export type StageMode = 'CAMPAIGN' | 'EXPEDITION' | 'ARENA';
 
@@ -62,7 +63,19 @@ export class StageSelectionStore {
                     || value.mode === 'ARENA'
                 )
             ) {
-                return value as StageSelection;
+                const chapterStage = ChapterStageManager.findByConfigPath(
+                    value.configPath,
+                );
+                if (chapterStage) {
+                    return {
+                        configPath: chapterStage.configPath,
+                        battleStageId: value.mode === 'ARENA'
+                            ? value.battleStageId
+                            : chapterStage.battleStageId,
+                        displayName: value.displayName,
+                        mode: value.mode,
+                    };
+                }
             }
         } catch {
             // Corrupt local selection falls back to the campaign stage.

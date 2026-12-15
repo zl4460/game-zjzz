@@ -25,6 +25,8 @@ export class StageValidationError extends Error {
 
 /**
  * Combines a hand-authored stage JSON with the compiled TMX runtime map.
+ * @deprecated 正式关卡统一使用 MissionStageManager；本类仅保留用于旧回归，
+ * 新功能不得再依赖。
  */
 export class StageManager {
     static create(stageValue: unknown, mapValue: unknown): StageDefinition {

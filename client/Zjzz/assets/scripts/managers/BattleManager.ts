@@ -23,7 +23,9 @@ const WAVE_INTERMISSION_SECONDS = 1.6;
 
 /**
  * 战斗总管理类。
- * STRESS 保留 124 单位压测，CAMPAIGN 提供 3 波加精英 Boss 的 P0 流程。
+ * STRESS 保留 124 单位压测。
+ * @deprecated 正式关卡统一使用 MissionBattleManager；CAMPAIGN 分支仅用于旧回归，
+ * 新功能不得再依赖。
  */
 export class BattleManager {
     private field: BattlefieldModel | null = null;

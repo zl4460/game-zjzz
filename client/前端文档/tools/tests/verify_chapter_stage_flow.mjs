@@ -155,6 +155,27 @@ try {
         '旧探索入口应迁移到任务关卡配置',
     );
 
+    const invalidStorage = new Map([
+        [
+            'zjzz.stage.selection.v1',
+            JSON.stringify({
+                configPath: 'config/stages/unknown-stage',
+                battleStageId: 'tampered-stage',
+                displayName: '无效关卡',
+                mode: 'CAMPAIGN',
+            }),
+        ],
+    ]);
+    const invalidFallback = new StageSelectionStore({
+        getItem: (key) => invalidStorage.get(key) ?? null,
+        setItem: (key, value) => invalidStorage.set(key, value),
+    }).load();
+    assert.equal(
+        invalidFallback.configPath,
+        'config/stages/mission-v1/chapter-1-01-highway-checkpoint',
+        '未登记的本地关卡路径必须回退到默认任务关卡',
+    );
+
     console.log('第一章选关、顺序解锁、锁定提示、旧存档迁移和配置路径校验通过');
 } finally {
     rmSync(output, { recursive: true, force: true });

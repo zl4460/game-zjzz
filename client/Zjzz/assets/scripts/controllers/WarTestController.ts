@@ -3,7 +3,6 @@ import {
     Node,
     TiledMapAsset,
 } from 'cc';
-import { BattleManager } from '../managers/BattleManager';
 import { BattleRuntime } from '../managers/BattleRuntime';
 import { FormationCommand } from '../models/SquadModel';
 import { FixedStepClock } from '../utils/FixedStepClock';
@@ -31,7 +30,7 @@ export class WarTestController {
 
     constructor(
         root: Node,
-        private readonly battle: BattleRuntime = new BattleManager('CAMPAIGN'),
+        private readonly battle: BattleRuntime,
         private readonly onResult: ((
             result: BattleResultModel,
             waveReached: number,

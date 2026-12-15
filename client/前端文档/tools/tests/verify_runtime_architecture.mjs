@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+const clientRoot = path.resolve(import.meta.dirname, '../../..');
+const scriptsRoot = path.join(clientRoot, 'Zjzz/assets/scripts');
+const read = (relativePath) => readFileSync(
+    path.join(scriptsRoot, relativePath),
+    'utf8',
+);
+
+const gameApp = read('GameApp.ts');
+const stageAssets = read('managers/StageAssetManager.ts');
+const controller = read('controllers/WarTestController.ts');
+const selectionStore = read('managers/StageSelectionStore.ts');
+const legacyStage = read('managers/StageManager.ts');
+const legacyBattle = read('managers/BattleManager.ts');
+
+assert.match(gameApp, /MissionBattleManager/);
+assert.doesNotMatch(
+    gameApp,
+    /from ['"]\.\/managers\/BattleManager['"]/,
+    'GameApp 不得再回退旧版 BattleManager',
+);
+assert.doesNotMatch(
+    gameApp,
+    /loadedStage|CAMPAIGN/,
+    'WarTest 运行入口必须只使用 mission-v1 关卡',
+);
+
+assert.match(stageAssets, /MissionStageManager/);
+assert.doesNotMatch(
+    stageAssets,
+    /from ['"]\.\/StageManager['"]|loadP0|kind:\s*['"]legacy['"]/,
+    'StageAssetManager 不得再加载旧版 Stage 配置',
+);
+assert.match(
+    stageAssets,
+    /DEFAULT_STAGE_SELECTION/,
+    '正式关卡加载失败时只能回退默认 mission-v1 关卡',
+);
+
+assert.doesNotMatch(
+    controller,
+    /from ['"]\.\.\/managers\/BattleManager['"]/,
+    'WarTestController 必须显式接收 BattleRuntime，不能创建旧版战役',
+);
+assert.match(
+    selectionStore,
+    /ChapterStageManager\.findByConfigPath/,
+    '本地关卡选择必须校验为已登记的 mission-v1 配置',
+);
+
+assert.match(legacyStage, /@deprecated/);
+assert.match(legacyBattle, /@deprecated/);
+
+console.log('运行时关卡架构校验通过：正式入口仅使用 mission-v1');
