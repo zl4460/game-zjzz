@@ -110,15 +110,10 @@ export class MainUIPrefab extends Component {
         label: Label;
         sprite: Sprite;
     }> = [];
-
-    onLoad(): void {
-        const fill = this.mainProgressBar?.node
-            .getChildByName('MainProgressFill')
-            ?.getComponent(Sprite);
-        if (fill) {
-            fill.color = new Color(255, 176, 56, 255);
-        }
-    }
+    private taskRowNormalFrame: SpriteFrame | null = null;
+    private taskRowSelectedFrame: SpriteFrame | null = null;
+    private deployGlowSprite: Sprite | null = null;
+    private glowElapsed = 0;
 
     bindActions(actions: MainUiActions): void {
         this.fitToViewport();
@@ -138,6 +133,29 @@ export class MainUIPrefab extends Component {
         if (this.arenaPanel) {
             this.arenaPanel.active = false;
         }
+        const progressPanel = this.mainProgressBar?.node.parent;
+        if (progressPanel) {
+            progressPanel.active = false;
+            progressPanel
+                .getChildByName('TaskProgressClose')
+                ?.on(Node.EventType.TOUCH_END, () => {
+                    progressPanel.active = false;
+                });
+        }
+        this.deployGlowSprite = this.deployButton
+            ?.getChildByName('DeployGlow')
+            ?.getComponent(Sprite) ?? null;
+    }
+
+    update(deltaSeconds: number): void {
+        if (!this.deployGlowSprite) {
+            return;
+        }
+        this.glowElapsed += deltaSeconds;
+        const alpha = 130 + Math.round(
+            (Math.sin(this.glowElapsed * 2.2) + 1) * 32,
+        );
+        this.deployGlowSprite.color = new Color(255, 255, 255, alpha);
     }
 
     render(
@@ -157,11 +175,11 @@ export class MainUIPrefab extends Component {
         );
         this.setLabel(
             this.hullLabel,
-            `主机甲完整度 ${progress.hullCondition}%`,
+            `完整度 ${progress.hullCondition}%`,
         );
         this.setLabel(
             this.progressLabel,
-            `主线推进 ${progress.mainProgress}%   XP ${progress.xp}/${progress.xpToNext}`,
+            `主进度 ${progress.mainProgress}%   XP ${progress.xp}/${progress.xpToNext}`,
         );
         if (this.mainProgressBar) {
             this.mainProgressBar.progress = Math.max(
@@ -174,8 +192,8 @@ export class MainUIPrefab extends Component {
         this.setLabel(
             this.missionLabel,
             selected
-                ? `第一章 · ${selected.chapterNumber}-${selected.stageNumber} ${selected.displayName} · ${selected.objective}`
-                : '第一章 · 正在读取章节进度',
+                ? `${selected.chapterNumber}-${selected.stageNumber} ${selected.displayName}`
+                : '正在读取章节进度',
         );
     }
 
@@ -207,33 +225,33 @@ export class MainUIPrefab extends Component {
             pathLabel.active = false;
         }
         if (this.missionLabel) {
-            this.missionLabel.node.setPosition(0, 24, 0);
+            this.missionLabel.node.setPosition(0, 31, 0);
             this.missionLabel.node.getComponent(UITransform)
-                ?.setContentSize(610, 30);
+                ?.setContentSize(206, 32);
         }
 
         const stages = ChapterStageManager.stages('chapter-1');
-        const spacing = 210;
-        const startX = -((stages.length - 1) * spacing) / 2;
+        const spacing = 44;
         for (let index = 0; index < stages.length; index += 1) {
             const button = new Node(`ChapterStageButton${index + 1}`);
             button.layer = strip.layer;
             button.parent = strip;
-            button.setPosition(startX + index * spacing, -22, 0);
+            button.setPosition(0, -20 - index * spacing, 0);
             const transform = button.addComponent(UITransform);
-            transform.setContentSize(198, 34);
+            transform.setContentSize(198, 38);
             const sprite = button.addComponent(Sprite);
             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            sprite.type = Sprite.Type.SLICED;
 
             const labelNode = new Node('Label');
             labelNode.layer = strip.layer;
             labelNode.parent = button;
-            labelNode.setPosition(0, 0, 0);
-            labelNode.addComponent(UITransform).setContentSize(188, 30);
+            labelNode.setPosition(5, 0, 0);
+            labelNode.addComponent(UITransform).setContentSize(174, 34);
             const label = labelNode.addComponent(Label);
-            label.fontSize = 12;
-            label.lineHeight = 13;
-            label.horizontalAlign = Label.HorizontalAlign.CENTER;
+            label.fontSize = 13;
+            label.lineHeight = 16;
+            label.horizontalAlign = Label.HorizontalAlign.LEFT;
             label.verticalAlign = Label.VerticalAlign.CENTER;
             label.overflow = Label.Overflow.SHRINK;
             label.enableWrapText = false;
@@ -242,6 +260,7 @@ export class MainUIPrefab extends Component {
                 const stage = this.chapterStages[index];
                 if (stage) {
                     this.actions?.selectChapterStage(stage);
+                    this.showTaskProgress(stage);
                 }
             });
             this.chapterButtons.push({ node: button, label, sprite });
@@ -261,49 +280,75 @@ export class MainUIPrefab extends Component {
             }
             button.node.active = true;
             button.label.string = stage.completed
-                ? `1-${stage.stageNumber} ${stage.displayName} · 已通关 ${stage.completions}`
+                ? `1-${stage.stageNumber} ${stage.displayName} (1/1)`
                 : stage.unlocked
-                    ? `1-${stage.stageNumber} ${stage.displayName}`
-                    : `1-${stage.stageNumber} 锁定 · 通关 1-${stage.stageNumber - 1}`;
+                    ? `1-${stage.stageNumber} ${stage.displayName} (0/1)`
+                    : `1-${stage.stageNumber} ${stage.displayName} · 未解锁`;
             button.label.color = stage.selected
-                ? new Color(255, 213, 112, 255)
+                ? new Color(236, 247, 252, 255)
                 : stage.unlocked
                     ? new Color(205, 228, 232, 255)
                     : new Color(112, 122, 126, 255);
-            button.sprite.color = stage.selected
-                ? new Color(255, 176, 56, 255)
-                : stage.completed
-                    ? new Color(126, 220, 164, 255)
-                    : stage.unlocked
-                        ? new Color(220, 235, 238, 255)
-                        : new Color(88, 94, 98, 255);
+            if (stage.selected && this.taskRowSelectedFrame) {
+                button.sprite.spriteFrame = this.taskRowSelectedFrame;
+            } else if (!stage.selected && this.taskRowNormalFrame) {
+                button.sprite.spriteFrame = this.taskRowNormalFrame;
+            }
         });
     }
 
     private loadChapterButtonFrame(): void {
-        resources.load('ui/public/button_workshop/spriteFrame', SpriteFrame, (
-            error,
-            frame,
+        resources.load('ui/MainHubV2/task_row_normal_9slice/spriteFrame', SpriteFrame, (
+            normalError,
+            normalFrame,
         ) => {
-            if (error || !frame) {
-                resources.load('ui/public/button_dark/spriteFrame', SpriteFrame, (
-                    fallbackError,
-                    fallback,
-                ) => {
-                    if (!fallbackError && fallback) {
-                        this.applyChapterButtonFrame(fallback);
-                    }
-                });
-                return;
+            if (!normalError && normalFrame) {
+                this.taskRowNormalFrame = normalFrame;
             }
-            this.applyChapterButtonFrame(frame);
+            this.applyChapterButtonFrames();
+        });
+        resources.load('ui/MainHubV2/task_row_selected_9slice/spriteFrame', SpriteFrame, (
+            selectedError,
+            selectedFrame,
+        ) => {
+            if (!selectedError && selectedFrame) {
+                this.taskRowSelectedFrame = selectedFrame;
+            }
+            this.applyChapterButtonFrames();
         });
     }
 
-    private applyChapterButtonFrame(frame: SpriteFrame): void {
-        for (const button of this.chapterButtons) {
-            button.sprite.spriteFrame = frame;
+    private applyChapterButtonFrames(): void {
+        this.renderChapterSelector(this.chapterStages);
+        this.chapterButtons.forEach((button, index) => {
+            const stage = this.chapterStages[index];
+            if (!stage) {
+                return;
+            }
+            button.sprite.spriteFrame = stage.selected
+                ? this.taskRowSelectedFrame ?? this.taskRowNormalFrame
+                : this.taskRowNormalFrame ?? this.taskRowSelectedFrame;
+            button.sprite.type = Sprite.Type.SLICED;
+        });
+    }
+
+    private showTaskProgress(stage: ChapterStageState): void {
+        const panel = this.mainProgressBar?.node.parent;
+        if (!panel) {
+            return;
         }
+        panel.active = true;
+        if (this.mainProgressBar) {
+            this.mainProgressBar.progress = stage.completed ? 1 : 0;
+        }
+        const taskText = panel
+            .getChildByName('TaskProgressText')
+            ?.getComponent(Label) ?? null;
+        this.setLabel(
+            taskText,
+            `${stage.chapterNumber}-${stage.stageNumber} ${stage.displayName}\n`
+            + `任务进度 ${stage.completed ? 1 : 0}/1\n${stage.objective}`,
+        );
     }
 
     private bindOpponent(node: Node | null, index: number): void {

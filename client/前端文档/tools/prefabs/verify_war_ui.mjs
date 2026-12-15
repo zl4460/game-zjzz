@@ -410,7 +410,36 @@ const mainProgress = mainUi.find(
     (object) => object.__type__ === 'cc.ProgressBar',
 );
 assert.ok(mainProgress?._barSprite, 'MainUI 主进度条未绑定 barSprite');
-assert.equal(mainProgress._totalLength, 900, 'MainUI 主进度条长度错误');
+assert.equal(mainProgress._totalLength, 420, 'MainUI 主进度条长度错误');
+const mainNode = (name) => mainUi.find((object) => (
+    object.__type__ === 'cc.Node' && object._name === name
+));
+for (const nodeName of [
+    'TopBarFrame',
+    'MissionPanelFrame',
+    'MissionPreview',
+    'DeployGlow',
+    'NavGlow',
+    'ProgressPanelFrame',
+    'TaskProgressClose',
+    'TaskProgressText',
+]) {
+    assert.ok(mainNode(nodeName), `MainUI 缺少主城 v2 节点：${nodeName}`);
+}
+assert.equal(mainNode('MechAnchor')?._active, false, '主城不应显示旧大型机甲');
+assert.equal(mainNode('TaskProgressClose')?._parent?.__id__, mainNode('ProgressPanel') ? mainUi.indexOf(mainNode('ProgressPanel')) : -1);
+const mainUiCode = await readFile(
+    path.join(clientRoot, 'assets/scripts/views/prefabs/MainUIPrefab.ts'),
+    'utf8',
+);
+assert.match(mainUiCode, /task_row_normal_9slice/);
+assert.match(mainUiCode, /task_row_selected_9slice/);
+assert.doesNotMatch(mainUiCode, /button_workshop/);
+const mainAppCode = await readFile(
+    path.join(clientRoot, 'assets/scripts/MainApp.ts'),
+    'utf8',
+);
+assert.doesNotMatch(mainAppCode, /BattleCommander|MechAnchor/, '主城不应再实例化大型机甲');
 
 const projectileCode = await readFile(
     path.join(clientRoot, 'assets/scripts/views/ProjectileView.ts'),

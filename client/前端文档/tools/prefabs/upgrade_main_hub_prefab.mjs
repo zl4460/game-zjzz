@@ -1,0 +1,617 @@
+#!/usr/bin/env node
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const clientRoot = path.resolve(import.meta.dirname, '../../..');
+const projectRoot = path.join(clientRoot, 'Zjzz');
+const prefabPath = path.join(projectRoot, 'assets/resources/ui/MainUI/MainUI.prefab');
+const uiRoot = path.join(projectRoot, 'assets/resources/ui/MainHubV2');
+const mainUiRoot = path.join(projectRoot, 'assets/resources/ui/MainUI');
+const groundMeta = path.join(
+    projectRoot,
+    'assets/resources/maps/p0-highway-checkpoint-2d/ground.jpg.meta',
+);
+
+const data = JSON.parse(fs.readFileSync(prefabPath, 'utf8'));
+
+function spriteFrameUuid(metaPath) {
+    const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+    const spriteFrame = Object.values(meta.subMetas ?? {})
+        .find((entry) => entry.importer === 'sprite-frame');
+    if (!spriteFrame) {
+        throw new Error(`No sprite-frame meta in ${metaPath}`);
+    }
+    return spriteFrame.uuid;
+}
+
+const assets = {
+    background: spriteFrameUuid(path.join(mainUiRoot, 'main_hub_background_v2.jpg.meta')),
+    ground: spriteFrameUuid(groundMeta),
+};
+for (const name of [
+    'panel_frame_9slice',
+    'panel_fill_9slice',
+    'mission_panel_frame_9slice',
+    'nav_button_normal',
+    'nav_button_selected',
+    'nav_button_disabled',
+    'button_primary',
+    'button_primary_pressed',
+    'button_secondary',
+    'button_secondary_selected',
+    'button_disabled',
+    'progress_track_9slice',
+    'progress_fill_cyan_9slice',
+    'progress_label_plate_9slice',
+    'task_row_normal_9slice',
+    'task_row_selected_9slice',
+    'glow_cyan_9slice',
+    'glow_orange_9slice',
+    'icon_close_x_32',
+    'icon_supply',
+    'icon_repair',
+    'icon_upgrade',
+]) {
+    assets[name] = spriteFrameUuid(path.join(uiRoot, `${name}.png.meta`));
+}
+
+function nodeByName(name) {
+    const index = data.findIndex((entry) => entry.__type__ === 'cc.Node' && entry._name === name);
+    if (index < 0) {
+        throw new Error(`Node not found: ${name}`);
+    }
+    return index;
+}
+
+function componentIndex(nodeId, type) {
+    const component = data[nodeId]._components
+        .map((entry) => entry.__id__)
+        .find((id) => data[id].__type__ === type);
+    if (component === undefined) {
+        throw new Error(`${data[nodeId]._name} has no ${type}`);
+    }
+    return component;
+}
+
+function setNodePosition(nodeId, x, y) {
+    data[nodeId]._lpos.x = x;
+    data[nodeId]._lpos.y = y;
+}
+
+function setNodeSize(nodeId, width, height) {
+    const transform = data[componentIndex(nodeId, 'cc.UITransform')];
+    transform._contentSize.width = width;
+    transform._contentSize.height = height;
+}
+
+function color(r, g, b, a = 255) {
+    return {
+        __type__: 'cc.Color',
+        r,
+        g,
+        b,
+        a,
+    };
+}
+
+function setSprite(nodeId, frameUuid, options = {}) {
+    const sprite = data[componentIndex(nodeId, 'cc.Sprite')];
+    sprite._spriteFrame = {
+        __uuid__: frameUuid,
+        __expectedType__: 'cc.SpriteFrame',
+    };
+    sprite._type = options.sliced ? 1 : 0;
+    sprite._sizeMode = 0;
+    if (options.color) {
+        sprite._color = options.color;
+    }
+    if (options.enabled !== undefined) {
+        sprite._enabled = options.enabled;
+    }
+    if (options.size) {
+        setNodeSize(nodeId, options.size[0], options.size[1]);
+    }
+    if (options.position) {
+        setNodePosition(nodeId, options.position[0], options.position[1]);
+    }
+}
+
+function setLabel(nodeId, options) {
+    const label = data[componentIndex(nodeId, 'cc.Label')];
+    if (options.text !== undefined) {
+        label._string = options.text;
+    }
+    if (options.fontSize !== undefined) {
+        label._fontSize = options.fontSize;
+        label._lineHeight = options.lineHeight ?? Math.round(options.fontSize * 1.25);
+    }
+    if (options.color) {
+        label._color = options.color;
+    }
+    if (options.align !== undefined) {
+        label._horizontalAlign = options.align;
+        label._verticalAlign = 1;
+    }
+    if (options.wrap !== undefined) {
+        label._enableWrapText = options.wrap;
+    }
+    if (options.size) {
+        setNodeSize(nodeId, options.size[0], options.size[1]);
+    }
+    if (options.position) {
+        setNodePosition(nodeId, options.position[0], options.position[1]);
+    }
+}
+
+function stableFileId(seed) {
+    return crypto.createHash('sha256').update(seed).digest('base64').slice(0, 22);
+}
+
+function detachNode(nodeId) {
+    const parentId = data[nodeId]._parent.__id__;
+    const parent = data[parentId];
+    parent._children = parent._children.filter((entry) => entry.__id__ !== nodeId);
+}
+
+function attachNode(nodeId, parentId, index = null) {
+    detachNode(nodeId);
+    const parent = data[parentId];
+    data[nodeId]._parent = { __id__: parentId };
+    if (index === null || index >= parent._children.length) {
+        parent._children.push({ __id__: nodeId });
+    } else {
+        parent._children.splice(index, 0, { __id__: nodeId });
+    }
+}
+
+function addSpriteNode(parentId, name, options) {
+    const nodeTemplate = structuredClone(data[nodeByName('Background')]);
+    const transformTemplate = structuredClone(data[componentIndex(nodeByName('Background'), 'cc.UITransform')]);
+    const spriteTemplate = structuredClone(data[componentIndex(nodeByName('Background'), 'cc.Sprite')]);
+    const compPrefabTemplate = structuredClone(data[9]);
+    const prefabInfoTemplate = structuredClone(data[10]);
+
+    const nodeId = data.length;
+    const transformId = nodeId + 1;
+    const transformPrefabId = nodeId + 2;
+    const prefabInfoId = nodeId + 3;
+    const spriteId = nodeId + 4;
+    const spritePrefabId = nodeId + 5;
+
+    nodeTemplate._name = name;
+    nodeTemplate._parent = { __id__: parentId };
+    nodeTemplate._children = [];
+    nodeTemplate._components = [{ __id__: transformId }, { __id__: spriteId }];
+    nodeTemplate._prefab = { __id__: prefabInfoId };
+    nodeTemplate._lpos = {
+        __type__: 'cc.Vec3',
+        x: options.position?.[0] ?? 0,
+        y: options.position?.[1] ?? 0,
+        z: 0,
+    };
+    nodeTemplate._active = options.active !== false;
+
+    transformTemplate.node = { __id__: nodeId };
+    transformTemplate._contentSize.width = options.size?.[0] ?? 128;
+    transformTemplate._contentSize.height = options.size?.[1] ?? 128;
+    transformTemplate.__prefab = { __id__: transformPrefabId };
+
+    const transformPrefab = structuredClone(compPrefabTemplate);
+    transformPrefab.fileId = stableFileId(`${name}:transform`);
+
+    const prefabInfo = structuredClone(prefabInfoTemplate);
+    prefabInfo.root = { __id__: 1 };
+    prefabInfo.asset = { __id__: 0 };
+    prefabInfo.fileId = stableFileId(`${name}:node`);
+
+    spriteTemplate.node = { __id__: nodeId };
+    spriteTemplate.__prefab = { __id__: spritePrefabId };
+    spriteTemplate._spriteFrame = {
+        __uuid__: options.frameUuid,
+        __expectedType__: 'cc.SpriteFrame',
+    };
+    spriteTemplate._type = options.sliced ? 1 : 0;
+    spriteTemplate._sizeMode = 0;
+    spriteTemplate._color = options.color ?? color(255, 255, 255, 255);
+    spriteTemplate._enabled = options.enabled !== false;
+
+    const spritePrefab = structuredClone(compPrefabTemplate);
+    spritePrefab.fileId = stableFileId(`${name}:sprite`);
+
+    data.push(
+        nodeTemplate,
+        transformTemplate,
+        transformPrefab,
+        prefabInfo,
+        spriteTemplate,
+        spritePrefab,
+    );
+    const parent = data[parentId];
+    const insertAt = options.insertAt ?? null;
+    if (insertAt === null || insertAt >= parent._children.length) {
+        parent._children.push({ __id__: nodeId });
+    } else {
+        parent._children.splice(insertAt, 0, { __id__: nodeId });
+    }
+    return nodeId;
+}
+
+function addLabelNode(parentId, name, options) {
+    const templateNodeId = nodeByName('StatusLabel');
+    const templateLabelId = componentIndex(templateNodeId, 'cc.Label');
+    const nodeTemplate = structuredClone(data[templateNodeId]);
+    const transformTemplate = structuredClone(data[componentIndex(templateNodeId, 'cc.UITransform')]);
+    const labelTemplate = structuredClone(data[templateLabelId]);
+    const compPrefabTemplate = structuredClone(data[9]);
+    const prefabInfoTemplate = structuredClone(data[10]);
+
+    const nodeId = data.length;
+    const transformId = nodeId + 1;
+    const transformPrefabId = nodeId + 2;
+    const prefabInfoId = nodeId + 3;
+    const labelId = nodeId + 4;
+    const labelPrefabId = nodeId + 5;
+
+    nodeTemplate._name = name;
+    nodeTemplate._parent = { __id__: parentId };
+    nodeTemplate._children = [];
+    nodeTemplate._components = [{ __id__: transformId }, { __id__: labelId }];
+    nodeTemplate._prefab = { __id__: prefabInfoId };
+    nodeTemplate._lpos = {
+        __type__: 'cc.Vec3',
+        x: options.position?.[0] ?? 0,
+        y: options.position?.[1] ?? 0,
+        z: 0,
+    };
+
+    transformTemplate.node = { __id__: nodeId };
+    transformTemplate._contentSize.width = options.size?.[0] ?? 240;
+    transformTemplate._contentSize.height = options.size?.[1] ?? 36;
+    transformTemplate.__prefab = { __id__: transformPrefabId };
+
+    const transformPrefab = structuredClone(compPrefabTemplate);
+    transformPrefab.fileId = stableFileId(`${name}:transform`);
+
+    const prefabInfo = structuredClone(prefabInfoTemplate);
+    prefabInfo.root = { __id__: 1 };
+    prefabInfo.asset = { __id__: 0 };
+    prefabInfo.fileId = stableFileId(`${name}:node`);
+
+    labelTemplate.node = { __id__: nodeId };
+    labelTemplate.__prefab = { __id__: labelPrefabId };
+    labelTemplate._string = options.text ?? '';
+    labelTemplate._fontSize = options.fontSize ?? 16;
+    labelTemplate._lineHeight = options.lineHeight ?? Math.round((options.fontSize ?? 16) * 1.3);
+    labelTemplate._color = options.color ?? color(220, 232, 240);
+    labelTemplate._horizontalAlign = options.align ?? 1;
+    labelTemplate._verticalAlign = 1;
+    labelTemplate._enableWrapText = options.wrap === true;
+    labelTemplate._overflow = options.wrap ? 1 : 0;
+
+    const labelPrefab = structuredClone(compPrefabTemplate);
+    labelPrefab.fileId = stableFileId(`${name}:label`);
+
+    data.push(
+        nodeTemplate,
+        transformTemplate,
+        transformPrefab,
+        prefabInfo,
+        labelTemplate,
+        labelPrefab,
+    );
+    const parent = data[parentId];
+    const insertAt = options.insertAt ?? null;
+    if (insertAt === null || insertAt >= parent._children.length) {
+        parent._children.push({ __id__: nodeId });
+    } else {
+        parent._children.splice(insertAt, 0, { __id__: nodeId });
+    }
+    return nodeId;
+}
+
+if (data.some((entry) => entry.__type__ === 'cc.Node' && entry._name === 'TopBarFrame')) {
+    throw new Error('MainUI.prefab is already upgraded to main-hub v2');
+}
+
+const root = nodeByName('MainUI');
+const background = nodeByName('Background');
+const topBar = nodeByName('TopBar');
+const titleLabel = nodeByName('TitleLabel');
+const commanderLabel = nodeByName('CommanderLabel');
+const walletLabel = nodeByName('WalletLabel');
+const hullLabel = nodeByName('HullLabel');
+const progressLabel = nodeByName('ProgressLabel');
+const statusLabelNode = nodeByName('StatusLabel');
+const leftNav = nodeByName('LeftNav');
+const missionStrip = nodeByName('MissionStrip');
+const missionLabel = nodeByName('MissionLabel');
+const pathLabel = nodeByName('PathLabel');
+const mechAnchor = nodeByName('MechAnchor');
+const servicePanel = nodeByName('ServicePanel');
+const serviceTitle = nodeByName('ServiceTitle');
+const serviceHint = nodeByName('ServiceHint');
+const repairButton = nodeByName('RepairButton');
+const repairLabel = nodeByName('RepairLabel');
+const supplyButton = nodeByName('SupplyButton');
+const supplyLabel = nodeByName('SupplyLabel');
+const upgradeButton = nodeByName('UpgradeButton');
+const upgradeLabel = nodeByName('UpgradeLabel');
+const deployButton = nodeByName('DeployButton');
+const deployLabel = nodeByName('DeployLabel');
+const progressPanel = nodeByName('ProgressPanel');
+const mainProgressTrack = nodeByName('MainProgressTrack');
+const mainProgressFill = nodeByName('MainProgressFill');
+const arenaPanel = nodeByName('ArenaPanel');
+
+// Background and top command bar.
+setSprite(background, assets.background, {
+    position: [0, 0],
+    size: [1334, 750],
+});
+setNodePosition(topBar, 0, 332);
+setSprite(topBar, assets.panel_fill_9slice, {
+    sliced: true,
+    size: [1310, 66],
+});
+addSpriteNode(topBar, 'TopBarFrame', {
+    frameUuid: assets.panel_frame_9slice,
+    size: [1310, 66],
+    sliced: true,
+    insertAt: 0,
+});
+
+setLabel(titleLabel, {
+    text: '装甲战争',
+    fontSize: 32,
+    color: color(238, 245, 251),
+    align: 0,
+    size: [230, 44],
+    position: [-530, 332],
+});
+setLabel(commanderLabel, {
+    text: '开发机师  //  指挥等级 Lv.1',
+    fontSize: 17,
+    color: color(112, 220, 247),
+    align: 0,
+    size: [250, 36],
+    position: [-270, 332],
+});
+setLabel(walletLabel, {
+    text: '金属 0   晶体 0   竞技 1000',
+    fontSize: 16,
+    color: color(255, 201, 108),
+    align: 0,
+    size: [300, 36],
+    position: [45, 332],
+});
+setLabel(hullLabel, {
+    text: '完整度 100%',
+    fontSize: 16,
+    color: color(131, 236, 173),
+    align: 0,
+    size: [120, 36],
+    position: [278, 332],
+});
+setLabel(progressLabel, {
+    text: '主进度 0%   XP 0/180',
+    fontSize: 16,
+    color: color(112, 220, 247),
+    align: 0,
+    size: [270, 36],
+    position: [485, 332],
+});
+attachNode(hullLabel, root);
+attachNode(progressLabel, root);
+
+// Navigation: clean bases, selected glow as a separate child.
+setNodePosition(leftNav, 0, 0);
+setNodeSize(leftNav, 1334, 750);
+setSprite(leftNav, assets.panel_fill_9slice, { enabled: false });
+for (const hiddenName of ['SelectedNavLine', 'NavTitle', 'NavHint', 'NavCode']) {
+    data[nodeByName(hiddenName)]._active = false;
+}
+
+const navItems = [
+    ['CampaignButton', 'CampaignLabel', assets.nav_button_selected, 206, '主城战役', color(242, 249, 253)],
+    ['HangarButton', 'HangarLabel', assets.nav_button_normal, 136, '机库', color(164, 188, 205)],
+    ['ExpeditionButton', 'ExpeditionLabel', assets.nav_button_normal, 66, '探索', color(164, 188, 205)],
+    ['ArenaButton', 'ArenaLabel', assets.nav_button_normal, -4, '竞技', color(164, 188, 205)],
+];
+for (const [buttonName, labelName, frame, y, text, labelColor] of navItems) {
+    const button = nodeByName(buttonName);
+    setSprite(button, frame, {
+        sliced: true,
+        size: [170, 56],
+        position: [-562, y],
+    });
+    setLabel(nodeByName(labelName), {
+        text,
+        fontSize: 18,
+        color: labelColor,
+        align: 1,
+        size: [150, 44],
+        position: [0, 0],
+    });
+}
+const campaignButton = nodeByName('CampaignButton');
+addSpriteNode(campaignButton, 'NavGlow', {
+    frameUuid: assets.glow_cyan_9slice,
+    size: [190, 68],
+    sliced: true,
+    color: color(255, 255, 255, 190),
+    insertAt: 0,
+});
+
+// Right mission panel.
+setSprite(servicePanel, assets.panel_fill_9slice, {
+    sliced: true,
+    size: [244, 454],
+    position: [524, 44],
+});
+addSpriteNode(servicePanel, 'MissionPanelFrame', {
+    frameUuid: assets.mission_panel_frame_9slice,
+    size: [244, 454],
+    sliced: true,
+    insertAt: 0,
+});
+addSpriteNode(servicePanel, 'MissionPreview', {
+    frameUuid: assets.ground,
+    size: [198, 108],
+    position: [0, 112],
+    insertAt: 1,
+});
+setLabel(serviceTitle, {
+    text: '当前任务',
+    fontSize: 19,
+    color: color(112, 220, 247),
+    align: 0,
+    size: [140, 30],
+    position: [-90, 188],
+});
+attachNode(statusLabelNode, root);
+setLabel(statusLabelNode, {
+    text: '基地在线',
+    fontSize: 14,
+    color: color(167, 190, 205),
+    align: 1,
+    wrap: false,
+    size: [700, 28],
+    position: [-180, -342],
+});
+data[serviceHint]._active = false;
+
+for (const [buttonName, labelName, frame, x, text] of [
+    ['SupplyButton', 'SupplyLabel', assets.icon_supply, -340, '补给'],
+    ['RepairButton', 'RepairLabel', assets.icon_repair, -266, '维修'],
+    ['UpgradeButton', 'UpgradeLabel', assets.icon_upgrade, -193, '升级'],
+]) {
+    const button = nodeByName(buttonName);
+    setSprite(button, frame, {
+        size: [58, 58],
+        position: [x, -346],
+    });
+    setLabel(nodeByName(labelName), {
+        text,
+        fontSize: 12,
+        color: color(165, 190, 207),
+        align: 1,
+        size: [84, 20],
+        position: [0, -39],
+    });
+}
+
+// MissionStrip becomes the task list inside the right panel.
+attachNode(missionStrip, servicePanel);
+setNodePosition(missionStrip, 0, 0);
+setNodeSize(missionStrip, 220, 210);
+setLabel(missionLabel, {
+    text: '第一章 · 1-1 公路检查站',
+    fontSize: 18,
+    color: color(238, 245, 251),
+    align: 0,
+    size: [206, 32],
+    position: [0, 31],
+});
+data[pathLabel]._active = false;
+
+// Bottom action button and separate glow.
+setSprite(deployButton, assets.button_primary, {
+    sliced: true,
+    size: [208, 58],
+    position: [514, -322],
+});
+setLabel(deployLabel, {
+    text: '出击',
+    fontSize: 25,
+    color: color(35, 24, 13),
+    align: 1,
+    size: [190, 48],
+    position: [0, 0],
+});
+addSpriteNode(deployButton, 'DeployGlow', {
+    frameUuid: assets.glow_orange_9slice,
+    size: [224, 70],
+    sliced: true,
+    color: color(255, 255, 255, 185),
+    insertAt: 0,
+});
+
+// Progress panel becomes an on-demand task progress modal.
+data[progressPanel]._active = false;
+setSprite(progressPanel, assets.panel_fill_9slice, {
+    sliced: true,
+    size: [560, 220],
+    position: [0, -20],
+});
+addSpriteNode(progressPanel, 'ProgressPanelFrame', {
+    frameUuid: assets.mission_panel_frame_9slice,
+    size: [560, 220],
+    sliced: true,
+    insertAt: 0,
+});
+addSpriteNode(progressPanel, 'TaskProgressClose', {
+    frameUuid: assets.icon_close_x_32,
+    size: [30, 30],
+    position: [250, 82],
+});
+addLabelNode(progressPanel, 'TaskProgressText', {
+    text: '任务进度',
+    fontSize: 17,
+    lineHeight: 24,
+    color: color(208, 227, 238),
+    align: 1,
+    wrap: true,
+    size: [480, 74],
+    position: [0, -56],
+});
+
+setSprite(mainProgressTrack, assets.progress_track_9slice, {
+    sliced: true,
+    size: [420, 20],
+    position: [0, 10],
+});
+setSprite(mainProgressFill, assets.progress_fill_cyan_9slice, {
+    sliced: true,
+    size: [416, 12],
+});
+const progressComponent = data[componentIndex(mainProgressTrack, 'cc.ProgressBar')];
+progressComponent._totalLength = 420;
+progressComponent._progress = 0;
+
+// The arena panel remains an overlay but shares the same frame language.
+setSprite(arenaPanel, assets.panel_fill_9slice, {
+    sliced: true,
+    size: [780, 318],
+});
+addSpriteNode(arenaPanel, 'ArenaPanelFrame', {
+    frameUuid: assets.mission_panel_frame_9slice,
+    size: [780, 318],
+    sliced: true,
+    insertAt: 0,
+});
+
+// Hide the old main-hub mech. The hangar remains the mech presentation page.
+data[mechAnchor]._active = false;
+
+// Explicit root order guarantees backgrounds render before labels and panels.
+data[root]._children = [
+    background,
+    topBar,
+    titleLabel,
+    commanderLabel,
+    walletLabel,
+    hullLabel,
+    progressLabel,
+    leftNav,
+    servicePanel,
+    deployButton,
+    progressPanel,
+    arenaPanel,
+    statusLabelNode,
+    mechAnchor,
+].map((id) => ({ __id__: id }));
+
+fs.writeFileSync(prefabPath, `${JSON.stringify(data, null, 2)}\n`);
+console.log(`Upgraded ${prefabPath}`);
+console.log(`Sprites: ${Object.keys(assets).length}`);
