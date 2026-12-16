@@ -105,6 +105,12 @@ export class MainUIPrefab extends Component {
         node: Node;
         label: Label;
     }> = [];
+    private playerNameLabel: Label | null = null;
+    private topLevelValueLabel: Label | null = null;
+    private topProgressValueLabel: Label | null = null;
+    private topMetalValueLabel: Label | null = null;
+    private topCrystalValueLabel: Label | null = null;
+    private topHullValueLabel: Label | null = null;
     private missionProgressValueLabel: Label | null = null;
     private missionRewardValueLabel: Label | null = null;
     private deployGlowSprite: Sprite | null = null;
@@ -118,6 +124,7 @@ export class MainUIPrefab extends Component {
     bindActions(actions: MainUiActions): void {
         this.fitToViewport();
         this.actions = actions;
+        this.cacheTopBarNodes();
         this.cacheMissionNodes();
         this.hangarButton?.on(Node.EventType.TOUCH_END, actions.openHangar);
         this.campaignButton?.on(Node.EventType.TOUCH_END, actions.launchCampaign);
@@ -160,22 +167,12 @@ export class MainUIPrefab extends Component {
         chapterStages: readonly ChapterStageState[] = [],
     ): void {
         this.fitToViewport();
-        this.setLabel(
-            this.commanderLabel,
-            `${nickname}  //  指挥等级 Lv.${progress.level}`,
-        );
-        this.setLabel(
-            this.walletLabel,
-            `金属 ${wallet.metal}   晶体 ${wallet.crystal}   竞技 ${progress.arenaRating}`,
-        );
-        this.setLabel(
-            this.hullLabel,
-            `完整度 ${progress.hullCondition}%`,
-        );
-        this.setLabel(
-            this.progressLabel,
-            `主进度 ${progress.mainProgress}%   XP ${progress.xp}/${progress.xpToNext}`,
-        );
+        this.setLabel(this.playerNameLabel, nickname);
+        this.setLabel(this.topLevelValueLabel, formatLevel(progress.level));
+        this.setLabel(this.topProgressValueLabel, `${progress.mainProgress}%`);
+        this.setLabel(this.topMetalValueLabel, formatAmount(wallet.metal));
+        this.setLabel(this.topCrystalValueLabel, formatAmount(wallet.crystal));
+        this.setLabel(this.topHullValueLabel, `${progress.hullCondition}%`);
         this.renderMission(chapterStages);
     }
 
@@ -225,6 +222,19 @@ export class MainUIPrefab extends Component {
                 this.missionRows.push({ node, label });
             }
         }
+    }
+
+    private cacheTopBarNodes(): void {
+        const topBar = this.node.getChildByName('TopBar');
+        const label = (name: string): Label | null => (
+            topBar?.getChildByName(name)?.getComponent(Label) ?? null
+        );
+        this.playerNameLabel = label('TitleLabel');
+        this.topLevelValueLabel = label('TopLevelValue');
+        this.topProgressValueLabel = label('TopProgressValue');
+        this.topMetalValueLabel = label('TopMetalValue');
+        this.topCrystalValueLabel = label('TopCrystalValue');
+        this.topHullValueLabel = label('TopHullValue');
     }
 
     private renderMission(
@@ -342,4 +352,14 @@ export class MainUIPrefab extends Component {
         const scale = Math.max(0.52, Math.min(1, width / 1334));
         this.node.setScale(scale, scale, 1);
     }
+}
+
+function formatLevel(level: number): string {
+    return level < 10 ? `Lv.0${level}` : `Lv.${level}`;
+}
+
+function formatAmount(value: number): string {
+    return Math.round(value)
+        .toString()
+        .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }

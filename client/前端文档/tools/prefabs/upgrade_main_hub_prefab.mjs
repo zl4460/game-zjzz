@@ -372,55 +372,76 @@ setSprite(topBar, assets.panel_fill_9slice, {
     sliced: true,
     size: [1310, 66],
 });
-addSpriteNode(topBar, 'TopBarFrame', {
+const topBarFrame = addSpriteNode(topBar, 'TopBarFrame', {
     frameUuid: assets.panel_frame_9slice,
     size: [1310, 66],
     sliced: true,
     insertAt: 0,
 });
 
+attachNode(titleLabel, topBar);
+attachNode(commanderLabel, topBar);
 setLabel(titleLabel, {
-    text: '装甲战争',
+    text: '开发机师',
     fontSize: 32,
-    color: color(238, 245, 251),
+    color: color(234, 243, 249),
     align: 0,
-    size: [230, 44],
-    position: [-530, 332],
+    size: [180, 44],
+    position: [-543, -3],
+    overflow: 2,
 });
 setLabel(commanderLabel, {
-    text: '开发机师  //  指挥等级 Lv.1',
+    text: '主城 / 作战指挥中心',
     fontSize: 17,
-    color: color(112, 220, 247),
+    color: color(124, 231, 255),
     align: 0,
-    size: [250, 36],
-    position: [-270, 332],
+    size: [240, 26],
+    position: [-333, -4],
+    overflow: 1,
 });
-setLabel(walletLabel, {
-    text: '金属 0   晶体 0   竞技 1000',
-    fontSize: 16,
-    color: color(255, 201, 108),
-    align: 0,
-    size: [300, 36],
-    position: [45, 332],
-});
-setLabel(hullLabel, {
-    text: '完整度 100%',
-    fontSize: 16,
-    color: color(131, 236, 173),
-    align: 0,
-    size: [120, 36],
-    position: [278, 332],
-});
-setLabel(progressLabel, {
-    text: '主进度 0%   XP 0/180',
-    fontSize: 16,
-    color: color(112, 220, 247),
-    align: 0,
-    size: [270, 36],
-    position: [485, 332],
-});
-attachNode(hullLabel, root);
-attachNode(progressLabel, root);
+
+const topStats = [
+    ['Level', '指挥等级', 'Lv.01', -67, 160, color(124, 231, 255)],
+    ['Progress', '主进度', '0%', 107, 140, color(124, 231, 255)],
+    ['Metal', '金属', '0', 249, 120, color(255, 206, 105)],
+    ['Crystal', '晶体', '0', 372, 90, color(124, 231, 255)],
+    ['Hull', '完整度', '100%', 530, 150, color(128, 235, 172)],
+];
+const topStatNodes = [];
+for (const [key, caption, value, x, width, valueColor] of topStats) {
+    const captionNode = addLabelNode(topBar, `Top${key}Caption`, {
+        text: caption,
+        fontSize: 12,
+        color: color(155, 180, 198),
+        align: 0,
+        size: [width, 18],
+        position: [x, 12],
+        overflow: 1,
+    });
+    const valueNode = addLabelNode(topBar, `Top${key}Value`, {
+        text: value,
+        fontSize: 19,
+        color: valueColor,
+        align: 0,
+        size: [width, 28],
+        position: [x, -12],
+        overflow: 1,
+    });
+    topStatNodes.push(captionNode, valueNode);
+}
+for (const legacyLabel of [walletLabel, hullLabel, progressLabel]) {
+    attachNode(legacyLabel, topBar);
+    data[legacyLabel]._active = false;
+}
+data[topBar]._children = [
+    topBarFrame,
+    titleLabel,
+    commanderLabel,
+    ...topStatNodes,
+    walletLabel,
+    hullLabel,
+    progressLabel,
+].map((id) => ({ __id__: id }));
 
 // Navigation: clean bases, selected glow as a separate child.
 setNodePosition(leftNav, 0, 0);
@@ -718,11 +739,6 @@ data[mechAnchor]._active = false;
 data[root]._children = [
     background,
     topBar,
-    titleLabel,
-    commanderLabel,
-    walletLabel,
-    hullLabel,
-    progressLabel,
     leftNav,
     servicePanel,
     supplyButton,

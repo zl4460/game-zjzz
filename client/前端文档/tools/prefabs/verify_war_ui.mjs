@@ -415,6 +415,18 @@ const mainNode = (name) => mainUi.find((object) => (
     object.__type__ === 'cc.Node' && object._name === name
 ));
 for (const nodeName of [
+    'TitleLabel',
+    'CommanderLabel',
+    'TopLevelCaption',
+    'TopLevelValue',
+    'TopProgressCaption',
+    'TopProgressValue',
+    'TopMetalCaption',
+    'TopMetalValue',
+    'TopCrystalCaption',
+    'TopCrystalValue',
+    'TopHullCaption',
+    'TopHullValue',
     'TopBarFrame',
     'MissionPanelFrame',
     'MissionPreviewBorder',
@@ -431,6 +443,42 @@ for (const nodeName of [
     'MissionTaskRow3',
 ]) {
     assert.ok(mainNode(nodeName), `MainUI 缺少主城 v2 节点：${nodeName}`);
+}
+for (const topBarNodeName of [
+    'TitleLabel',
+    'CommanderLabel',
+    'TopLevelValue',
+    'TopProgressValue',
+    'TopMetalValue',
+    'TopCrystalValue',
+    'TopHullValue',
+]) {
+    assert.equal(
+        mainNode(topBarNodeName)?._parent?.__id__,
+        mainUi.indexOf(mainNode('TopBar')),
+        `${topBarNodeName} 应挂在顶栏节点下`,
+    );
+}
+const labelString = (nodeName) => {
+    const node = mainNode(nodeName);
+    const label = node?._components
+        .map((reference) => mainUi[reference.__id__])
+        .find((component) => component?.__type__ === 'cc.Label');
+    assert.ok(label, `${nodeName} 缺少 Label 组件`);
+    return label._string;
+};
+assert.notEqual(labelString('TitleLabel'), '装甲战争', '顶栏左上角应显示玩家名');
+assert.equal(
+    labelString('CommanderLabel'),
+    '主城 / 作战指挥中心',
+    '顶栏副标题错误',
+);
+for (const hiddenLabel of ['WalletLabel', 'HullLabel', 'ProgressLabel']) {
+    assert.equal(
+        mainNode(hiddenLabel)?._active,
+        false,
+        `旧单行顶栏标签 ${hiddenLabel} 应隐藏`,
+    );
 }
 assert.equal(mainNode('MechAnchor')?._active, false, '主城不应显示旧大型机甲');
 assert.equal(mainNode('StatusLabel')?._active, false, '基地状态文字默认应隐藏');
@@ -557,6 +605,10 @@ const mainUiCode = await readFile(
 assert.match(mainUiCode, /renderMissionRows/);
 assert.match(mainUiCode, /MissionProgressValue/);
 assert.match(mainUiCode, /MissionRewardValue/);
+assert.match(mainUiCode, /cacheTopBarNodes/);
+assert.match(mainUiCode, /TopLevelValue/);
+assert.match(mainUiCode, /formatAmount/);
+assert.doesNotMatch(mainUiCode, /装甲战争/);
 assert.match(mainUiCode, /width \/ 1334/);
 assert.doesNotMatch(mainUiCode, /showTaskProgress|ChapterStageManager/);
 assert.doesNotMatch(mainUiCode, /width \/ 1400/);

@@ -45,6 +45,10 @@
   mission name, objective rows, progress and first-clear reward stay visible
   there. The mock's close icon is intentionally not used in Cocos because this
   panel is always available rather than a dismissible modal.
+- The top command bar follows the preview layout: the player nickname is the
+  large left title, `主城 / 作战指挥中心` is the subtitle, and five two-line
+  blocks show command level, main progress, metal, crystal and hull
+  condition. Arena rating remains in the arena panel.
 - `modular_components_preview.png`: contact sheet for the modular kit.
 
 ## Reproduce
