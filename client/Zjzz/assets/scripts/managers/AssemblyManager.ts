@@ -16,7 +16,8 @@ import {
     effectivePartFirepower,
     effectivePartHp,
     getChipDefinition,
-    partLevel,
+    slotFor,
+    slotLevel,
 } from './PartGrowthRules';
 
 /**
@@ -61,7 +62,7 @@ export class AssemblyManager {
         const carryCapacity = lower
             ? effectivePartCarryCapacity(
                 lower,
-                partLevel(growth?.partLevels ?? {}, lower.id),
+                slotLevel(growth?.slotLevels ?? {}, 'lower'),
             )
             : 0;
         if (lower && stats.mass > carryCapacity) {
@@ -171,7 +172,10 @@ export class AssemblyManager {
     ): AssemblyStats {
         const stats: AssemblyStats = { ...EMPTY_ASSEMBLY_STATS };
         for (const part of parts) {
-            const level = partLevel(growth?.partLevels ?? {}, part.id);
+            const level = slotLevel(
+                growth?.slotLevels ?? {},
+                slotFor(part),
+            );
             stats.hp += effectivePartHp(part, level);
             stats.armor += effectivePartArmor(part, level);
             stats.mass += part.mass;

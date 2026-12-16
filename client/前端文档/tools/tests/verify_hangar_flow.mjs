@@ -84,7 +84,7 @@ try {
     assert.equal(renders.at(-1).stats.hp, 369);
     assert.equal(renders.at(-1).candidates.length, 4);
     assert.equal(renders.at(-1).slotSummaries.length, 6);
-    assert.equal(renders.at(-1).partLevel, 1);
+    assert.equal(renders.at(-1).slotLevel, 1);
     assert.equal(renders.at(-1).sockets.length, 2);
     assert.equal(renders.at(-1).sockets[0].unlocked, false);
     assert.equal(renders.at(-1).upgradeCost.metal, 40);
@@ -131,7 +131,7 @@ try {
     assert.equal(controller.currentBlueprint.selection.core, 'core-r2');
     assert.equal(controller.isValid(), true);
 
-    player.setPartLevel('core-r2', 3);
+    player.setSlotLevel('core', 3);
     controller.currentBlueprint.authoritativeStats = {
         hp: 1,
         armor: 1,
@@ -147,6 +147,17 @@ try {
     assert.equal(renders.at(-1).stats.energyCapacity, 72);
     assert.equal(renders.at(-1).sockets[0].unlocked, true);
     assert.equal(renders.at(-1).chipOptions.length, 1);
+
+    player.setSlotLevel('upper', 3);
+    controller.selectSlot('upper');
+    assert.equal(
+        renders.at(-1).slotSummaries.find((summary) => summary.slot === 'upper')
+            ?.level,
+        3,
+        '同槽位全部上身部件应共享强化等级',
+    );
+    assert.equal(renders.at(-1).sockets[0].unlocked, true);
+    controller.selectSlot('core');
 
     controller.selectSlot('primaryWeapon');
     assert.equal(renders.at(-1).candidates.length, 6);

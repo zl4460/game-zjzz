@@ -81,7 +81,7 @@ public class PlayerStateManager {
                 ),
                 new LinkedHashMap<>(players.loadInventory(playerId)),
                 items.load(playerId),
-                growthSnapshot.getPartLevels(),
+                growthSnapshot.getSlotLevels(),
                 growthSnapshot.getPartSockets(),
                 blueprintResponse,
                 progress.load(playerId)
@@ -217,7 +217,7 @@ public class PlayerStateManager {
                 blueprint.getVersion(),
                 blueprint.getSelection(),
                 stats,
-                growthSnapshot.getPartLevels(),
+                growthSnapshot.getSlotLevels(),
                 growthSnapshot.getPartSockets(),
                 blueprint.getUpdatedAt()
         );

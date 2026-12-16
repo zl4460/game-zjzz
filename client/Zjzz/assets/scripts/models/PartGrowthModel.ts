@@ -7,6 +7,22 @@ export type ChipStat =
     | 'energyRegen'
     | 'speed';
 export type ChipQuality = 'COMMON' | 'FINE' | 'RARE';
+export type GrowthSlot =
+    | 'core'
+    | 'upper'
+    | 'lower'
+    | 'primaryWeapon'
+    | 'secondaryWeapon'
+    | 'aux';
+
+export const GROWTH_SLOTS: readonly GrowthSlot[] = [
+    'core',
+    'upper',
+    'lower',
+    'primaryWeapon',
+    'secondaryWeapon',
+    'aux',
+];
 
 export interface ChipDefinition {
     id: string;
@@ -26,13 +42,13 @@ export interface PartUpgradeCost {
 }
 
 export interface PartGrowthSnapshot {
-    partLevels: Record<string, number>;
+    slotLevels: Record<string, number>;
     partSockets: Record<string, Record<string, string>>;
 }
 
 export function emptyPartGrowth(): PartGrowthSnapshot {
     return {
-        partLevels: {},
+        slotLevels: {},
         partSockets: {},
     };
 }
@@ -47,7 +63,7 @@ export function normalizePartGrowth(
         };
     }
     return {
-        partLevels: { ...(value?.partLevels ?? {}) },
+        slotLevels: { ...(value?.slotLevels ?? {}) },
         partSockets,
     };
 }

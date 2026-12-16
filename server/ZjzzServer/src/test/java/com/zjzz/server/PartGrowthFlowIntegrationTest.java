@@ -49,8 +49,8 @@ class PartGrowthFlowIntegrationTest {
                 .andExpect(jsonPath("$.data.itemInventory.calibration_chip")
                         .value(30))
                 .andExpect(jsonPath("$.data.itemInventory.length()").value(32))
-                .andExpect(jsonPath("$.data.partLevels['core-r2']").value(1))
-                .andExpect(jsonPath("$.data.blueprint.partLevels['core-r2']")
+                .andExpect(jsonPath("$.data.slotLevels.core").value(1))
+                .andExpect(jsonPath("$.data.blueprint.slotLevels.core")
                         .value(1));
         jdbc.update(
                 "UPDATE player_wallet SET metal = 1000, crystal = 100 "
@@ -58,13 +58,13 @@ class PartGrowthFlowIntegrationTest {
                 playerId
         );
 
-        mvc.perform(post("/api/v1/parts/core-r2/upgrade")
+        mvc.perform(post("/api/v1/hangar/slots/core/upgrade")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.wallet.metal").value(960))
                 .andExpect(jsonPath("$.data.itemInventory.calibration_chip")
                         .value(29))
-                .andExpect(jsonPath("$.data.partLevels['core-r2']").value(2));
+                .andExpect(jsonPath("$.data.slotLevels.core").value(2));
 
         mvc.perform(put("/api/v1/parts/core-r2/sockets/0")
                         .header("Authorization", "Bearer " + token)
@@ -73,13 +73,13 @@ class PartGrowthFlowIntegrationTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("SOCKET_LOCKED"));
 
-        mvc.perform(post("/api/v1/parts/core-r2/upgrade")
+        mvc.perform(post("/api/v1/hangar/slots/core/upgrade")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.wallet.metal").value(870))
                 .andExpect(jsonPath("$.data.itemInventory.calibration_chip")
                         .value(27))
-                .andExpect(jsonPath("$.data.partLevels['core-r2']").value(3));
+                .andExpect(jsonPath("$.data.slotLevels.core").value(3));
 
         mvc.perform(put("/api/v1/parts/core-r2/sockets/0")
                         .header("Authorization", "Bearer " + token)
@@ -103,7 +103,7 @@ class PartGrowthFlowIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.blueprint.stats.energyCapacity")
                         .value(80))
-                .andExpect(jsonPath("$.data.blueprint.partLevels['core-r2']")
+                .andExpect(jsonPath("$.data.blueprint.slotLevels.core")
                         .value(3))
                 .andExpect(jsonPath("$.data.blueprint.partSockets['core-r2']['0']")
                         .value("chip-energy-common"));
@@ -120,7 +120,7 @@ class PartGrowthFlowIntegrationTest {
                         .content(saveBody))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.stats.energyCapacity").value(80))
-                .andExpect(jsonPath("$.data.partLevels['core-r2']").value(3))
+                .andExpect(jsonPath("$.data.slotLevels.core").value(3))
                 .andExpect(jsonPath("$.data.partSockets['core-r2']['0']")
                         .value("chip-energy-common"));
 
@@ -132,25 +132,48 @@ class PartGrowthFlowIntegrationTest {
                 .andExpect(jsonPath("$.data.partSockets['core-r2']")
                         .doesNotExist());
 
+        mvc.perform(post("/api/v1/hangar/slots/core/upgrade")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.wallet.metal").value(710))
+                .andExpect(jsonPath("$.data.wallet.crystal").value(99))
+                .andExpect(jsonPath("$.data.itemInventory.calibration_chip")
+                        .value(23))
+                .andExpect(jsonPath("$.data.slotLevels.core").value(4));
+
+        mvc.perform(post("/api/v1/hangar/slots/core/upgrade")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.slotLevels.core").value(5));
+
+        mvc.perform(post("/api/v1/hangar/slots/core/upgrade")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.wallet.metal").value(100))
+                .andExpect(jsonPath("$.data.wallet.crystal").value(93))
+                .andExpect(jsonPath("$.data.itemInventory.calibration_chip")
+                        .value(8))
+                .andExpect(jsonPath("$.data.slotLevels.core").value(6));
+
         jdbc.update(
                 "UPDATE player_wallet SET metal = 0, crystal = 0 "
                         + "WHERE player_id = ?",
                 playerId
         );
-        mvc.perform(post("/api/v1/parts/upper-heavy/upgrade")
+        mvc.perform(post("/api/v1/hangar/slots/upper/upgrade")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("RESOURCE_INSUFFICIENT"));
 
         jdbc.update(
-                "UPDATE player_part_upgrade SET level = 5 "
-                        + "WHERE player_id = ? AND part_def_id = 'core-r2'",
+                "UPDATE player_hangar_slot_upgrade SET level = 9999 "
+                        + "WHERE player_id = ? AND slot_key = 'core'",
                 playerId
         );
-        mvc.perform(post("/api/v1/parts/core-r2/upgrade")
+        mvc.perform(post("/api/v1/hangar/slots/core/upgrade")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("PART_LEVEL_MAX"));
+                .andExpect(jsonPath("$.code").value("SLOT_LEVEL_LIMIT"));
     }
 
     @Test

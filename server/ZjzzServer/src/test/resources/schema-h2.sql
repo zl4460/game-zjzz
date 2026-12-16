@@ -4,6 +4,7 @@ DROP TABLE IF EXISTS player_stage_progress;
 DROP TABLE IF EXISTS player_progress;
 DROP TABLE IF EXISTS player_part_sockets;
 DROP TABLE IF EXISTS player_part_upgrade;
+DROP TABLE IF EXISTS player_hangar_slot_upgrade;
 DROP TABLE IF EXISTS player_item_inventory;
 DROP TABLE IF EXISTS mech_blueprint;
 DROP TABLE IF EXISTS player_part_inventory;
@@ -54,6 +55,15 @@ CREATE TABLE player_part_upgrade (
     updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (player_id, part_def_id),
     CONSTRAINT fk_part_upgrade_player FOREIGN KEY (player_id) REFERENCES player (id)
+);
+
+CREATE TABLE player_hangar_slot_upgrade (
+    player_id BIGINT NOT NULL,
+    slot_key VARCHAR(32) NOT NULL,
+    level INT NOT NULL DEFAULT 1,
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (player_id, slot_key),
+    CONSTRAINT fk_slot_upgrade_player FOREIGN KEY (player_id) REFERENCES player (id)
 );
 
 CREATE TABLE player_part_sockets (

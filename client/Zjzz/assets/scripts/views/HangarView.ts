@@ -1,5 +1,9 @@
 import { AssemblyStats, BlueprintSelection } from '../models/BlueprintModel';
-import { ChipDefinition, PartUpgradeCost } from '../models/PartGrowthModel';
+import {
+    ChipDefinition,
+    GrowthSlot,
+    PartUpgradeCost,
+} from '../models/PartGrowthModel';
 import { PartModel } from '../models/PartModel';
 
 export interface HangarCandidateViewModel {
@@ -53,8 +57,7 @@ export interface HangarViewModel {
     slotSummaries: readonly HangarSlotSummaryViewModel[];
     candidates: readonly HangarCandidateViewModel[];
     comparison: HangarComparison | null;
-    partLevel: number;
-    maxPartLevel: number;
+    slotLevel: number;
     sockets: readonly HangarSocketViewModel[];
     chipOptions: readonly HangarChipOptionViewModel[];
     upgradeCost: PartUpgradeCost | null;
@@ -63,13 +66,7 @@ export interface HangarViewModel {
     upgradeComparison: HangarComparison | null;
 }
 
-export type HangarSlot =
-    | 'core'
-    | 'upper'
-    | 'lower'
-    | 'primaryWeapon'
-    | 'secondaryWeapon'
-    | 'aux';
+export type HangarSlot = GrowthSlot;
 
 /**
  * 机库视图端口。

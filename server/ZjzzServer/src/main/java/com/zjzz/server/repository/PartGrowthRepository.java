@@ -17,45 +17,45 @@ public class PartGrowthRepository {
         this.jdbc = jdbc;
     }
 
-    public int level(long playerId, String partId) {
+    public int level(long playerId, String slotKey) {
         List<Integer> levels = jdbc.query(
-                "SELECT level FROM player_part_upgrade "
-                        + "WHERE player_id = ? AND part_def_id = ?",
+                "SELECT level FROM player_hangar_slot_upgrade "
+                        + "WHERE player_id = ? AND slot_key = ?",
                 (result, index) -> result.getInt("level"),
                 playerId,
-                partId
+                slotKey
         );
         return levels.isEmpty() ? 1 : levels.get(0);
     }
 
-    public void upsertLevel(long playerId, String partId, int level) {
+    public void upsertLevel(long playerId, String slotKey, int level) {
         int updated = jdbc.update(
-                "UPDATE player_part_upgrade SET level = ?, "
+                "UPDATE player_hangar_slot_upgrade SET level = ?, "
                         + "updated_at = CURRENT_TIMESTAMP(3) "
-                        + "WHERE player_id = ? AND part_def_id = ?",
+                        + "WHERE player_id = ? AND slot_key = ?",
                 level,
                 playerId,
-                partId
+                slotKey
         );
         if (updated > 0) {
             return;
         }
         try {
             jdbc.update(
-                    "INSERT INTO player_part_upgrade "
-                            + "(player_id, part_def_id, level) VALUES (?, ?, ?)",
+                    "INSERT INTO player_hangar_slot_upgrade "
+                            + "(player_id, slot_key, level) VALUES (?, ?, ?)",
                     playerId,
-                    partId,
+                    slotKey,
                     level
             );
         } catch (DuplicateKeyException ignored) {
             jdbc.update(
-                    "UPDATE player_part_upgrade SET level = ?, "
+                    "UPDATE player_hangar_slot_upgrade SET level = ?, "
                             + "updated_at = CURRENT_TIMESTAMP(3) "
-                            + "WHERE player_id = ? AND part_def_id = ?",
+                            + "WHERE player_id = ? AND slot_key = ?",
                     level,
                     playerId,
-                    partId
+                    slotKey
             );
         }
     }

@@ -1,4 +1,5 @@
 import { MechBlueprintModel } from '../models/BlueprintModel';
+import type { GrowthSlot } from '../models/PartGrowthModel';
 import {
     BattleSettlementRequest,
     ServerBattleSettlement,
@@ -139,9 +140,9 @@ export class NetworkManager {
         );
     }
 
-    async upgradePart(partId: string): Promise<ServerPartAction> {
+    async upgradeSlot(slotKey: GrowthSlot): Promise<ServerPartAction> {
         return this.requestAuthenticated<ServerPartAction>(
-            `/parts/${encodeURIComponent(partId)}/upgrade`,
+            `/hangar/slots/${encodeURIComponent(slotKey)}/upgrade`,
             { method: 'POST' },
             false,
         );

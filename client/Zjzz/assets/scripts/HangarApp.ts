@@ -133,8 +133,8 @@ export class HangarApp extends Component {
             selectSlot: (slot) => this.controller?.selectSlot(slot),
             selectCandidate: (partId) => this.controller?.selectCandidate(partId),
             cyclePart: (direction) => this.controller?.cyclePart(direction),
-            upgradeCurrentPart: () => {
-                void this.upgradeCurrentPart();
+            upgradeSlot: () => {
+                void this.upgradeActiveSlot();
             },
             equipChip: (socketIndex, chipId) => {
                 void this.equipChip(socketIndex, chipId);
@@ -182,14 +182,14 @@ export class HangarApp extends Component {
         }
     }
 
-    private async upgradeCurrentPart(): Promise<void> {
-        const partId = this.controller?.activePartId;
-        if (!partId || !this.network) {
+    private async upgradeActiveSlot(): Promise<void> {
+        const slotKey = this.controller?.activeSlotKey;
+        if (!slotKey || !this.network) {
             return;
         }
-        this.feedback?.showLoading('正在强化', '正在提升部件等级');
+        this.feedback?.showLoading('正在强化', '正在提升槽位等级');
         try {
-            const result = await this.network.upgradePart(partId);
+            const result = await this.network.upgradeSlot(slotKey);
             this.feedback?.hideLoading();
             this.applyPartAction(result);
             this.feedback?.toast(result.message, 'success');
@@ -248,12 +248,12 @@ export class HangarApp extends Component {
                 crystal: result.wallet.crystal,
             };
             player.replaceItemInventory(result.itemInventory);
-            player.replacePartGrowth(result.partLevels, result.partSockets);
+            player.replacePartGrowth(result.slotLevels, result.partSockets);
         }
         if (this.remoteState) {
             this.remoteState.wallet = { ...result.wallet };
             this.remoteState.itemInventory = { ...result.itemInventory };
-            this.remoteState.partLevels = { ...result.partLevels };
+            this.remoteState.slotLevels = { ...result.slotLevels };
             this.remoteState.partSockets = { ...result.partSockets };
         }
         this.controller?.refreshView();
@@ -381,10 +381,10 @@ function formatError(error: unknown): string {
 function formatHangarActionError(error: unknown): string {
     if (error instanceof NetworkRequestError) {
         switch (error.code) {
-            case 'PART_LEVEL_MAX':
-                return '部件已达到最高等级';
+            case 'SLOT_LEVEL_LIMIT':
+                return '槽位已达到安全等级上限';
             case 'RESOURCE_INSUFFICIENT':
-                return '强化所需金属、晶体或校准芯片不足';
+                return '槽位强化所需金属、晶体或校准芯片不足';
             case 'SOCKET_LOCKED':
                 return '芯片槽尚未解锁，请先强化部件';
             case 'CHIP_TYPE_MISMATCH':

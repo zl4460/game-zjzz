@@ -80,7 +80,9 @@ public class AssemblyManager {
                 ? 0
                 : PartGrowthRules.effectiveCarryCapacity(
                         lower,
-                        effectiveGrowth.levelOf(lower.getId())
+                        effectiveGrowth.levelOf(
+                                PartGrowthRules.slotFor(lower)
+                        )
                 );
         if (lower != null && stats.getMass() > carryCapacity) {
             errors.add("超载：" + stats.getMass() + " / " + carryCapacity);
@@ -136,7 +138,7 @@ public class AssemblyManager {
     ) {
         AssemblyStats stats = new AssemblyStats();
         for (PartDefinition part : parts) {
-            int level = growth.levelOf(part.getId());
+            int level = growth.levelOf(PartGrowthRules.slotFor(part));
             stats.setHp(stats.getHp() + PartGrowthRules.effectiveHp(part, level));
             stats.setArmor(stats.getArmor() + PartGrowthRules.effectiveArmor(part, level));
             stats.setMass(stats.getMass() + part.getMass());

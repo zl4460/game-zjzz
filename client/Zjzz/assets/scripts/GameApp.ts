@@ -117,7 +117,7 @@ export class GameApp extends Component {
             }
             const growth: PartGrowthSnapshot | undefined = remoteState
                 ? {
-                    partLevels: { ...(remoteState.partLevels ?? {}) },
+                    slotLevels: { ...(remoteState.slotLevels ?? {}) },
                     partSockets: { ...(remoteState.partSockets ?? {}) },
                 }
                 : undefined;

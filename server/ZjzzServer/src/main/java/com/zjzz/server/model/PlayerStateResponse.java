@@ -10,7 +10,7 @@ public class PlayerStateResponse {
     private final WalletResponse wallet;
     private final Map<String, Integer> inventory;
     private final Map<String, Integer> itemInventory;
-    private final Map<String, Integer> partLevels;
+    private final Map<String, Integer> slotLevels;
     private final Map<String, Map<Integer, String>> partSockets;
     private final BlueprintResponse blueprint;
     private final ProgressResponse progress;
@@ -22,7 +22,7 @@ public class PlayerStateResponse {
             WalletResponse wallet,
             Map<String, Integer> inventory,
             Map<String, Integer> itemInventory,
-            Map<String, Integer> partLevels,
+            Map<String, Integer> slotLevels,
             Map<String, Map<Integer, String>> partSockets,
             BlueprintResponse blueprint,
             ProgressResponse progress
@@ -33,7 +33,7 @@ public class PlayerStateResponse {
         this.wallet = wallet;
         this.inventory = inventory;
         this.itemInventory = itemInventory;
-        this.partLevels = partLevels;
+        this.slotLevels = slotLevels;
         this.partSockets = partSockets;
         this.blueprint = blueprint;
         this.progress = progress;
@@ -63,8 +63,8 @@ public class PlayerStateResponse {
         return itemInventory;
     }
 
-    public Map<String, Integer> getPartLevels() {
-        return partLevels;
+    public Map<String, Integer> getSlotLevels() {
+        return slotLevels;
     }
 
     public Map<String, Map<Integer, String>> getPartSockets() {

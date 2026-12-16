@@ -13,7 +13,7 @@ export interface ServerBlueprint {
     version: number;
     selection: BlueprintSelection;
     stats: AssemblyStats;
-    partLevels?: Record<string, number>;
+    slotLevels?: Record<string, number>;
     partSockets?: Record<string, Record<string, string>>;
     updatedAt: string;
 }
@@ -31,7 +31,7 @@ export interface ServerPlayerState {
     wallet: ServerWallet;
     inventory: Record<string, number>;
     itemInventory?: Record<string, number>;
-    partLevels?: Record<string, number>;
+    slotLevels?: Record<string, number>;
     partSockets?: Record<string, Record<string, string>>;
     blueprint: ServerBlueprint | null;
     progress: ServerProgress;
@@ -57,7 +57,7 @@ export interface ServerBattleStart {
 export interface ServerPartAction {
     wallet: ServerWallet;
     itemInventory: Record<string, number>;
-    partLevels: Record<string, number>;
+    slotLevels: Record<string, number>;
     partSockets: Record<string, Record<string, string>>;
     message: string;
 }
@@ -104,7 +104,7 @@ export function playerFromServerState(state: ServerPlayerState): PlayerModel {
     player.replaceInventory(state.inventory);
     player.replaceItemInventory(state.itemInventory ?? {});
     player.replacePartGrowth(
-        state.partLevels ?? {},
+        state.slotLevels ?? {},
         state.partSockets ?? {},
     );
     player.currentBlueprint = state.blueprint

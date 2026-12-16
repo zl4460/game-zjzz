@@ -5,28 +5,28 @@ import java.util.Map;
 
 public class PartGrowthSnapshot {
 
-    private Map<String, Integer> partLevels = new LinkedHashMap<>();
+    private Map<String, Integer> slotLevels = new LinkedHashMap<>();
     private Map<String, Map<Integer, String>> partSockets = new LinkedHashMap<>();
 
     public PartGrowthSnapshot() {
     }
 
     public PartGrowthSnapshot(
-            Map<String, Integer> partLevels,
+            Map<String, Integer> slotLevels,
             Map<String, Map<Integer, String>> partSockets
     ) {
-        setPartLevels(partLevels);
+        setSlotLevels(slotLevels);
         setPartSockets(partSockets);
     }
 
-    public Map<String, Integer> getPartLevels() {
-        return partLevels;
+    public Map<String, Integer> getSlotLevels() {
+        return slotLevels;
     }
 
-    public void setPartLevels(Map<String, Integer> partLevels) {
-        this.partLevels = partLevels == null
+    public void setSlotLevels(Map<String, Integer> slotLevels) {
+        this.slotLevels = slotLevels == null
                 ? new LinkedHashMap<>()
-                : new LinkedHashMap<>(partLevels);
+                : new LinkedHashMap<>(slotLevels);
     }
 
     public Map<String, Map<Integer, String>> getPartSockets() {
@@ -53,9 +53,9 @@ public class PartGrowthSnapshot {
         }
     }
 
-    public int levelOf(String partId) {
-        Integer level = partLevels.get(partId);
-        return level == null ? 1 : Math.max(1, Math.min(5, level));
+    public int levelOf(String slotKey) {
+        Integer level = slotLevels.get(slotKey);
+        return level == null ? 1 : Math.max(1, level);
     }
 
     public String chipAt(String partId, int socketIndex) {

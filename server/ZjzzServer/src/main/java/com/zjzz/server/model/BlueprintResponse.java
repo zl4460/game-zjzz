@@ -11,7 +11,7 @@ public class BlueprintResponse {
     private final long version;
     private final BlueprintSelection selection;
     private final AssemblyStats stats;
-    private final Map<String, Integer> partLevels;
+    private final Map<String, Integer> slotLevels;
     private final Map<String, Map<Integer, String>> partSockets;
     private final Instant updatedAt;
 
@@ -22,7 +22,7 @@ public class BlueprintResponse {
             long version,
             BlueprintSelection selection,
             AssemblyStats stats,
-            Map<String, Integer> partLevels,
+            Map<String, Integer> slotLevels,
             Map<String, Map<Integer, String>> partSockets,
             Instant updatedAt
     ) {
@@ -32,7 +32,7 @@ public class BlueprintResponse {
         this.version = version;
         this.selection = selection;
         this.stats = stats;
-        this.partLevels = partLevels;
+        this.slotLevels = slotLevels;
         this.partSockets = partSockets;
         this.updatedAt = updatedAt;
     }
@@ -61,8 +61,8 @@ public class BlueprintResponse {
         return stats;
     }
 
-    public Map<String, Integer> getPartLevels() {
-        return partLevels;
+    public Map<String, Integer> getSlotLevels() {
+        return slotLevels;
     }
 
     public Map<String, Map<Integer, String>> getPartSockets() {

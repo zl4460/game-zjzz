@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.servlet.http.HttpServletRequest;
 
 @RestController
-@RequestMapping("/api/v1/parts")
+@RequestMapping("/api/v1")
 public class PartGrowthController {
 
     private final PartGrowthManager growth;
@@ -26,19 +26,19 @@ public class PartGrowthController {
         this.growth = growth;
     }
 
-    @PostMapping("/{partId}/upgrade")
+    @PostMapping("/hangar/slots/{slotKey}/upgrade")
     public ApiSuccessResponse<PartActionResponse> upgrade(
-            @PathVariable String partId,
+            @PathVariable String slotKey,
             HttpServletRequest request
     ) {
         long playerId = AuthInterceptor.requirePlayerId(request);
         return ApiResponses.success(
-                growth.upgrade(playerId, partId),
+                growth.upgrade(playerId, slotKey),
                 request
         );
     }
 
-    @PutMapping("/{partId}/sockets/{socketIndex}")
+    @PutMapping("/parts/{partId}/sockets/{socketIndex}")
     public ApiSuccessResponse<PartActionResponse> equipChip(
             @PathVariable String partId,
             @PathVariable int socketIndex,
@@ -57,7 +57,7 @@ public class PartGrowthController {
         );
     }
 
-    @DeleteMapping("/{partId}/sockets/{socketIndex}")
+    @DeleteMapping("/parts/{partId}/sockets/{socketIndex}")
     public ApiSuccessResponse<PartActionResponse> removeChip(
             @PathVariable String partId,
             @PathVariable int socketIndex,

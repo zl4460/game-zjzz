@@ -1,5 +1,8 @@
 import { MechBlueprintModel } from './BlueprintModel';
-import type { PartGrowthSnapshot } from './PartGrowthModel';
+import type {
+    GrowthSlot,
+    PartGrowthSnapshot,
+} from './PartGrowthModel';
 
 export interface WalletModel {
     metal: number;
@@ -16,7 +19,7 @@ export class PlayerModel {
     wallet: WalletModel;
     readonly inventory: Map<string, number>;
     readonly itemInventory: Map<string, number>;
-    readonly partLevels: Map<string, number>;
+    readonly slotLevels: Map<GrowthSlot, number>;
     readonly partSockets: Map<string, Map<number, string>>;
     currentBlueprint: MechBlueprintModel | null;
 
@@ -30,7 +33,7 @@ export class PlayerModel {
         this.wallet = { ...wallet };
         this.inventory = new Map<string, number>();
         this.itemInventory = new Map<string, number>();
-        this.partLevels = new Map<string, number>();
+        this.slotLevels = new Map<GrowthSlot, number>();
         this.partSockets = new Map<string, Map<number, string>>();
         this.currentBlueprint = null;
     }
@@ -72,12 +75,12 @@ export class PlayerModel {
     }
 
     replacePartGrowth(
-        levels: Readonly<Record<string, number>>,
+        slotLevels: Readonly<Record<string, number>>,
         sockets: Readonly<Record<string, Readonly<Record<string, string>>>>,
     ): void {
-        this.partLevels.clear();
-        for (const partId of Object.keys(levels)) {
-            this.partLevels.set(partId, levels[partId]);
+        this.slotLevels.clear();
+        for (const slot of Object.keys(slotLevels)) {
+            this.slotLevels.set(slot as GrowthSlot, slotLevels[slot]);
         }
         this.partSockets.clear();
         for (const partId of Object.keys(sockets)) {
@@ -95,16 +98,16 @@ export class PlayerModel {
         }
     }
 
-    partLevel(partId: string): number {
-        return this.partLevels.get(partId) ?? 1;
+    slotLevel(slot: GrowthSlot): number {
+        return this.slotLevels.get(slot) ?? 1;
     }
 
     chipAt(partId: string, socketIndex: number): string | null {
         return this.partSockets.get(partId)?.get(socketIndex) ?? null;
     }
 
-    setPartLevel(partId: string, level: number): void {
-        this.partLevels.set(partId, level);
+    setSlotLevel(slot: GrowthSlot, level: number): void {
+        this.slotLevels.set(slot, level);
     }
 
     setSocket(partId: string, socketIndex: number, chipId: string | null): void {
@@ -125,9 +128,9 @@ export class PlayerModel {
     }
 
     partGrowthSnapshot(): PartGrowthSnapshot {
-        const partLevels: Record<string, number> = {};
-        this.partLevels.forEach((level, partId) => {
-            partLevels[partId] = level;
+        const slotLevels: Record<string, number> = {};
+        this.slotLevels.forEach((level, slot) => {
+            slotLevels[slot] = level;
         });
         const partSockets: Record<string, Record<string, string>> = {};
         this.partSockets.forEach((sockets, partId) => {
@@ -137,6 +140,6 @@ export class PlayerModel {
             });
             partSockets[partId] = serialized;
         });
-        return { partLevels, partSockets };
+        return { slotLevels, partSockets };
     }
 }

@@ -552,7 +552,7 @@ addNode(upgradeTab, 'UpgradeLevelLabel', {
     size: [420, 28],
     position: [0, 112],
     label: {
-        text: '当前等级 Lv.1',
+        text: '核心槽当前等级 Lv.1',
         fontSize: 18,
         color: color(238, 245, 251),
         align: 0,
@@ -562,8 +562,8 @@ addNode(upgradeTab, 'UpgradePipsLabel', {
     size: [420, 24],
     position: [0, 78],
     label: {
-        text: '● ○ ○ ○ ○',
-        fontSize: 14,
+        text: '强化对当前槽位全部部件生效 · Lv.3 槽A · Lv.5 槽B',
+        fontSize: 11,
         color: color(124, 231, 255),
         align: 0,
     },

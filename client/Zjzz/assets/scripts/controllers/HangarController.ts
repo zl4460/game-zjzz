@@ -25,7 +25,7 @@ import {
     getChipDefinitions,
     getSocketUnlockLevel,
     getUpgradeCost,
-    MAX_PART_LEVEL,
+    MAX_SLOT_LEVEL,
 } from '../managers/PartGrowthRules';
 
 const SLOT_LABELS: Record<HangarSlot, string> = {
@@ -67,6 +67,10 @@ export class HangarController {
 
     get activePartId(): string | null {
         return this.blueprint.selection[this.activeSlot];
+    }
+
+    get activeSlotKey(): HangarSlot {
+        return this.activeSlot;
     }
 
     initialize(): void {
@@ -166,8 +170,8 @@ export class HangarController {
         const selectedId = this.blueprint.selection[this.activeSlot];
         const currentStats = this.blueprint.authoritativeStats ?? validation.stats;
         const selectedPart = this.catalog.get(selectedId ?? '') ?? null;
-        const partLevel = selectedId && player
-            ? player.partLevel(selectedId)
+        const currentSlotLevel = player
+            ? player.slotLevel(this.activeSlot)
             : 1;
         const sockets = [0, 1].map((index) => {
             const unlockLevel = getSocketUnlockLevel(index);
@@ -178,7 +182,8 @@ export class HangarController {
             return {
                 index,
                 unlockLevel,
-                unlocked: Boolean(selectedId) && partLevel >= unlockLevel,
+                unlocked: Boolean(selectedId)
+                    && currentSlotLevel >= unlockLevel,
                 chipId,
                 chipName: chip?.name ?? '',
             };
@@ -192,15 +197,13 @@ export class HangarController {
                 }))
                 .filter((option) => option.count > 0)
             : [];
-        const upgradeCost = partLevel < MAX_PART_LEVEL
-            ? getUpgradeCost(partLevel + 1)
+        const upgradeCost = currentSlotLevel < MAX_SLOT_LEVEL
+            ? getUpgradeCost(currentSlotLevel + 1)
             : null;
         let upgradeAffordable = false;
         let upgradeReason = '';
-        if (!selectedPart) {
-            upgradeReason = '未选择部件';
-        } else if (!upgradeCost) {
-            upgradeReason = '已满级';
+        if (!upgradeCost) {
+            upgradeReason = '已达到安全等级上限';
         } else {
             const metal = player?.wallet.metal ?? 0;
             const crystal = player?.wallet.crystal ?? 0;
@@ -223,9 +226,9 @@ export class HangarController {
         let upgradeComparison: HangarComparison | null = null;
         if (selectedId && selectedPart && upgradeCost) {
             const upgradedGrowth: PartGrowthSnapshot = {
-                partLevels: {
-                    ...(growth?.partLevels ?? {}),
-                    [selectedId]: partLevel + 1,
+                slotLevels: {
+                    ...(growth?.slotLevels ?? {}),
+                    [this.activeSlot]: currentSlotLevel + 1,
                 },
                 partSockets: growth?.partSockets ?? {},
             };
@@ -237,13 +240,13 @@ export class HangarController {
             upgradeComparison = makeComparison(
                 validation.stats,
                 upgradedValidation.stats,
-                `Lv.${partLevel}`,
+                `Lv.${currentSlotLevel}`,
             );
         }
         const slotSummaries = SLOT_ORDER.map((slot) => {
             const partId = this.blueprint.selection[slot];
             const part = this.catalog.get(partId ?? '') ?? null;
-            const level = partId && player ? player.partLevel(partId) : 1;
+            const level = player ? player.slotLevel(slot) : 1;
             let socketText = '';
             for (const index of [0, 1]) {
                 const unlockLevel = getSocketUnlockLevel(index);
@@ -306,8 +309,7 @@ export class HangarController {
             slotSummaries,
             candidates,
             comparison: this.lastComparison,
-            partLevel,
-            maxPartLevel: MAX_PART_LEVEL,
+            slotLevel: currentSlotLevel,
             sockets,
             chipOptions,
             upgradeCost,

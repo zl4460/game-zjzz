@@ -22,7 +22,7 @@ export interface HangarScreenActions {
     selectSlot(slot: HangarSlot): void;
     selectCandidate(partId: string): void;
     cyclePart(direction: 1 | -1): void;
-    upgradeCurrentPart(): void;
+    upgradeSlot(): void;
     equipChip(socketIndex: number, chipId: string): void;
     removeChip(socketIndex: number): void;
     save(): void;
@@ -355,7 +355,7 @@ export class HangarScreenPrefab extends Component implements HangarView {
             ?.getComponent(Label) ?? null;
         this.upgradeButton?.on(Node.EventType.TOUCH_END, () => {
             if (this.upgradeEnabled) {
-                actions.upgradeCurrentPart();
+                actions.upgradeSlot();
             }
         });
 
@@ -599,14 +599,19 @@ export class HangarScreenPrefab extends Component implements HangarView {
     }
 
     private renderUpgrade(model: HangarViewModel): void {
-        this.setLabel(this.upgradeLevelLabel, `当前等级 Lv.${model.partLevel}`);
-        const pips: string[] = [];
-        for (let level = 1; level <= model.maxPartLevel; level += 1) {
-            pips.push(level <= model.partLevel ? '●' : '○');
-        }
-        this.setLabel(this.upgradePipsLabel, pips.join(' '));
+        this.setLabel(
+            this.upgradeLevelLabel,
+            `${model.slotLabel}槽当前等级 Lv.${model.slotLevel}`,
+        );
+        this.setLabel(
+            this.upgradePipsLabel,
+            '强化对当前槽位全部部件生效 · Lv.3 槽A · Lv.5 槽B',
+        );
         if (model.upgradeCost) {
-            this.setLabel(this.upgradeNextLabel, `下一等级 Lv.${model.partLevel + 1}`);
+            this.setLabel(
+                this.upgradeNextLabel,
+                `下一等级 Lv.${model.slotLevel + 1}`,
+            );
             this.setLabel(
                 this.upgradeCostLabel,
                 `金属 ${model.upgradeCost.metal}  `
@@ -614,8 +619,8 @@ export class HangarScreenPrefab extends Component implements HangarView {
                 + `晶体 ${model.upgradeCost.crystal}`,
             );
         } else {
-            this.setLabel(this.upgradeNextLabel, '已达到最高等级');
-            this.setLabel(this.upgradeCostLabel, 'Lv.5 已满级');
+            this.setLabel(this.upgradeNextLabel, '已达到安全等级上限');
+            this.setLabel(this.upgradeCostLabel, 'Lv.9999');
         }
         const positive = model.upgradeComparison?.positive ?? [];
         const negative = model.upgradeComparison?.negative ?? [];

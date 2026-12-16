@@ -2,11 +2,12 @@ import {
     ChipDefinition,
     ChipQuality,
     ChipType,
+    GrowthSlot,
     PartUpgradeCost,
 } from '../models/PartGrowthModel';
 import { PartModel } from '../models/PartModel';
 
-export const MAX_PART_LEVEL = 5;
+export const MAX_SLOT_LEVEL = 9999;
 export const CALIBRATION_CHIP_ID = 'calibration_chip';
 
 const UPGRADE_COSTS: readonly PartUpgradeCost[] = [
@@ -65,7 +66,26 @@ addChipFamily('regen', '回能芯片', 'UTILITY', 'energyRegen', 2);
 addChipFamily('speed', '机动芯片', 'UTILITY', 'speed', 0.3);
 
 export function getUpgradeCost(targetLevel: number): PartUpgradeCost | null {
-    return UPGRADE_COSTS.find((cost) => cost.targetLevel === targetLevel) ?? null;
+    if (
+        !Number.isInteger(targetLevel)
+        || targetLevel < 2
+        || targetLevel > MAX_SLOT_LEVEL
+    ) {
+        return null;
+    }
+    const fixed = UPGRADE_COSTS.find(
+        (cost) => cost.targetLevel === targetLevel,
+    );
+    if (fixed) {
+        return fixed;
+    }
+    const overflowSteps = targetLevel - 5;
+    return {
+        targetLevel,
+        metal: 260 + 80 * overflowSteps + 10 * overflowSteps * overflowSteps,
+        crystal: 3 + Math.floor(overflowSteps / 5),
+        calibrationChips: 7 + Math.floor((overflowSteps + 1) / 2),
+    };
 }
 
 export function getUpgradeCosts(): readonly PartUpgradeCost[] {
@@ -90,11 +110,29 @@ export function getSocketUnlockLevel(socketIndex: number): number {
     return -1;
 }
 
-export function partLevel(
-    partLevels: Readonly<Record<string, number>>,
-    partId: string,
+export function slotLevel(
+    slotLevels: Readonly<Record<string, number>>,
+    slot: GrowthSlot,
 ): number {
-    return clampPartLevel(partLevels[partId] ?? 1);
+    return clampSlotLevel(slotLevels[slot] ?? 1);
+}
+
+export function slotFor(part: PartModel): GrowthSlot {
+    if (part.category === 'CORE') {
+        return 'core';
+    }
+    if (part.category === 'UPPER') {
+        return 'upper';
+    }
+    if (part.category === 'LOWER') {
+        return 'lower';
+    }
+    if (part.category === 'AUX') {
+        return 'aux';
+    }
+    return part.weaponType === 'PRIMARY'
+        ? 'primaryWeapon'
+        : 'secondaryWeapon';
 }
 
 export function acceptsChip(part: PartModel, chip: ChipDefinition): boolean {
@@ -109,26 +147,32 @@ export function acceptsChip(part: PartModel, chip: ChipDefinition): boolean {
 }
 
 export function effectivePartHp(part: PartModel, level: number): number {
-    const growth = clampPartLevel(level) - 1;
     if (part.category === 'UPPER') {
-        return Math.round(part.hp * (1 + 0.06 * growth));
+        return Math.round(part.hp * growthMultiplier(level, 0.06, 0.02));
     }
     if (part.category === 'LOWER') {
-        return Math.round(part.hp * (1 + 0.05 * growth));
+        return Math.round(part.hp * growthMultiplier(level, 0.05, 0.02));
+    }
+    if (part.category === 'AUX') {
+        return Math.round(part.hp * growthMultiplier(level, 0.04, 0.015));
     }
     return part.hp;
 }
 
 export function effectivePartArmor(part: PartModel, level: number): number {
     if (part.category === 'UPPER') {
-        return Math.round(part.armor * (1 + 0.03 * (clampPartLevel(level) - 1)));
+        return Math.round(
+            part.armor * growthMultiplier(level, 0.03, 0.01),
+        );
     }
     return part.armor;
 }
 
 export function effectivePartFirepower(part: PartModel, level: number): number {
     if (part.category === 'WEAPON') {
-        return Math.round(part.firepower * (1 + 0.07 * (clampPartLevel(level) - 1)));
+        return Math.round(
+            part.firepower * growthMultiplier(level, 0.07, 0.02),
+        );
     }
     return part.firepower;
 }
@@ -136,7 +180,7 @@ export function effectivePartFirepower(part: PartModel, level: number): number {
 export function effectivePartEnergyCapacity(part: PartModel, level: number): number {
     if (part.category === 'CORE') {
         return Math.round(
-            part.energyCapacity * (1 + 0.05 * (clampPartLevel(level) - 1)),
+            part.energyCapacity * growthMultiplier(level, 0.05, 0.015),
         );
     }
     return part.energyCapacity;
@@ -145,7 +189,7 @@ export function effectivePartEnergyCapacity(part: PartModel, level: number): num
 export function effectivePartEnergyRegen(part: PartModel, level: number): number {
     if (part.category === 'CORE') {
         return Math.round(
-            part.energyRegen * (1 + 0.04 * (clampPartLevel(level) - 1)),
+            part.energyRegen * growthMultiplier(level, 0.04, 0.01),
         );
     }
     return part.energyRegen;
@@ -154,7 +198,7 @@ export function effectivePartEnergyRegen(part: PartModel, level: number): number
 export function effectivePartCarryCapacity(part: PartModel, level: number): number {
     if (part.category === 'LOWER') {
         return Math.round(
-            part.carryCapacity * (1 + 0.04 * (clampPartLevel(level) - 1)),
+            part.carryCapacity * growthMultiplier(level, 0.04, 0.015),
         );
     }
     return part.carryCapacity;
@@ -176,6 +220,17 @@ function acceptsChipType(category: PartModel['category'], type: ChipType): boole
     return false;
 }
 
-function clampPartLevel(level: number): number {
-    return Math.max(1, Math.min(MAX_PART_LEVEL, level));
+function growthMultiplier(
+    level: number,
+    earlyRate: number,
+    overflowRate: number,
+): number {
+    const safeLevel = clampSlotLevel(level);
+    const earlyGrowth = Math.min(safeLevel - 1, 4);
+    const overflowGrowth = Math.max(0, safeLevel - 5);
+    return 1 + earlyRate * earlyGrowth + overflowRate * overflowGrowth;
+}
+
+function clampSlotLevel(level: number): number {
+    return Math.max(1, Math.min(MAX_SLOT_LEVEL, level));
 }

@@ -47,12 +47,12 @@ try {
                 requestId: 'login',
             });
         }
-        if (pathname.endsWith('/parts/core-r2/upgrade')) {
+        if (pathname.endsWith('/hangar/slots/core/upgrade')) {
             return json({
                 data: {
                     wallet: { metal: 960, crystal: 100, version: 1 },
                     itemInventory: { calibration_chip: 11 },
-                    partLevels: { 'core-r2': 2 },
+                    slotLevels: { core: 2 },
                     partSockets: {},
                     message: 'R2 高功率反应堆强化至 Lv.2',
                 },
@@ -64,7 +64,7 @@ try {
                 data: {
                     wallet: { metal: 960, crystal: 100, version: 1 },
                     itemInventory: { 'chip-energy-common': 1 },
-                    partLevels: { 'core-r2': 3 },
+                    slotLevels: { core: 3 },
                     partSockets: { 'core-r2': { 0: body.chipId } },
                     message: '已嵌入 能源芯片·普通',
                 },
@@ -76,7 +76,7 @@ try {
                 data: {
                     wallet: { metal: 960, crystal: 100, version: 1 },
                     itemInventory: { 'chip-energy-common': 2 },
-                    partLevels: { 'core-r2': 3 },
+                    slotLevels: { core: 3 },
                     partSockets: {},
                     message: '已卸下 能源芯片·普通',
                 },
@@ -90,8 +90,8 @@ try {
         baseUrl: 'http://test.local/api/v1',
         fetchImpl,
     });
-    const upgraded = await network.upgradePart('core-r2');
-    assert.equal(upgraded.partLevels['core-r2'], 2);
+    const upgraded = await network.upgradeSlot('core');
+    assert.equal(upgraded.slotLevels.core, 2);
     assert.equal(upgraded.itemInventory.calibration_chip, 11);
 
     const equipped = await network.equipChip(

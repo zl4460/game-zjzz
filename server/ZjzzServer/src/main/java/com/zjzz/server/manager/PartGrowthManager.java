@@ -44,27 +44,40 @@ public class PartGrowthManager {
 
     public PartGrowthSnapshot loadSnapshot(long playerId) {
         Map<String, Integer> levels = new LinkedHashMap<>();
-        for (PartDefinition part : catalog.catalog().getParts()) {
-            levels.put(part.getId(), growth.level(playerId, part.getId()));
+        for (String slotKey : PartGrowthRules.SLOT_KEYS) {
+            levels.put(slotKey, growth.level(playerId, slotKey));
         }
         return new PartGrowthSnapshot(levels, growth.loadSockets(playerId));
     }
 
     @Transactional
-    public PartActionResponse upgrade(long playerId, String partId) {
-        PartDefinition part = requireOwnedPart(playerId, partId);
-        int currentLevel = growth.level(playerId, partId);
-        if (currentLevel >= PartGrowthRules.MAX_PART_LEVEL) {
+    public PartActionResponse upgrade(long playerId, String slotKey) {
+        if (players.findById(playerId) == null) {
+            throw new ApiException(
+                    HttpStatus.UNAUTHORIZED,
+                    "AUTH_TOKEN_INVALID",
+                    "玩家不存在"
+            );
+        }
+        if (!PartGrowthRules.isSlotKey(slotKey)) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "HANGAR_SLOT_INVALID",
+                    "机库槽位无效"
+            );
+        }
+        int currentLevel = growth.level(playerId, slotKey);
+        if (currentLevel >= PartGrowthRules.MAX_SLOT_LEVEL) {
             throw new ApiException(
                     HttpStatus.CONFLICT,
-                    "PART_LEVEL_MAX",
-                    part.getName() + "已达到最高等级"
+                    "SLOT_LEVEL_LIMIT",
+                    "槽位已达到安全等级上限"
             );
         }
         int targetLevel = currentLevel + 1;
         PartUpgradeCost cost = PartGrowthRules.upgradeCost(targetLevel);
         if (cost == null) {
-            throw new IllegalStateException("缺少部件强化费用配置");
+            throw new IllegalStateException("缺少槽位强化费用配置");
         }
         PlayerRepository.WalletSnapshot wallet = players.loadWallet(playerId);
         int chips = items.quantity(
@@ -95,16 +108,16 @@ public class PartGrowthManager {
                     chips
             );
         }
-        growth.upsertLevel(playerId, partId, targetLevel);
-        String reference = "part-upgrade-" + UUID.randomUUID();
+        growth.upsertLevel(playerId, slotKey, targetLevel);
+        String reference = "slot-upgrade-" + UUID.randomUUID();
         PlayerRepository.WalletSnapshot after = players.loadWallet(playerId);
         wallets.addLedger(
                 playerId,
                 "METAL",
                 -cost.getMetal(),
                 after.getMetal(),
-                "PART_UPGRADE",
-                "PART",
+                "SLOT_UPGRADE",
+                "SLOT",
                 reference
         );
         wallets.addLedger(
@@ -112,8 +125,8 @@ public class PartGrowthManager {
                 "CRYSTAL",
                 -cost.getCrystal(),
                 after.getCrystal(),
-                "PART_UPGRADE",
-                "PART",
+                "SLOT_UPGRADE",
+                "SLOT",
                 reference
         );
         int chipsAfter = items.quantity(
@@ -125,13 +138,13 @@ public class PartGrowthManager {
                 "CALIBRATION_CHIP",
                 -cost.getCalibrationChips(),
                 chipsAfter,
-                "PART_UPGRADE",
-                "PART",
+                "SLOT_UPGRADE",
+                "SLOT",
                 reference
         );
         return response(
                 playerId,
-                part.getName() + "强化至 Lv." + targetLevel
+                slotLabel(slotKey) + "强化至 Lv." + targetLevel
         );
     }
 
@@ -144,7 +157,10 @@ public class PartGrowthManager {
     ) {
         PartDefinition part = requireOwnedPart(playerId, partId);
         requireSocketIndex(socketIndex);
-        int level = growth.level(playerId, partId);
+        int level = growth.level(
+                playerId,
+                PartGrowthRules.slotFor(part)
+        );
         int unlockLevel = PartGrowthRules.socketUnlockLevel(socketIndex);
         if (level < unlockLevel) {
             Map<String, Object> details = new LinkedHashMap<>();
@@ -224,7 +240,7 @@ public class PartGrowthManager {
                         wallet.getVersion()
                 ),
                 items.load(playerId),
-                snapshot.getPartLevels(),
+                snapshot.getSlotLevels(),
                 snapshot.getPartSockets(),
                 message
         );
@@ -274,8 +290,27 @@ public class PartGrowthManager {
         return new ApiException(
                 HttpStatus.CONFLICT,
                 "RESOURCE_INSUFFICIENT",
-                "部件强化所需资源不足",
+                "槽位强化所需资源不足",
                 details
         );
+    }
+
+    private String slotLabel(String slotKey) {
+        switch (slotKey) {
+            case PartGrowthRules.SLOT_CORE:
+                return "核心槽";
+            case PartGrowthRules.SLOT_UPPER:
+                return "上身槽";
+            case PartGrowthRules.SLOT_LOWER:
+                return "下身槽";
+            case PartGrowthRules.SLOT_PRIMARY_WEAPON:
+                return "主武器槽";
+            case PartGrowthRules.SLOT_SECONDARY_WEAPON:
+                return "副武器槽";
+            case PartGrowthRules.SLOT_AUX:
+                return "辅助槽";
+            default:
+                return "机库槽位";
+        }
     }
 }

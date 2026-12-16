@@ -49,7 +49,14 @@ try {
         crystal: 3,
         calibrationChips: 7,
     });
-    assert.equal(rules.getUpgradeCost(6), null);
+    assert.deepEqual(rules.getUpgradeCost(6), {
+        targetLevel: 6,
+        metal: 350,
+        crystal: 3,
+        calibrationChips: 8,
+    });
+    assert.equal(rules.getUpgradeCost(9999)?.targetLevel, 9999);
+    assert.equal(rules.getUpgradeCost(10000), null);
     assert.equal(rules.getSocketUnlockLevel(0), 3);
     assert.equal(rules.getSocketUnlockLevel(1), 5);
     assert.equal(rules.getSocketUnlockLevel(2), -1);
@@ -94,6 +101,10 @@ try {
     assert.equal(rules.effectivePartEnergyCapacity(core, 3), 72);
     assert.equal(rules.effectivePartEnergyRegen(core, 3), 6);
     assert.equal(rules.effectivePartFirepower(weapon, 3), 55);
+    assert.equal(rules.effectivePartEnergyCapacity(core, 6), 79);
+    assert.equal(rules.effectivePartEnergyRegen(core, 6), 7);
+    assert.equal(rules.effectivePartFirepower(weapon, 6), 62);
+    assert.equal(rules.effectivePartHp(aux, 6), 18);
 
     const blueprint = new MechBlueprintModel('成长测试', {
         core: 'core-r2',
@@ -108,10 +119,10 @@ try {
         blueprint,
         undefined,
         {
-            partLevels: {
-                'core-r2': 3,
-                'upper-heavy': 2,
-                'lower-track': 2,
+            slotLevels: {
+                core: 3,
+                upper: 2,
+                lower: 2,
             },
             partSockets: {
                 'core-r2': { 0: 'chip-energy-common' },

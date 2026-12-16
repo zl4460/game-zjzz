@@ -5,7 +5,9 @@ import com.zjzz.server.model.PartDefinition;
 import com.zjzz.server.model.PartUpgradeCost;
 
 import java.util.Collections;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -15,11 +17,27 @@ import java.util.Map;
  */
 public final class PartGrowthRules {
 
-    public static final int MAX_PART_LEVEL = 5;
+    public static final int MAX_SLOT_LEVEL = 9999;
     public static final String CALIBRATION_CHIP_ID = "calibration_chip";
     public static final String TYPE_ATTACK = "ATTACK";
     public static final String TYPE_DEFENSE = "DEFENSE";
     public static final String TYPE_UTILITY = "UTILITY";
+    public static final String SLOT_CORE = "core";
+    public static final String SLOT_UPPER = "upper";
+    public static final String SLOT_LOWER = "lower";
+    public static final String SLOT_PRIMARY_WEAPON = "primaryWeapon";
+    public static final String SLOT_SECONDARY_WEAPON = "secondaryWeapon";
+    public static final String SLOT_AUX = "aux";
+    public static final List<String> SLOT_KEYS = Collections.unmodifiableList(
+            Arrays.asList(
+                    SLOT_CORE,
+                    SLOT_UPPER,
+                    SLOT_LOWER,
+                    SLOT_PRIMARY_WEAPON,
+                    SLOT_SECONDARY_WEAPON,
+                    SLOT_AUX
+            )
+    );
 
     private static final Map<Integer, PartUpgradeCost> UPGRADE_COSTS;
     private static final Map<String, ChipDefinition> CHIP_DEFINITIONS;
@@ -46,7 +64,25 @@ public final class PartGrowthRules {
     }
 
     public static PartUpgradeCost upgradeCost(int targetLevel) {
-        return UPGRADE_COSTS.get(targetLevel);
+        if (targetLevel < 2 || targetLevel > MAX_SLOT_LEVEL) {
+            return null;
+        }
+        PartUpgradeCost fixed = UPGRADE_COSTS.get(targetLevel);
+        if (fixed != null) {
+            return fixed;
+        }
+        int overflowSteps = targetLevel - 5;
+        long metal = 260L
+                + 80L * overflowSteps
+                + 10L * overflowSteps * overflowSteps;
+        int crystal = 3 + overflowSteps / 5;
+        int calibrationChips = 7 + (overflowSteps + 1) / 2;
+        return new PartUpgradeCost(
+                targetLevel,
+                (int) metal,
+                crystal,
+                calibrationChips
+        );
     }
 
     public static ChipDefinition chip(String chipId) {
@@ -67,6 +103,32 @@ public final class PartGrowthRules {
         return -1;
     }
 
+    public static String slotFor(PartDefinition part) {
+        if (part == null) {
+            return "";
+        }
+        switch (part.getCategory()) {
+            case "CORE":
+                return SLOT_CORE;
+            case "UPPER":
+                return SLOT_UPPER;
+            case "LOWER":
+                return SLOT_LOWER;
+            case "WEAPON":
+                return "PRIMARY".equals(part.getWeaponType())
+                        ? SLOT_PRIMARY_WEAPON
+                        : SLOT_SECONDARY_WEAPON;
+            case "AUX":
+                return SLOT_AUX;
+            default:
+                return "";
+        }
+    }
+
+    public static boolean isSlotKey(String slotKey) {
+        return slotKey != null && SLOT_KEYS.contains(slotKey);
+    }
+
     public static boolean acceptsChip(
             PartDefinition part,
             ChipDefinition chip
@@ -85,47 +147,67 @@ public final class PartGrowthRules {
     }
 
     public static int effectiveHp(PartDefinition part, int level) {
-        double growth = growth(level);
         if ("UPPER".equals(part.getCategory())) {
-            return rounded(part.getHp() * (1.0 + 0.06 * growth));
+            return rounded(
+                    part.getHp() * multiplier(level, 0.06, 0.02)
+            );
         }
         if ("LOWER".equals(part.getCategory())) {
-            return rounded(part.getHp() * (1.0 + 0.05 * growth));
+            return rounded(
+                    part.getHp() * multiplier(level, 0.05, 0.02)
+            );
+        }
+        if ("AUX".equals(part.getCategory())) {
+            return rounded(
+                    part.getHp() * multiplier(level, 0.04, 0.015)
+            );
         }
         return part.getHp();
     }
 
     public static int effectiveArmor(PartDefinition part, int level) {
         if ("UPPER".equals(part.getCategory())) {
-            return rounded(part.getArmor() * (1.0 + 0.03 * growth(level)));
+            return rounded(
+                    part.getArmor() * multiplier(level, 0.03, 0.01)
+            );
         }
         return part.getArmor();
     }
 
     public static int effectiveFirepower(PartDefinition part, int level) {
         if ("WEAPON".equals(part.getCategory())) {
-            return rounded(part.getFirepower() * (1.0 + 0.07 * growth(level)));
+            return rounded(
+                    part.getFirepower() * multiplier(level, 0.07, 0.02)
+            );
         }
         return part.getFirepower();
     }
 
     public static int effectiveEnergyCapacity(PartDefinition part, int level) {
         if ("CORE".equals(part.getCategory())) {
-            return rounded(part.getEnergyCapacity() * (1.0 + 0.05 * growth(level)));
+            return rounded(
+                    part.getEnergyCapacity()
+                            * multiplier(level, 0.05, 0.015)
+            );
         }
         return part.getEnergyCapacity();
     }
 
     public static int effectiveEnergyRegen(PartDefinition part, int level) {
         if ("CORE".equals(part.getCategory())) {
-            return rounded(part.getEnergyRegen() * (1.0 + 0.04 * growth(level)));
+            return rounded(
+                    part.getEnergyRegen() * multiplier(level, 0.04, 0.01)
+            );
         }
         return part.getEnergyRegen();
     }
 
     public static int effectiveCarryCapacity(PartDefinition part, int level) {
         if ("LOWER".equals(part.getCategory())) {
-            return rounded(part.getCarryCapacity() * (1.0 + 0.04 * growth(level)));
+            return rounded(
+                    part.getCarryCapacity()
+                            * multiplier(level, 0.04, 0.015)
+            );
         }
         return part.getCarryCapacity();
     }
@@ -146,8 +228,17 @@ public final class PartGrowthRules {
         return false;
     }
 
-    private static int growth(int level) {
-        return Math.max(1, Math.min(MAX_PART_LEVEL, level)) - 1;
+    private static double multiplier(
+            int level,
+            double earlyRate,
+            double overflowRate
+    ) {
+        int safeLevel = Math.max(1, Math.min(MAX_SLOT_LEVEL, level));
+        int earlyGrowth = Math.min(safeLevel - 1, 4);
+        int overflowGrowth = Math.max(0, safeLevel - 5);
+        return 1.0
+                + earlyRate * earlyGrowth
+                + overflowRate * overflowGrowth;
     }
 
     private static int rounded(double value) {

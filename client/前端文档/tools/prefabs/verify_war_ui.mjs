@@ -502,7 +502,7 @@ assert.doesNotMatch(
 assert.match(hangarAppCode, /returnToMain/);
 assert.match(hangarAppCode, /persistBlueprint/);
 assert.match(hangarAppCode, /selectCandidate/);
-assert.match(hangarAppCode, /upgradeCurrentPart/);
+assert.match(hangarAppCode, /upgradeActiveSlot/);
 assert.match(hangarAppCode, /equipChip/);
 assert.match(hangarAppCode, /removeChip/);
 
