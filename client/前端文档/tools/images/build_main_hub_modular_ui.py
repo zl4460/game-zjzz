@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build modular, nine-slice friendly main-hub UI assets."""
+"""Build modular main-hub UI assets with compact, 1:1 nine-slice edges."""
 
 from __future__ import annotations
 
@@ -256,27 +256,27 @@ def make_item_slot() -> None:
 
 
 def make_progress_assets() -> None:
-    track_size = (96, 20)
+    track_size = (32, 12)
     track = Image.new("RGBA", (track_size[0] * SCALE, track_size[1] * SCALE), (0, 0, 0, 0))
     draw = ImageDraw.Draw(track)
-    draw.rectangle(scaled_box((0, 0, 95, 19)), fill=(3, 10, 17, 255))
-    draw.rectangle(scaled_box((1, 1, 94, 18)), fill=(10, 24, 36, 255))
-    draw.rectangle(scaled_box((2, 2, 93, 17)), outline=(46, 91, 112, 255), width=SCALE)
+    draw.rectangle(scaled_box((0, 0, 31, 11)), fill=(3, 10, 17, 255))
+    draw.rectangle(scaled_box((1, 1, 30, 10)), fill=(10, 24, 36, 255))
+    draw.rectangle(scaled_box((2, 2, 29, 9)), outline=(46, 91, 112, 255), width=SCALE)
     downsample(track, track_size).save(OUTPUT_ROOT / "progress_track_9slice.png")
 
     for name, top, bottom in (
         ("progress_fill_cyan_9slice.png", (116, 235, 255, 255), (29, 131, 198, 255)),
         ("progress_fill_orange_9slice.png", (255, 209, 100, 255), (245, 127, 32, 255)),
     ):
-        fill = gradient_image(64 * SCALE, 12 * SCALE, top, bottom)
-        downsample(fill, (64, 12)).save(OUTPUT_ROOT / name)
+        fill = gradient_image(16 * SCALE, 12 * SCALE, top, bottom)
+        downsample(fill, (16, 12)).save(OUTPUT_ROOT / name)
 
-    plate_size = (64, 22)
+    plate_size = (32, 14)
     plate = Image.new("RGBA", (plate_size[0] * SCALE, plate_size[1] * SCALE), (0, 0, 0, 0))
     draw = ImageDraw.Draw(plate)
-    draw.rectangle(scaled_box((0, 0, 63, 21)), fill=(4, 13, 22, 255))
-    draw.rectangle(scaled_box((1, 1, 62, 20)), fill=(26, 52, 70, 255))
-    draw.rectangle(scaled_box((2, 2, 61, 19)), outline=(78, 135, 158, 255), width=SCALE)
+    draw.rectangle(scaled_box((0, 0, 31, 13)), fill=(4, 13, 22, 255))
+    draw.rectangle(scaled_box((1, 1, 30, 12)), fill=(26, 52, 70, 255))
+    draw.rectangle(scaled_box((2, 2, 29, 11)), outline=(78, 135, 158, 255), width=SCALE)
     downsample(plate, plate_size).save(OUTPUT_ROOT / "progress_label_plate_9slice.png")
 
 
@@ -297,7 +297,7 @@ def make_task_rows() -> None:
             ORANGE,
         ),
     ):
-        width, height = 160, 38
+        width, height = 48, 20
         canvas = Image.new("RGBA", (width * SCALE, height * SCALE), (0, 0, 0, 0))
         polygon = [(x * SCALE, y * SCALE) for x, y in chamfer_polygon(width, height, 5)]
         paste_polygon(
@@ -316,7 +316,7 @@ def make_task_rows() -> None:
 
 
 def make_inner_plate() -> None:
-    width, height = 160, 44
+    width, height = 36, 18
     canvas = Image.new("RGBA", (width * SCALE, height * SCALE), (0, 0, 0, 0))
     polygon = [(x * SCALE, y * SCALE) for x, y in chamfer_polygon(width, height, 6)]
     paste_polygon(canvas, polygon, (4, 13, 23, 165))
@@ -346,7 +346,7 @@ def make_tabs() -> None:
             CYAN_BRIGHT,
         ),
     ):
-        width, height = 96, 36
+        width, height = 40, 20
         canvas = Image.new("RGBA", (width * SCALE, height * SCALE), (0, 0, 0, 0))
         polygon = [(x * SCALE, y * SCALE) for x, y in chamfer_polygon(width, height, 6)]
         paste_polygon(
@@ -392,7 +392,7 @@ def make_stage_cards() -> None:
         ),
     )
     for name, top, bottom, border in variants:
-        width, height = 160, 72
+        width, height = 48, 24
         canvas = Image.new("RGBA", (width * SCALE, height * SCALE), (0, 0, 0, 0))
         polygon = [(x * SCALE, y * SCALE) for x, y in chamfer_polygon(width, height, 7)]
         paste_polygon(
@@ -411,7 +411,7 @@ def make_stage_cards() -> None:
 
 
 def make_toast() -> None:
-    width, height = 128, 42
+    width, height = 40, 20
     canvas = Image.new("RGBA", (width * SCALE, height * SCALE), (0, 0, 0, 0))
     polygon = [(x * SCALE, y * SCALE) for x, y in chamfer_polygon(width, height, 6)]
     paste_polygon(canvas, polygon, (4, 14, 25, 218))
@@ -459,12 +459,61 @@ def make_simple_icons() -> None:
     downsample(image, (size, size)).save(OUTPUT_ROOT / "icon_back_32.png")
 
 
+def make_icon_buttons() -> None:
+    """Draw clean 48x48 action buttons instead of cropping raw concept screenshots."""
+    size = 48
+
+    def base_plate() -> tuple[Image.Image, ImageDraw.ImageDraw]:
+        image = Image.new("RGBA", (size * SCALE, size * SCALE), (0, 0, 0, 0))
+        polygon = [(x * SCALE, y * SCALE) for x, y in chamfer_polygon(size, size, 6)]
+        paste_polygon(
+            image,
+            polygon,
+            gradient_image(size * SCALE, size * SCALE, (29, 63, 85, 255), (9, 24, 38, 255)),
+        )
+        outline_polygon(image, polygon, (2, 8, 14, 255), 2 * SCALE)
+        outline_polygon(
+            image,
+            [(x * SCALE, y * SCALE) for x, y in chamfer_polygon(size, size, 5, 2)],
+            (79, 165, 193, 255),
+            SCALE,
+        )
+        return image, ImageDraw.Draw(image)
+
+    # Supply crate: complete, centered, no background from a screenshot.
+    image, draw = base_plate()
+    draw.rectangle(scaled_box((13, 17, 35, 35)), outline=CYAN_BRIGHT, width=3 * SCALE)
+    draw.line(scaled_box((13, 23, 35, 23)), fill=CYAN_BRIGHT, width=2 * SCALE)
+    draw.line(scaled_box((24, 17, 24, 35)), fill=CYAN, width=2 * SCALE)
+    draw.rectangle(scaled_box((20, 25, 28, 29)), fill=ORANGE)
+    downsample(image, (size, size)).save(OUTPUT_ROOT / "icon_button_supply_48.png")
+
+    # Repair wrench: clean diagonal tool silhouette.
+    image, draw = base_plate()
+    draw.line([(14 * SCALE, 35 * SCALE), (31 * SCALE, 18 * SCALE)], fill=CYAN_BRIGHT, width=6 * SCALE)
+    draw.ellipse(scaled_box((28, 10, 42, 24)), outline=CYAN_BRIGHT, width=4 * SCALE)
+    draw.ellipse(scaled_box((13, 29, 22, 38)), fill=ORANGE)
+    downsample(image, (size, size)).save(OUTPUT_ROOT / "icon_button_repair_48.png")
+
+    # Upgrade core: chevrons plus core diamond.
+    image, draw = base_plate()
+    draw.line([(14 * SCALE, 22 * SCALE), (24 * SCALE, 12 * SCALE), (34 * SCALE, 22 * SCALE)], fill=CYAN_BRIGHT, width=4 * SCALE, joint="curve")
+    draw.line([(14 * SCALE, 30 * SCALE), (24 * SCALE, 20 * SCALE), (34 * SCALE, 30 * SCALE)], fill=CYAN, width=3 * SCALE, joint="curve")
+    draw.polygon([(24 * SCALE, 24 * SCALE), (30 * SCALE, 30 * SCALE), (24 * SCALE, 36 * SCALE), (18 * SCALE, 30 * SCALE)], fill=ORANGE)
+    downsample(image, (size, size)).save(OUTPUT_ROOT / "icon_button_upgrade_48.png")
+
+
 def make_glow(size: tuple[int, int], color: tuple[int, int, int], filename: str) -> None:
     width, height = size
     mask = Image.new("L", (width, height), 0)
     draw = ImageDraw.Draw(mask)
-    draw.rectangle((9, 9, width - 10, height - 10), fill=235)
-    draw.rectangle((12, 12, width - 13, height - 13), fill=0)
+    pad = 9
+    thickness = 3
+    draw.rectangle((pad, pad, width - pad - 1, height - pad - 1), fill=235)
+    draw.rectangle(
+        (pad + thickness, pad + thickness, width - pad - thickness - 1, height - pad - thickness - 1),
+        fill=0,
+    )
     mask = mask.filter(ImageFilter.GaussianBlur(6))
     glow = Image.new("RGBA", (width, height), (*color, 0))
     glow.putalpha(mask)
@@ -481,15 +530,17 @@ def make_close_icon() -> None:
 
 
 def build_assets() -> None:
+    # Trim only the stretchable interiors. Corner cuts, stroke widths, highlights
+    # and glow blur must stay at their final display pixel sizes.
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
 
-    make_panel_frame((128, 128), 10, 11, CYAN, "panel_frame_9slice.png")
-    make_panel_frame((112, 112), 9, 10, CYAN, "mission_panel_frame_9slice.png")
-    make_panel_fill((32, 32), "panel_fill_9slice.png")
+    make_panel_frame((48, 48), 10, 11, CYAN, "panel_frame_9slice.png")
+    make_panel_frame((48, 48), 9, 10, CYAN, "mission_panel_frame_9slice.png")
+    make_panel_fill((16, 16), "panel_fill_9slice.png")
     make_item_slot()
 
     make_button(
-        (160, 52),
+        (48, 24),
         (35, 63, 83, 255),
         (10, 25, 39, 255),
         (68, 110, 132, 255),
@@ -497,7 +548,7 @@ def build_assets() -> None:
         cut=8,
     )
     make_button(
-        (160, 52),
+        (48, 24),
         (33, 104, 138, 255),
         (11, 52, 83, 255),
         CYAN_BRIGHT,
@@ -505,7 +556,7 @@ def build_assets() -> None:
         cut=8,
     )
     make_button(
-        (160, 52),
+        (48, 24),
         (49, 55, 61, 255),
         (24, 29, 34, 255),
         (87, 95, 101, 255),
@@ -513,7 +564,7 @@ def build_assets() -> None:
         cut=8,
     )
     make_button(
-        (128, 46),
+        (48, 24),
         ORANGE_BRIGHT,
         ORANGE,
         (255, 223, 137, 255),
@@ -521,7 +572,7 @@ def build_assets() -> None:
         cut=7,
     )
     make_button(
-        (128, 46),
+        (48, 24),
         (228, 135, 37, 255),
         (150, 73, 18, 255),
         (246, 173, 78, 255),
@@ -529,7 +580,7 @@ def build_assets() -> None:
         cut=7,
     )
     make_button(
-        (128, 44),
+        (48, 24),
         (30, 54, 71, 255),
         (10, 25, 38, 255),
         (72, 116, 136, 255),
@@ -537,7 +588,7 @@ def build_assets() -> None:
         cut=6,
     )
     make_button(
-        (128, 44),
+        (48, 24),
         (31, 97, 126, 255),
         (12, 48, 75, 255),
         CYAN,
@@ -545,7 +596,7 @@ def build_assets() -> None:
         cut=6,
     )
     make_button(
-        (128, 44),
+        (48, 24),
         (53, 59, 65, 255),
         (27, 32, 37, 255),
         (91, 99, 105, 255),
@@ -553,7 +604,7 @@ def build_assets() -> None:
         cut=6,
     )
     make_button(
-        (128, 44),
+        (48, 24),
         (209, 72, 69, 255),
         (115, 31, 34, 255),
         (255, 143, 124, 255),
@@ -561,7 +612,7 @@ def build_assets() -> None:
         cut=6,
     )
     make_button(
-        (128, 44),
+        (48, 24),
         (24, 45, 59, 150),
         (9, 21, 32, 150),
         (87, 144, 164, 210),
@@ -576,8 +627,9 @@ def build_assets() -> None:
     make_stage_cards()
     make_toast()
     make_simple_icons()
-    make_glow((128, 64), (255, 157, 45), "glow_orange_9slice.png")
-    make_glow((128, 64), (68, 202, 244), "glow_cyan_9slice.png")
+    make_icon_buttons()
+    make_glow((56, 56), (255, 157, 45), "glow_orange_9slice.png")
+    make_glow((56, 56), (68, 202, 244), "glow_cyan_9slice.png")
     make_close_icon()
 
 
@@ -615,6 +667,9 @@ def nine_slice(
     source_width, source_height = image.size
     margin_x = min(margin, source_width // 2)
     margin_y = min(margin, source_height // 2)
+    assert margin_x * 2 < source_width and margin_y * 2 < source_height, (
+        f"nine-slice source {image.size} has no stretchable center for margin {margin}"
+    )
     result = Image.new("RGBA", size, (0, 0, 0, 0))
     x_stops = (0, margin_x, source_width - margin_x, source_width)
     y_stops = (0, margin_y, source_height - margin_y, source_height)
@@ -647,7 +702,7 @@ def compose_preview() -> None:
 
     # Header: fill and frame are separate nine-slice-capable layers.
     fill = load("panel_fill_9slice.png").resize((1320, 68), Image.Resampling.LANCZOS)
-    frame = nine_slice(load("panel_frame_9slice.png"), (1320, 68), margin=22)
+    frame = nine_slice(load("panel_frame_9slice.png"), (1320, 68), margin=14)
     canvas.alpha_composite(fill, (12, 10))
     canvas.alpha_composite(frame, (12, 10))
     text(draw, (34, 24), "装甲战争", 32, TEXT, stroke=1)
@@ -673,10 +728,10 @@ def compose_preview() -> None:
         x, y = 22, 144 + index * 72
         if selected:
             canvas.alpha_composite(
-                nine_slice(load("glow_cyan_9slice.png"), (174, 66), margin=22),
+                nine_slice(load("glow_cyan_9slice.png"), (174, 66), margin=24),
                 (16, y - 2),
             )
-        sprite = nine_slice(load(asset), (170, 56), margin=18)
+        sprite = nine_slice(load(asset), (170, 56), margin=10)
         canvas.alpha_composite(sprite, (20, y))
         text(
             draw,
@@ -694,7 +749,7 @@ def compose_preview() -> None:
         (1076, 106),
     )
     canvas.alpha_composite(
-        nine_slice(load("mission_panel_frame_9slice.png"), (246, 458), margin=22),
+        nine_slice(load("mission_panel_frame_9slice.png"), (246, 458), margin=14),
         (1076, 106),
     )
     text(draw, (1098, 117), "当前任务", 19, CYAN_BRIGHT, stroke=1)
@@ -710,7 +765,7 @@ def compose_preview() -> None:
         (364, "清理侧翼巡逻队 (0/1)", False),
     ):
         row_asset = "task_row_selected_9slice.png" if selected else "task_row_normal_9slice.png"
-        row = nine_slice(load(row_asset), (198, 38), margin=16)
+        row = nine_slice(load(row_asset), (198, 38), margin=8)
         canvas.alpha_composite(row, (1100, y))
         text(
             draw,
@@ -723,16 +778,16 @@ def compose_preview() -> None:
         )
 
     canvas.alpha_composite(
-        nine_slice(load("progress_label_plate_9slice.png"), (104, 26), margin=8),
+        nine_slice(load("progress_label_plate_9slice.png"), (104, 26), margin=5),
         (1100, 424),
     )
     text(draw, (1152, 437), "当前进度", 13, TEXT_DIM, anchor="mm", stroke=1)
     canvas.alpha_composite(
-        nine_slice(load("progress_track_9slice.png"), (198, 20), margin=8),
+        nine_slice(load("progress_track_9slice.png"), (198, 20), margin=4),
         (1100, 462),
     )
     canvas.alpha_composite(
-        nine_slice(load("progress_fill_cyan_9slice.png"), (82, 12), margin=5),
+        nine_slice(load("progress_fill_cyan_9slice.png"), (82, 12), margin=4),
         (1105, 466),
     )
     text(draw, (1199, 472), "1 / 2", 13, TEXT, anchor="mm", stroke=1)
@@ -740,12 +795,12 @@ def compose_preview() -> None:
     text(draw, (1100, 516), "金属 +80   晶体 +2", 14, ORANGE_BRIGHT, stroke=1)
 
     # Bottom icon buttons.
-    for x, source_box, label in (
-        (828, (773, 544, 855, 616), "补给"),
-        (902, (872, 545, 950, 616), "维修"),
-        (976, (975, 545, 1058, 616), "升级"),
+    for x, asset_name, label in (
+        (828, "icon_button_supply_48.png", "补给"),
+        (902, "icon_button_repair_48.png", "维修"),
+        (976, "icon_button_upgrade_48.png", "升级"),
     ):
-        icon = Image.open(RAW_KIT).convert("RGBA").crop(source_box).resize((58, 58), Image.Resampling.LANCZOS)
+        icon = load(asset_name).resize((52, 52), Image.Resampling.LANCZOS)
         canvas.alpha_composite(icon, (x, 664))
         text(draw, (x + 29, 731), label, 12, TEXT_DIM, anchor="mm", stroke=1)
 
@@ -754,7 +809,7 @@ def compose_preview() -> None:
         nine_slice(load("glow_orange_9slice.png"), (220, 70), margin=24),
         (1080, 678),
     )
-    primary = nine_slice(load("button_primary.png"), (208, 58), margin=16)
+    primary = nine_slice(load("button_primary.png"), (208, 58), margin=10)
     canvas.alpha_composite(primary, (1086, 684))
     text(draw, (1190, 713), "出击", 25, (35, 24, 13, 255), anchor="mm", stroke=0)
 
@@ -791,6 +846,9 @@ def build_contact_sheet() -> None:
         "icon_lock_32.png",
         "icon_info_32.png",
         "icon_warning_32.png",
+        "icon_button_supply_48.png",
+        "icon_button_repair_48.png",
+        "icon_button_upgrade_48.png",
         "progress_track_9slice.png",
         "progress_fill_cyan_9slice.png",
         "progress_fill_orange_9slice.png",

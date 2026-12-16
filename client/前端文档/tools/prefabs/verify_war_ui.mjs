@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
@@ -428,6 +428,102 @@ for (const nodeName of [
 }
 assert.equal(mainNode('MechAnchor')?._active, false, '主城不应显示旧大型机甲');
 assert.equal(mainNode('TaskProgressClose')?._parent?.__id__, mainNode('ProgressPanel') ? mainUi.indexOf(mainNode('ProgressPanel')) : -1);
+for (const [nodeName, assetName] of [
+    ['SupplyButton', 'icon_button_supply_48'],
+    ['RepairButton', 'icon_button_repair_48'],
+    ['UpgradeButton', 'icon_button_upgrade_48'],
+]) {
+    assert.equal(
+        nodeSpriteUuidFrom(mainUi, nodeName),
+        await spriteFrameUuid(assetName, 'MainHubV2'),
+        `MainUI.${nodeName} 未绑定 ${assetName}`,
+    );
+}
+
+const mainHubAssetRoot = path.join(prefabRoot, 'MainHubV2');
+const mainHubFiles = await readdir(mainHubAssetRoot);
+assert.ok(
+    !mainHubFiles.some((file) => /preview/i.test(file)),
+    'MainHubV2 运行资源目录不应包含预览图',
+);
+const expectedCompactPngs = new Map([
+    ['nav_button_normal.png', [48, 24, 10]],
+    ['nav_button_selected.png', [48, 24, 10]],
+    ['nav_button_disabled.png', [48, 24, 10]],
+    ['button_primary.png', [48, 24, 10]],
+    ['button_primary_pressed.png', [48, 24, 10]],
+    ['button_secondary.png', [48, 24, 10]],
+    ['button_secondary_selected.png', [48, 24, 10]],
+    ['button_disabled.png', [48, 24, 10]],
+    ['button_danger.png', [48, 24, 10]],
+    ['button_ghost.png', [48, 24, 10]],
+    ['button_inner_plate_9slice.png', [36, 18, 8]],
+    ['task_row_normal_9slice.png', [48, 20, 8]],
+    ['task_row_selected_9slice.png', [48, 20, 8]],
+    ['tab_normal_9slice.png', [40, 20, 8]],
+    ['tab_selected_9slice.png', [40, 20, 8]],
+    ['stage_card_normal_9slice.png', [48, 24, 10]],
+    ['stage_card_selected_9slice.png', [48, 24, 10]],
+    ['stage_card_locked_9slice.png', [48, 24, 10]],
+    ['stage_card_completed_9slice.png', [48, 24, 10]],
+    ['panel_frame_9slice.png', [48, 48, 14]],
+    ['mission_panel_frame_9slice.png', [48, 48, 14]],
+    ['toast_bg_9slice.png', [40, 20, 8]],
+    ['progress_track_9slice.png', [32, 12, 4]],
+    ['progress_fill_cyan_9slice.png', [16, 12, 4]],
+    ['progress_fill_orange_9slice.png', [16, 12, 4]],
+    ['progress_label_plate_9slice.png', [32, 14, 5]],
+    ['glow_cyan_9slice.png', [56, 56, 24]],
+    ['glow_orange_9slice.png', [56, 56, 24]],
+    ['icon_button_supply_48.png', [48, 48, 0]],
+    ['icon_button_repair_48.png', [48, 48, 0]],
+    ['icon_button_upgrade_48.png', [48, 48, 0]],
+]);
+const pngSize = async (assetName) => {
+    const bytes = await readFile(path.join(mainHubAssetRoot, assetName));
+    assert.equal(bytes.subarray(1, 4).toString('ascii'), 'PNG', `${assetName} 不是 PNG`);
+    return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+};
+for (const file of mainHubFiles.filter((entry) => entry.endsWith('.png'))) {
+    const size = await pngSize(file);
+    assert.ok(
+        size[0] <= 56 && size[1] <= 56,
+        `${file} 源尺寸 ${size.join('x')} 过大，九宫格运行资源不得超过 56x56`,
+    );
+    const meta = JSON.parse(await readFile(path.join(mainHubAssetRoot, `${file}.meta`), 'utf8'));
+    const userData = Object.values(meta.subMetas ?? {})
+        .find((entry) => entry.importer === 'sprite-frame')?.userData;
+    assert.ok(userData, `${file} 缺少 SpriteFrame metadata`);
+    if (userData.borderTop || userData.borderBottom) {
+        assert.ok(
+            userData.borderTop + userData.borderBottom < size[1],
+            `${file} 九宫格上下边框没有留下可拉伸中间区`,
+        );
+    }
+    if (userData.borderLeft || userData.borderRight) {
+        assert.ok(
+            userData.borderLeft + userData.borderRight < size[0],
+            `${file} 九宫格左右边框没有留下可拉伸中间区`,
+        );
+    }
+}
+for (const [file, [width, height, border]] of expectedCompactPngs) {
+    assert.deepEqual(await pngSize(file), [width, height], `${file} 紧凑源尺寸错误`);
+    const meta = JSON.parse(await readFile(path.join(mainHubAssetRoot, `${file}.meta`), 'utf8'));
+    const userData = Object.values(meta.subMetas ?? {})
+        .find((entry) => entry.importer === 'sprite-frame')?.userData;
+    assert.equal(userData.borderTop, border, `${file} 九宫格上边界错误`);
+    assert.equal(userData.borderBottom, border, `${file} 九宫格下边界错误`);
+    assert.equal(userData.borderLeft, border, `${file} 九宫格左边界错误`);
+    assert.equal(userData.borderRight, border, `${file} 九宫格右边界错误`);
+}
+for (const legacyIcon of ['icon_supply', 'icon_repair', 'icon_upgrade']) {
+    assert.equal(
+        existsSync(path.join(mainHubAssetRoot, `${legacyIcon}.png`)),
+        false,
+        `旧截图裁切图标 ${legacyIcon}.png 仍留在运行资源目录`,
+    );
+}
 const mainUiCode = await readFile(
     path.join(clientRoot, 'assets/scripts/views/prefabs/MainUIPrefab.ts'),
     'utf8',

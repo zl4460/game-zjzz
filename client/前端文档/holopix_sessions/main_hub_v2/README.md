@@ -25,6 +25,17 @@
   frames, solid panel fills, 20x20 item slot, text-free progress bar pieces,
   task rows, button states, independent cyan/orange glow overlays, tabs,
   stage-card states, toast background and basic system icons.
+- Nine-slice sources trim only the stretchable center. Original corner cuts,
+  double strokes, highlights and the 6 px glow blur stay at their design pixel
+  sizes; re-scaling the whole finished image is not allowed. Sources are now
+  compact while preserving that rendering: buttons 48x24, task rows 48x20,
+  tabs 40x20, stage cards 48x24, panel frames 48x48, progress fills 16x12,
+  glows 56x56 with 24 px borders, and solid panel fill 16x16.
+- Runtime raw RGBA texture data dropped from about 1012 KiB to about 183 KiB
+  (about 82 percent) after preserving those 1:1 details and moving the
+  204x204 item-slot preview out of `assets/resources`.
+- Supply, repair and upgrade action buttons are clean 48x48 transparent PNGs
+  redrawn from scratch; the earlier dirty screenshot crops were removed.
 - `main_hub_layout_preview_v2.jpg`: revised layout using task rows and runtime
   progress text instead of the earlier circular node/route decoration.
 - `main_hub_layout_preview_v3.jpg`: button bases no longer contain the dark

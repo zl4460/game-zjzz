@@ -3580,8 +3580,8 @@
     "_enabled": true,
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 58,
-      "height": 58
+      "width": 48,
+      "height": 48
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -3623,7 +3623,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "f8ea9776-e4b7-447c-8398-b2d9e50ea4b1@f9941",
+      "__uuid__": "eb5ed77d-2e23-4bd7-9e98-9a985af21904@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -3675,7 +3675,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -39,
+      "y": -34,
       "z": 0
     },
     "_lrot": {
@@ -3711,7 +3711,7 @@
     "_enabled": true,
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 84,
+      "width": 72,
       "height": 20
     },
     "_anchorPoint": {
@@ -3845,8 +3845,8 @@
     "_enabled": true,
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 58,
-      "height": 58
+      "width": 48,
+      "height": 48
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -3888,7 +3888,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "a89bc894-e7ad-45c7-87c6-6c0d3ea37e7e@f9941",
+      "__uuid__": "e3a7f910-3b66-4d21-971f-48b72b20a8a0@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -3940,7 +3940,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -39,
+      "y": -34,
       "z": 0
     },
     "_lrot": {
@@ -3976,7 +3976,7 @@
     "_enabled": true,
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 84,
+      "width": 72,
       "height": 20
     },
     "_anchorPoint": {
@@ -4110,8 +4110,8 @@
     "_enabled": true,
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 58,
-      "height": 58
+      "width": 48,
+      "height": 48
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -4153,7 +4153,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "ca1a72d5-b663-4c0f-9594-1260f1b3e505@f9941",
+      "__uuid__": "cdd6c59e-88e2-4422-bdf4-dbcf92598ba3@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -4205,7 +4205,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -39,
+      "y": -34,
       "z": 0
     },
     "_lrot": {
@@ -4241,7 +4241,7 @@
     "_enabled": true,
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 84,
+      "width": 72,
       "height": 20
     },
     "_anchorPoint": {

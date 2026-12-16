@@ -49,9 +49,9 @@ for (const name of [
     'glow_cyan_9slice',
     'glow_orange_9slice',
     'icon_close_x_32',
-    'icon_supply',
-    'icon_repair',
-    'icon_upgrade',
+    'icon_button_supply_48',
+    'icon_button_repair_48',
+    'icon_button_upgrade_48',
 ]) {
     assets[name] = spriteFrameUuid(path.join(uiRoot, `${name}.png.meta`));
 }
@@ -482,13 +482,13 @@ setLabel(statusLabelNode, {
 data[serviceHint]._active = false;
 
 for (const [buttonName, labelName, frame, x, text] of [
-    ['SupplyButton', 'SupplyLabel', assets.icon_supply, -340, '补给'],
-    ['RepairButton', 'RepairLabel', assets.icon_repair, -266, '维修'],
-    ['UpgradeButton', 'UpgradeLabel', assets.icon_upgrade, -193, '升级'],
+    ['SupplyButton', 'SupplyLabel', assets.icon_button_supply_48, -340, '补给'],
+    ['RepairButton', 'RepairLabel', assets.icon_button_repair_48, -266, '维修'],
+    ['UpgradeButton', 'UpgradeLabel', assets.icon_button_upgrade_48, -193, '升级'],
 ]) {
     const button = nodeByName(buttonName);
     setSprite(button, frame, {
-        size: [58, 58],
+        size: [48, 48],
         position: [x, -346],
     });
     setLabel(nodeByName(labelName), {
@@ -496,8 +496,8 @@ for (const [buttonName, labelName, frame, x, text] of [
         fontSize: 12,
         color: color(165, 190, 207),
         align: 1,
-        size: [84, 20],
-        position: [0, -39],
+        size: [72, 20],
+        position: [0, -34],
     });
 }
 
