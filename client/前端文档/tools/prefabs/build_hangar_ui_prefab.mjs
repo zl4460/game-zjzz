@@ -15,7 +15,6 @@ const hangarPath = path.join(
 );
 const uiRoot = path.join(projectRoot, 'assets/resources/ui');
 const hubRoot = path.join(uiRoot, 'MainHubV2');
-const mainUiRoot = path.join(uiRoot, 'MainUI');
 
 const mainTemplate = JSON.parse(fs.readFileSync(mainTemplatePath, 'utf8'));
 const currentHangar = JSON.parse(fs.readFileSync(hangarPath, 'utf8'));
@@ -70,7 +69,6 @@ function stableFileId(seed) {
 }
 
 const assets = {
-    background: spriteFrameUuid(path.join(mainUiRoot, 'main_base_v2.png.meta')),
     panelFill: spriteFrameUuid(path.join(hubRoot, 'panel_fill_9slice.png.meta')),
     panelFrame: spriteFrameUuid(path.join(hubRoot, 'panel_frame_9slice.png.meta')),
     missionFrame: spriteFrameUuid(path.join(hubRoot, 'mission_panel_frame_9slice.png.meta')),
@@ -81,6 +79,8 @@ const assets = {
     buttonSecondary: spriteFrameUuid(path.join(hubRoot, 'button_secondary.png.meta')),
     buttonPrimary: spriteFrameUuid(path.join(hubRoot, 'button_primary.png.meta')),
     lock: spriteFrameUuid(path.join(hubRoot, 'icon_lock_32.png.meta')),
+    taskRowNormal: spriteFrameUuid(path.join(hubRoot, 'task_row_normal_9slice.png.meta')),
+    itemSlot: spriteFrameUuid(path.join(hubRoot, 'item_slot_20.png.meta')),
 };
 
 const prefabAsset = structuredClone(mainTemplate[0]);
@@ -177,39 +177,26 @@ function addNode(parentId, name, options = {}) {
 }
 
 const root = addNode(null, 'HangarUI', { size: [1334, 750] });
-addNode(root, 'Background', {
+addNode(root, 'BaseFill', {
     size: [1334, 750],
-    sprite: { frame: assets.background },
-});
-addNode(root, 'PreviewGlow', {
-    size: [500, 360],
-    position: [-310, 35],
-    sprite: {
-        frame: assets.glow,
-        sliced: true,
-        color: color(255, 255, 255, 115),
-    },
-});
-addNode(root, 'PreviewAnchor', {
-    size: [560, 500],
-    position: [-310, 35],
-});
-
-const header = addNode(root, 'HeaderPanel', {
-    size: [1270, 60],
-    position: [0, 332],
-});
-addNode(header, 'HeaderFill', {
-    size: [1270, 60],
     sprite: { frame: assets.panelFill, sliced: true },
 });
-addNode(header, 'HeaderFrame', {
-    size: [1270, 60],
+
+const topBar = addNode(root, 'TopBar', {
+    size: [1290, 62],
+    position: [0, 332],
+});
+addNode(topBar, 'TopFill', {
+    size: [1290, 62],
+    sprite: { frame: assets.panelFill, sliced: true },
+});
+addNode(topBar, 'TopFrame', {
+    size: [1290, 62],
     sprite: { frame: assets.panelFrame, sliced: true },
 });
-addNode(header, 'TitleLabel', {
+addNode(topBar, 'TitleLabel', {
     size: [300, 34],
-    position: [-461, 0],
+    position: [-460, 0],
     label: {
         text: '机库 / 装配中心',
         fontSize: 22,
@@ -217,9 +204,9 @@ addNode(header, 'TitleLabel', {
         align: 0,
     },
 });
-addNode(header, 'BlueprintLabel', {
-    size: [400, 28],
-    position: [411, 0],
+addNode(topBar, 'BlueprintLabel', {
+    size: [500, 28],
+    position: [355, 0],
     label: {
         text: 'P0 标准主机甲',
         fontSize: 15,
@@ -228,31 +215,170 @@ addNode(header, 'BlueprintLabel', {
     },
 });
 
-const detail = addNode(root, 'DetailPanel', {
-    size: [460, 480],
-    position: [390, 25],
+const leftColumn = addNode(root, 'LeftColumn', {
+    size: [220, 600],
+    position: [-541, 0],
 });
-addNode(detail, 'DetailFill', {
-    size: [460, 480],
+addNode(leftColumn, 'LeftFill', {
+    size: [220, 600],
     sprite: { frame: assets.panelFill, sliced: true },
 });
-addNode(detail, 'DetailFrame', {
-    size: [460, 480],
+addNode(leftColumn, 'LeftFrame', {
+    size: [220, 600],
     sprite: { frame: assets.missionFrame, sliced: true },
 });
-addNode(detail, 'SlotLabel', {
-    size: [400, 26],
-    position: [0, 205],
+addNode(leftColumn, 'ColumnTitle', {
+    size: [180, 26],
+    position: [-4, 268],
     label: {
-        text: '当前槽位：核心',
-        fontSize: 15,
+        text: '机体部位',
+        fontSize: 17,
         color: color(124, 231, 255),
         align: 0,
     },
 });
-addNode(detail, 'PartLabel', {
-    size: [400, 36],
-    position: [0, 169],
+const slotNodes = [];
+for (const [name, text, y] of [
+    ['CoreButton', '核心', 202],
+    ['UpperButton', '上身', 120],
+    ['LowerButton', '下身', 38],
+    ['PrimaryButton', '主武器', -44],
+    ['SecondaryButton', '副武器', -126],
+    ['AuxButton', '辅助', -208],
+]) {
+    const button = addNode(leftColumn, name, {
+        size: [188, 72],
+        position: [0, y],
+        sprite: { frame: assets.tabNormal, sliced: true },
+    });
+    addNode(button, 'Highlight', {
+        size: [188, 72],
+        active: false,
+        sprite: { frame: assets.tabSelected, sliced: true },
+    });
+    addNode(button, 'Label', {
+        size: [122, 22],
+        position: [-78, 18],
+        label: {
+            text,
+            fontSize: 14,
+            color: color(205, 228, 232),
+            align: 0,
+        },
+    });
+    addNode(button, 'PartLabel', {
+        size: [132, 20],
+        position: [-78, -9],
+        label: {
+            text: '未选择',
+            fontSize: 11,
+            color: color(155, 180, 198),
+            align: 0,
+            overflow: 2,
+        },
+    });
+    addNode(button, 'LevelLabel', {
+        size: [50, 18],
+        position: [64, 19],
+        label: {
+            text: 'Lv.1',
+            fontSize: 11,
+            color: color(124, 231, 255),
+            align: 2,
+        },
+    });
+    addNode(button, 'SocketLabel', {
+        size: [52, 16],
+        position: [64, -10],
+        label: {
+            text: '○○',
+            fontSize: 10,
+            color: color(155, 180, 198),
+            align: 2,
+        },
+    });
+    slotNodes.push(button);
+}
+addNode(leftColumn, 'SlotHint', {
+    size: [188, 20],
+    position: [0, -270],
+    label: {
+        text: '点击槽位切换部件',
+        fontSize: 10,
+        color: color(155, 180, 198),
+    },
+});
+
+const previewPanel = addNode(root, 'PreviewPanel', {
+    size: [596, 600],
+    position: [-125, 0],
+});
+addNode(previewPanel, 'PreviewFill', {
+    size: [596, 600],
+    sprite: { frame: assets.panelFill, sliced: true },
+});
+addNode(previewPanel, 'PreviewFrame', {
+    size: [596, 600],
+    sprite: { frame: assets.missionFrame, sliced: true },
+});
+addNode(previewPanel, 'PreviewTitle', {
+    size: [220, 26],
+    position: [-168, 272],
+    label: {
+        text: '主机甲展示',
+        fontSize: 17,
+        color: color(124, 231, 255),
+        align: 0,
+    },
+});
+addNode(previewPanel, 'PreviewGlow', {
+    size: [520, 380],
+    position: [0, -10],
+    sprite: {
+        frame: assets.glow,
+        sliced: true,
+        color: color(255, 255, 255, 145),
+    },
+});
+addNode(previewPanel, 'PreviewAnchor', {
+    size: [560, 480],
+    position: [0, 10],
+});
+addNode(previewPanel, 'PreviewHint', {
+    size: [420, 20],
+    position: [0, -274],
+    label: {
+        text: '部件等级与芯片随部件保存',
+        fontSize: 11,
+        color: color(155, 180, 198),
+    },
+});
+
+const rightPanel = addNode(root, 'RightPanel', {
+    size: [470, 600],
+    position: [416, 0],
+});
+addNode(rightPanel, 'RightFill', {
+    size: [470, 600],
+    sprite: { frame: assets.panelFill, sliced: true },
+});
+addNode(rightPanel, 'RightFrame', {
+    size: [470, 600],
+    sprite: { frame: assets.missionFrame, sliced: true },
+});
+addNode(rightPanel, 'SlotLabel', {
+    size: [420, 24],
+    position: [-4, 276],
+    label: {
+        text: '当前槽位：核心',
+        fontSize: 14,
+        color: color(124, 231, 255),
+        align: 0,
+    },
+});
+addNode(rightPanel, 'PartLabel', {
+    size: [420, 34],
+    position: [-4, 242],
     label: {
         text: 'R2 高功率反应堆',
         fontSize: 22,
@@ -261,9 +387,53 @@ addNode(detail, 'PartLabel', {
         overflow: 2,
     },
 });
-addNode(detail, 'CandidateLabel', {
-    size: [400, 20],
-    position: [0, 141],
+addNode(rightPanel, 'StatsLabel', {
+    size: [420, 50],
+    position: [-4, 202],
+    label: {
+        text: '耐久 430  装甲 34  重量 142\n速度 3.2  火力 82\n能源 32/65  回能 6',
+        fontSize: 11,
+        lineHeight: 17,
+        color: color(205, 228, 232),
+        align: 0,
+    },
+});
+const tabRow = addNode(rightPanel, 'TabRow', {
+    size: [420, 40],
+    position: [0, 150],
+});
+for (const [name, text, x, active] of [
+    ['TabParts', '部件', -139, true],
+    ['TabUpgrade', '强化', 0, false],
+    ['TabChips', '芯片', 139, false],
+]) {
+    const tab = addNode(tabRow, name, {
+        size: [132, 38],
+        position: [x, 0],
+        sprite: { frame: assets.tabNormal, sliced: true },
+    });
+    addNode(tab, 'Highlight', {
+        size: [132, 38],
+        active,
+        sprite: { frame: assets.tabSelected, sliced: true },
+    });
+    addNode(tab, 'Label', {
+        size: [116, 26],
+        label: {
+            text,
+            fontSize: 15,
+            color: color(205, 228, 232),
+        },
+    });
+}
+
+const partsTab = addNode(rightPanel, 'PartsTab', {
+    size: [430, 300],
+    position: [0, -35],
+});
+addNode(partsTab, 'CandidateLabel', {
+    size: [420, 20],
+    position: [0, 130],
     label: {
         text: '候选 1/2',
         fontSize: 12,
@@ -271,20 +441,81 @@ addNode(detail, 'CandidateLabel', {
         align: 0,
     },
 });
-addNode(detail, 'StatsLabel', {
-    size: [400, 86],
-    position: [0, 89],
-    label: {
-        text: '耐久 430    装甲 34\n重量 142    速度 3.2\n火力 82    能源 32/65',
-        fontSize: 15,
-        lineHeight: 25,
-        color: color(205, 228, 232),
-        align: 0,
-    },
+const candidateRow = addNode(partsTab, 'CandidateRow', {
+    size: [420, 112],
+    position: [0, 66],
 });
-addNode(detail, 'DeltaPositiveLabel', {
-    size: [400, 22],
-    position: [0, 26],
+for (let index = 1; index <= 3; index += 1) {
+    const card = addNode(candidateRow, `CandidateCard${index}`, {
+        size: [132, 104],
+        position: [-136 + (index - 1) * 136, 0],
+    });
+    addNode(card, 'CandidateGlow', {
+        size: [144, 116],
+        active: false,
+        sprite: {
+            frame: assets.glow,
+            sliced: true,
+            color: color(255, 255, 255, 175),
+        },
+    });
+    addNode(card, 'CardBg', {
+        size: [132, 104],
+        sprite: { frame: assets.cardNormal, sliced: true },
+    });
+    addNode(card, 'CardSlot', {
+        size: [28, 28],
+        position: [0, 28],
+        sprite: { frame: assets.itemSlot },
+    });
+    addNode(card, 'CardGlyph', {
+        size: [28, 28],
+        position: [0, 28],
+        label: {
+            text: '核',
+            fontSize: 14,
+            color: color(124, 231, 255),
+        },
+    });
+    addNode(card, 'CardName', {
+        size: [122, 18],
+        position: [0, 2],
+        label: {
+            text: '部件',
+            fontSize: 12,
+            color: color(238, 245, 251),
+            overflow: 2,
+        },
+    });
+    addNode(card, 'CardMeta', {
+        size: [122, 14],
+        position: [0, -16],
+        label: {
+            text: '接口 Lv.1 · 可替换',
+            fontSize: 9,
+            color: color(155, 180, 198),
+        },
+    });
+    addNode(card, 'CardStats', {
+        size: [122, 14],
+        position: [0, -32],
+        label: {
+            text: '耐久 0 · 装甲 0',
+            fontSize: 9,
+            color: color(205, 228, 232),
+            overflow: 2,
+        },
+    });
+    addNode(card, 'LockIcon', {
+        size: [18, 18],
+        position: [52, 38],
+        active: false,
+        sprite: { frame: assets.lock },
+    });
+}
+addNode(partsTab, 'DeltaPositiveLabel', {
+    size: [420, 22],
+    position: [0, -6],
     label: {
         text: '切换部件后显示属性变化',
         fontSize: 13,
@@ -292,9 +523,9 @@ addNode(detail, 'DeltaPositiveLabel', {
         align: 0,
     },
 });
-addNode(detail, 'DeltaNegativeLabel', {
-    size: [400, 22],
-    position: [0, 2],
+addNode(partsTab, 'DeltaNegativeLabel', {
+    size: [420, 22],
+    position: [0, -30],
     label: {
         text: '',
         fontSize: 13,
@@ -302,9 +533,218 @@ addNode(detail, 'DeltaNegativeLabel', {
         align: 0,
     },
 });
-addNode(detail, 'ValidationLabel', {
-    size: [400, 36],
-    position: [0, -43],
+addNode(partsTab, 'PartsHint', {
+    size: [420, 20],
+    position: [0, -70],
+    label: {
+        text: '点击卡片替换当前部件',
+        fontSize: 11,
+        color: color(155, 180, 198),
+    },
+});
+
+const upgradeTab = addNode(rightPanel, 'UpgradeTab', {
+    size: [430, 300],
+    position: [0, -35],
+    active: false,
+});
+addNode(upgradeTab, 'UpgradeLevelLabel', {
+    size: [420, 28],
+    position: [0, 112],
+    label: {
+        text: '当前等级 Lv.1',
+        fontSize: 18,
+        color: color(238, 245, 251),
+        align: 0,
+    },
+});
+addNode(upgradeTab, 'UpgradePipsLabel', {
+    size: [420, 24],
+    position: [0, 78],
+    label: {
+        text: '● ○ ○ ○ ○',
+        fontSize: 14,
+        color: color(124, 231, 255),
+        align: 0,
+    },
+});
+addNode(upgradeTab, 'UpgradeNextLabel', {
+    size: [420, 22],
+    position: [0, 42],
+    label: {
+        text: '下一等级 Lv.2',
+        fontSize: 13,
+        color: color(155, 180, 198),
+        align: 0,
+    },
+});
+addNode(upgradeTab, 'UpgradeDeltaPositive', {
+    size: [420, 22],
+    position: [0, 6],
+    label: {
+        text: '',
+        fontSize: 13,
+        color: color(128, 235, 172),
+        align: 0,
+    },
+});
+addNode(upgradeTab, 'UpgradeDeltaNegative', {
+    size: [420, 22],
+    position: [0, -18],
+    label: {
+        text: '',
+        fontSize: 13,
+        color: color(255, 180, 96),
+        align: 0,
+    },
+});
+addNode(upgradeTab, 'UpgradeCostLabel', {
+    size: [420, 24],
+    position: [0, -58],
+    label: {
+        text: '金属 40 · 校准芯片 1',
+        fontSize: 14,
+        color: color(234, 243, 249),
+        align: 0,
+    },
+});
+addNode(upgradeTab, 'UpgradeReasonLabel', {
+    size: [420, 20],
+    position: [0, -86],
+    label: {
+        text: '',
+        fontSize: 11,
+        color: color(155, 180, 198),
+        align: 0,
+    },
+});
+const upgradeButton = addNode(upgradeTab, 'UpgradeButton', {
+    size: [200, 48],
+    position: [0, -122],
+    sprite: { frame: assets.buttonPrimary, sliced: true },
+});
+addNode(upgradeButton, 'Label', {
+    size: [180, 32],
+    label: {
+        text: '强化',
+        fontSize: 18,
+        color: color(35, 24, 13),
+        outline: false,
+    },
+});
+
+const chipsTab = addNode(rightPanel, 'ChipsTab', {
+    size: [430, 300],
+    position: [0, -35],
+    active: false,
+});
+for (const [name, labelText, x] of [
+    ['Socket0', '芯片槽 A', -104],
+    ['Socket1', '芯片槽 B', 104],
+]) {
+    const socket = addNode(chipsTab, name, {
+        size: [172, 72],
+        position: [x, 96],
+        sprite: { frame: assets.cardNormal, sliced: true },
+    });
+    addNode(socket, 'Highlight', {
+        size: [172, 72],
+        active: false,
+        sprite: { frame: assets.tabSelected, sliced: true },
+    });
+    addNode(socket, 'SocketName', {
+        size: [150, 20],
+        position: [0, 16],
+        label: {
+            text: labelText,
+            fontSize: 13,
+            color: color(124, 231, 255),
+        },
+    });
+    addNode(socket, 'SocketChip', {
+        size: [150, 22],
+        position: [0, -12],
+        label: {
+            text: 'Lv.3 解锁',
+            fontSize: 12,
+            color: color(205, 228, 232),
+        },
+    });
+}
+const removeChipButton = addNode(chipsTab, 'RemoveChipButton', {
+    size: [170, 36],
+    position: [0, 34],
+    sprite: { frame: assets.buttonSecondary, sliced: true },
+});
+addNode(removeChipButton, 'Label', {
+    size: [150, 26],
+    label: {
+        text: '卸下芯片',
+        fontSize: 13,
+        color: color(205, 228, 232),
+    },
+});
+addNode(chipsTab, 'ChipHintLabel', {
+    size: [420, 20],
+    position: [0, 12],
+    label: {
+        text: '选择芯片后点击下方卡片嵌入',
+        fontSize: 11,
+        color: color(155, 180, 198),
+    },
+});
+for (let index = 1; index <= 6; index += 1) {
+    const column = (index - 1) % 2;
+    const row = Math.floor((index - 1) / 2);
+    const card = addNode(chipsTab, `ChipCard${index}`, {
+        size: [188, 36],
+        position: [-98 + column * 196, -30 - row * 42],
+        sprite: { frame: assets.taskRowNormal, sliced: true },
+    });
+    addNode(card, 'ChipName', {
+        size: [104, 22],
+        position: [-40, 0],
+        label: {
+            text: '芯片',
+            fontSize: 11,
+            color: color(238, 245, 251),
+            align: 0,
+            overflow: 2,
+        },
+    });
+    addNode(card, 'ChipValue', {
+        size: [52, 20],
+        position: [38, 0],
+        label: {
+            text: '+0',
+            fontSize: 10,
+            color: color(124, 231, 255),
+        },
+    });
+    addNode(card, 'ChipCount', {
+        size: [20, 20],
+        position: [77, 0],
+        label: {
+            text: '×0',
+            fontSize: 10,
+            color: color(234, 243, 249),
+            align: 2,
+        },
+    });
+}
+addNode(chipsTab, 'ChipEmptyLabel', {
+    size: [400, 30],
+    position: [0, -80],
+    active: false,
+    label: {
+        text: '当前部件暂无可用芯片',
+        fontSize: 13,
+        color: color(155, 180, 198),
+    },
+});
+addNode(rightPanel, 'ValidationLabel', {
+    size: [420, 36],
+    position: [0, -218],
     label: {
         text: '蓝图合法',
         fontSize: 12,
@@ -314,9 +754,9 @@ addNode(detail, 'ValidationLabel', {
         wrap: true,
     },
 });
-addNode(detail, 'StatusLabel', {
-    size: [400, 22],
-    position: [0, -74],
+addNode(rightPanel, 'StatusLabel', {
+    size: [420, 22],
+    position: [0, -252],
     label: {
         text: '',
         fontSize: 12,
@@ -324,170 +764,81 @@ addNode(detail, 'StatusLabel', {
         align: 0,
     },
 });
-const candidateRow = addNode(detail, 'CandidateRow', {
-    size: [440, 112],
-    position: [0, -142],
-});
-for (let index = 1; index <= 3; index += 1) {
-    const card = addNode(candidateRow, `CandidateCard${index}`, {
-        size: [140, 106],
-        position: [-150 + (index - 1) * 150, 0],
-    });
-    addNode(card, 'CandidateGlow', {
-        size: [154, 120],
-        active: false,
-        sprite: {
-            frame: assets.glow,
-            sliced: true,
-            color: color(255, 255, 255, 175),
-        },
-    });
-    addNode(card, 'CardBg', {
-        size: [140, 106],
-        sprite: { frame: assets.cardNormal, sliced: true },
-    });
-    addNode(card, 'CardName', {
-        size: [126, 24],
-        position: [0, 30],
-        label: {
-            text: '部件',
-            fontSize: 13,
-            color: color(238, 245, 251),
-            align: 1,
-            overflow: 2,
-        },
-    });
-    addNode(card, 'CardMeta', {
-        size: [126, 14],
-        position: [0, 8],
-        label: {
-            text: '接口 Lv.1 · 已拥有',
-            fontSize: 10,
-            color: color(155, 180, 198),
-        },
-    });
-    addNode(card, 'CardStats', {
-        size: [126, 26],
-        position: [0, -16],
-        label: {
-            text: '耐久 0 · 装甲 0',
-            fontSize: 10,
-            lineHeight: 13,
-            color: color(205, 228, 232),
-            wrap: true,
-        },
-    });
-    addNode(card, 'CardState', {
-        size: [126, 16],
-        position: [0, -39],
-        label: {
-            text: '可装配',
-            fontSize: 10,
-            color: color(124, 231, 255),
-        },
-    });
-    addNode(card, 'LockIcon', {
-        size: [20, 20],
-        position: [56, 39],
-        active: false,
-        sprite: { frame: assets.lock },
-    });
-}
 
-const slotRow = addNode(root, 'SlotRow', {
-    size: [960, 48],
-    position: [0, -248],
+const bottomBar = addNode(root, 'BottomBar', {
+    size: [1290, 56],
+    position: [0, -330],
 });
-for (const [name, text, x] of [
-    ['CoreButton', '核心', -355],
-    ['UpperButton', '上身', -213],
-    ['LowerButton', '下身', -71],
-    ['PrimaryButton', '主武器', 71],
-    ['SecondaryButton', '副武器', 213],
-    ['AuxButton', '辅助', 355],
-]) {
-    const button = addNode(slotRow, name, {
-        size: [128, 42],
-        position: [x, 0],
-        sprite: { frame: assets.tabNormal, sliced: true },
-    });
-    addNode(button, 'Highlight', {
-        size: [128, 42],
-        active: false,
-        sprite: { frame: assets.tabSelected, sliced: true },
-    });
-    addNode(button, 'Label', {
-        size: [112, 28],
-        label: {
-            text,
-            fontSize: 14,
-            color: color(185, 210, 222),
-        },
-    });
-}
-
-const previousButton = addNode(root, 'PreviousButton', {
-    size: [150, 42],
-    position: [-485, -182],
-    sprite: { frame: assets.buttonSecondary, sliced: true },
+addNode(bottomBar, 'BottomFill', {
+    size: [1290, 56],
+    sprite: { frame: assets.panelFill, sliced: true },
 });
-addNode(previousButton, 'Label', {
-    size: [134, 28],
-    label: {
-        text: '上一部件',
-        fontSize: 14,
-        color: color(205, 228, 232),
-    },
+addNode(bottomBar, 'BottomFrame', {
+    size: [1290, 56],
+    sprite: { frame: assets.panelFrame, sliced: true },
 });
-const nextButton = addNode(root, 'NextButton', {
-    size: [150, 42],
-    position: [-325, -182],
-    sprite: { frame: assets.buttonSecondary, sliced: true },
-});
-addNode(nextButton, 'Label', {
-    size: [134, 28],
-    label: {
-        text: '下一部件',
-        fontSize: 14,
-        color: color(205, 228, 232),
-    },
-});
-const mainButton = addNode(root, 'MainButton', {
-    size: [140, 50],
-    position: [-540, -320],
+const mainButton = addNode(bottomBar, 'MainButton', {
+    size: [150, 44],
+    position: [-515, 0],
     sprite: { frame: assets.buttonSecondary, sliced: true },
 });
 addNode(mainButton, 'Label', {
-    size: [126, 30],
+    size: [134, 28],
     label: {
         text: '返回主城',
         fontSize: 15,
         color: color(205, 228, 232),
     },
 });
-const saveButton = addNode(root, 'SaveButton', {
-    size: [170, 50],
-    position: [190, -320],
+const previousButton = addNode(bottomBar, 'PreviousButton', {
+    size: [160, 44],
+    position: [-350, 0],
     sprite: { frame: assets.buttonSecondary, sliced: true },
 });
-addNode(saveButton, 'Label', {
-    size: [154, 30],
+addNode(previousButton, 'Label', {
+    size: [144, 28],
     label: {
-        text: '保存蓝图',
-        fontSize: 16,
+        text: '上一部件',
+        fontSize: 14,
         color: color(205, 228, 232),
     },
 });
-const battleButton = addNode(root, 'BattleButton', {
-    size: [200, 54],
-    position: [395, -320],
+const nextButton = addNode(bottomBar, 'NextButton', {
+    size: [160, 44],
+    position: [-180, 0],
+    sprite: { frame: assets.buttonSecondary, sliced: true },
+});
+addNode(nextButton, 'Label', {
+    size: [144, 28],
+    label: {
+        text: '下一部件',
+        fontSize: 14,
+        color: color(205, 228, 232),
+    },
+});
+const saveButton = addNode(bottomBar, 'SaveButton', {
+    size: [170, 44],
+    position: [270, 0],
+    sprite: { frame: assets.buttonSecondary, sliced: true },
+});
+addNode(saveButton, 'Label', {
+    size: [154, 28],
+    label: {
+        text: '保存蓝图',
+        fontSize: 15,
+        color: color(205, 228, 232),
+    },
+});
+const battleButton = addNode(bottomBar, 'BattleButton', {
+    size: [200, 48],
+    position: [495, 0],
     sprite: { frame: assets.buttonPrimary, sliced: true },
 });
 addNode(battleButton, 'Label', {
-    size: [180, 32],
+    size: [180, 30],
     label: {
         text: '开始战斗',
-        fontSize: 19,
+        fontSize: 18,
         color: color(35, 24, 13),
         outline: false,
     },

@@ -381,24 +381,51 @@ const hangarNodes = new Set(
         .map((object) => object._name),
 );
 for (const nodeName of [
+    'BaseFill',
+    'TopBar',
+    'BlueprintLabel',
+    'LeftColumn',
+    'CoreButton',
+    'UpperButton',
+    'LowerButton',
+    'PrimaryButton',
+    'SecondaryButton',
+    'AuxButton',
     'PreviewAnchor',
     'PreviewGlow',
-    'HeaderPanel',
-    'DetailPanel',
+    'PreviewPanel',
+    'RightPanel',
+    'TabRow',
+    'TabParts',
+    'TabUpgrade',
+    'TabChips',
+    'PartsTab',
+    'UpgradeTab',
+    'ChipsTab',
     'CandidateRow',
     'CandidateCard1',
     'CandidateCard2',
     'CandidateCard3',
     'DeltaPositiveLabel',
     'DeltaNegativeLabel',
+    'UpgradeLevelLabel',
+    'UpgradeCostLabel',
+    'UpgradeButton',
+    'Socket0',
+    'Socket1',
+    'RemoveChipButton',
+    'ChipCard1',
+    'ChipCard6',
     'ValidationLabel',
-    'SlotRow',
+    'StatusLabel',
+    'BottomBar',
     'SaveButton',
     'BattleButton',
     'MainButton',
 ]) {
     assert.ok(hangarNodes.has(nodeName), `HangarUI 缺少节点 ${nodeName}`);
 }
+assert.equal(hangarNodes.has('Background'), false, '机库不应再使用背景图节点');
 const hangarUiCode = await readFile(
     path.join(clientRoot, 'assets/scripts/views/prefabs/HangarScreenPrefab.ts'),
     'utf8',
@@ -411,9 +438,15 @@ assert.match(hangarUiCode, /renderCandidates/);
 assert.match(hangarUiCode, /renderComparison/);
 assert.match(hangarUiCode, /selectCandidate/);
 assert.match(hangarUiCode, /updateActionAvailability/);
+assert.match(hangarUiCode, /switchTab/);
+assert.match(hangarUiCode, /renderUpgrade/);
+assert.match(hangarUiCode, /renderChips/);
 assert.match(hangarAppCode, /confirmLaunch/);
 assert.match(hangarAppCode, /showConfirm/);
 assert.match(hangarAppCode, /selectCandidate/);
+assert.match(hangarAppCode, /upgradeCurrentPart/);
+assert.match(hangarAppCode, /equipChip/);
+assert.match(hangarAppCode, /removeChip/);
 
 const mainUi = JSON.parse(await readFile(
     path.join(prefabRoot, 'MainUI/MainUI.prefab'),

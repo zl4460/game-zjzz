@@ -79,6 +79,14 @@ try {
     controller.initialize();
     assert.equal(renders.at(-1).stats.hp, 369);
     assert.equal(renders.at(-1).candidates.length, 2);
+    assert.equal(renders.at(-1).slotSummaries.length, 6);
+    assert.equal(renders.at(-1).partLevel, 1);
+    assert.equal(renders.at(-1).sockets.length, 2);
+    assert.equal(renders.at(-1).sockets[0].unlocked, false);
+    assert.equal(renders.at(-1).upgradeCost.metal, 40);
+    assert.equal(renders.at(-1).upgradeAffordable, false);
+    assert.match(renders.at(-1).upgradeReason, /材料不足/);
+    assert.equal(renders.at(-1).chipOptions.length, 0);
     assert.equal(
         renders.at(-1).candidates.find((candidate) => candidate.selected)?.id,
         'core-r2',

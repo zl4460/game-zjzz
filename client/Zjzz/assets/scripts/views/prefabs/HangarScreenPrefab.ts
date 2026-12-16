@@ -7,6 +7,7 @@ import {
     Sprite,
 } from 'cc';
 import { BlueprintSelection } from '../../models/BlueprintModel';
+import { ChipDefinition } from '../../models/PartGrowthModel';
 import {
     HangarCandidateViewModel,
     HangarComparison,
@@ -21,9 +22,49 @@ export interface HangarScreenActions {
     selectSlot(slot: HangarSlot): void;
     selectCandidate(partId: string): void;
     cyclePart(direction: 1 | -1): void;
+    upgradeCurrentPart(): void;
+    equipChip(socketIndex: number, chipId: string): void;
+    removeChip(socketIndex: number): void;
     save(): void;
     launch(): void;
     openMain(): void;
+}
+
+type HangarTab = 'parts' | 'upgrade' | 'chips';
+
+interface CandidateCardRefs {
+    node: Node;
+    glow: Node | null;
+    background: Sprite | null;
+    glyph: Label | null;
+    name: Label | null;
+    meta: Label | null;
+    stats: Label | null;
+    lock: Node | null;
+    partId: string | null;
+}
+
+interface SlotRefs {
+    node: Node;
+    partLabel: Label | null;
+    levelLabel: Label | null;
+    socketLabel: Label | null;
+}
+
+interface SocketRefs {
+    node: Node;
+    highlight: Node | null;
+    background: Sprite | null;
+    chipLabel: Label | null;
+}
+
+interface ChipCardRefs {
+    node: Node;
+    background: Sprite | null;
+    name: Label | null;
+    value: Label | null;
+    count: Label | null;
+    chipId: string | null;
 }
 
 @ccclass('HangarScreenPrefab')
@@ -89,21 +130,37 @@ export class HangarScreenPrefab extends Component implements HangarView {
     private lastValidation = '';
     private lastStatus = '';
     private validationValid = true;
-    private readonly candidateCards: Array<{
-        node: Node;
-        glow: Node | null;
-        background: Sprite | null;
-        name: Label | null;
-        meta: Label | null;
-        stats: Label | null;
-        state: Label | null;
-        lock: Node | null;
-        partId: string | null;
-    }> = [];
+    private currentModel: HangarViewModel | null = null;
+    private currentSlot: HangarSlot | null = null;
+    private activeTab: HangarTab = 'parts';
+    private selectedSocketIndex = 0;
+    private upgradeEnabled = false;
+
+    private readonly tabButtons = new Map<HangarTab, Node>();
+    private readonly tabContents = new Map<HangarTab, Node>();
+    private readonly slotRefs = new Map<HangarSlot, SlotRefs>();
+    private readonly candidateCards: CandidateCardRefs[] = [];
+    private readonly socketRefs: SocketRefs[] = [];
+    private readonly chipCards: ChipCardRefs[] = [];
+
     private deltaPositiveLabel: Label | null = null;
     private deltaNegativeLabel: Label | null = null;
+    private upgradeLevelLabel: Label | null = null;
+    private upgradePipsLabel: Label | null = null;
+    private upgradeNextLabel: Label | null = null;
+    private upgradeDeltaPositive: Label | null = null;
+    private upgradeDeltaNegative: Label | null = null;
+    private upgradeCostLabel: Label | null = null;
+    private upgradeReasonLabel: Label | null = null;
+    private upgradeButton: Node | null = null;
+    private upgradeButtonLabel: Label | null = null;
+    private removeChipButton: Node | null = null;
+    private removeChipLabel: Label | null = null;
+    private chipHintLabel: Label | null = null;
+    private chipEmptyLabel: Label | null = null;
 
     bindActions(actions: HangarScreenActions): void {
+        this.cacheNodes(actions);
         this.coreButton?.on(Node.EventType.TOUCH_END, () => actions.selectSlot('core'));
         this.upperButton?.on(Node.EventType.TOUCH_END, () => actions.selectSlot('upper'));
         this.lowerButton?.on(Node.EventType.TOUCH_END, () => actions.selectSlot('lower'));
@@ -115,7 +172,7 @@ export class HangarScreenPrefab extends Component implements HangarView {
         this.saveButton?.on(Node.EventType.TOUCH_END, () => actions.save());
         this.battleButton?.on(Node.EventType.TOUCH_END, () => actions.launch());
         this.mainButton?.on(Node.EventType.TOUCH_END, () => actions.openMain());
-        this.cacheDetailNodes(actions);
+        this.switchTab('parts');
     }
 
     setPreviewRenderer(renderer: (selection: BlueprintSelection) => void): void {
@@ -123,22 +180,29 @@ export class HangarScreenPrefab extends Component implements HangarView {
     }
 
     render(model: HangarViewModel): void {
+        this.currentModel = model;
+        if (this.currentSlot !== model.activeSlot) {
+            this.currentSlot = model.activeSlot;
+            this.selectedSocketIndex = 0;
+        }
         this.setLabel(this.blueprintLabel, model.blueprintName);
         this.setLabel(this.slotLabel, `当前槽位：${model.slotLabel}`);
         this.setLabel(this.partLabel, model.selectedPartName);
         this.setLabel(
             this.candidateLabel,
-            `${model.candidateIndex + 1}/${Math.max(1, model.candidateCount)}`,
+            `候选 ${model.candidateIndex + 1}/${Math.max(1, model.candidateCount)}`,
         );
         this.setLabel(this.statsLabel, [
-            `耐久 ${model.stats.hp}    装甲 ${model.stats.armor}`,
-            `重量 ${model.stats.mass.toFixed(0)}    速度 ${model.stats.speed.toFixed(1)}`,
-            `火力 ${model.stats.firepower.toFixed(0)}    能源 ${model.stats.energyDemand}/${model.stats.energyCapacity}`,
+            `耐久 ${model.stats.hp}  装甲 ${model.stats.armor}  重量 ${model.stats.mass}`,
+            `速度 ${model.stats.speed.toFixed(1)}  火力 ${model.stats.firepower}`,
+            `能源 ${model.stats.energyDemand}/${model.stats.energyCapacity}  回能 ${model.stats.energyRegen}`,
         ].join('\n'));
-        this.renderCandidates(model.candidates);
-        this.renderComparison(model.comparison);
         this.previewRenderer?.({ ...model.selection });
-        this.highlight(model.activeSlot);
+        this.renderSlots(model);
+        this.renderCandidates(model);
+        this.renderComparison(model.comparison);
+        this.renderUpgrade(model);
+        this.renderChips(model);
     }
 
     showValidation(errors: readonly string[]): void {
@@ -170,31 +234,84 @@ export class HangarScreenPrefab extends Component implements HangarView {
         }
     }
 
-    private cacheDetailNodes(actions: HangarScreenActions): void {
-        const detail = this.node.getChildByName('DetailPanel');
-        this.deltaPositiveLabel = detail
-            ?.getChildByName('DeltaPositiveLabel')
-            ?.getComponent(Label) ?? null;
-        this.deltaNegativeLabel = detail
-            ?.getChildByName('DeltaNegativeLabel')
-            ?.getComponent(Label) ?? null;
-        const row = detail?.getChildByName('CandidateRow');
-        this.candidateCards.length = 0;
-        for (let index = 1; index <= 3; index += 1) {
-            const node = row?.getChildByName(`CandidateCard${index}`) ?? null;
+    private cacheNodes(actions: HangarScreenActions): void {
+        const right = this.node.getChildByName('RightPanel');
+        const tabRow = right?.getChildByName('TabRow');
+        for (const [nodeName, tab] of [
+            ['TabParts', 'parts'],
+            ['TabUpgrade', 'upgrade'],
+            ['TabChips', 'chips'],
+        ] as Array<[string, HangarTab]>) {
+            const button = tabRow?.getChildByName(nodeName) ?? null;
+            const content = right?.getChildByName(
+                tab === 'parts'
+                    ? 'PartsTab'
+                    : tab === 'upgrade'
+                        ? 'UpgradeTab'
+                        : 'ChipsTab',
+            ) ?? null;
+            if (button) {
+                this.tabButtons.set(tab, button);
+                button.on(Node.EventType.TOUCH_END, () => this.switchTab(tab));
+            }
+            if (content) {
+                this.tabContents.set(tab, content);
+            }
+        }
+
+        const slots: Array<[HangarSlot, Node | null]> = [
+            ['core', this.coreButton],
+            ['upper', this.upperButton],
+            ['lower', this.lowerButton],
+            ['primaryWeapon', this.primaryButton],
+            ['secondaryWeapon', this.secondaryButton],
+            ['aux', this.auxButton],
+        ];
+        for (const [slot, node] of slots) {
             if (!node) {
                 continue;
             }
-            const card = {
+            this.slotRefs.set(slot, {
+                node,
+                partLabel: node.getChildByName('PartLabel')?.getComponent(Label)
+                    ?? null,
+                levelLabel: node.getChildByName('LevelLabel')?.getComponent(Label)
+                    ?? null,
+                socketLabel: node.getChildByName('SocketLabel')?.getComponent(Label)
+                    ?? null,
+            });
+        }
+
+        const partsTab = this.tabContents.get('parts') ?? null;
+        this.deltaPositiveLabel = partsTab
+            ?.getChildByName('DeltaPositiveLabel')
+            ?.getComponent(Label) ?? null;
+        this.deltaNegativeLabel = partsTab
+            ?.getChildByName('DeltaNegativeLabel')
+            ?.getComponent(Label) ?? null;
+        const candidateRow = partsTab?.getChildByName('CandidateRow');
+        this.candidateCards.length = 0;
+        for (let index = 1; index <= 3; index += 1) {
+            const node = candidateRow?.getChildByName(`CandidateCard${index}`)
+                ?? null;
+            if (!node) {
+                continue;
+            }
+            const card: CandidateCardRefs = {
                 node,
                 glow: node.getChildByName('CandidateGlow'),
-                background: node.getChildByName('CardBg')?.getComponent(Sprite) ?? null,
-                name: node.getChildByName('CardName')?.getComponent(Label) ?? null,
-                meta: node.getChildByName('CardMeta')?.getComponent(Label) ?? null,
-                stats: node.getChildByName('CardStats')?.getComponent(Label) ?? null,
-                state: node.getChildByName('CardState')?.getComponent(Label) ?? null,
+                background: node.getChildByName('CardBg')?.getComponent(Sprite)
+                    ?? null,
+                glyph: node.getChildByName('CardGlyph')?.getComponent(Label)
+                    ?? null,
+                name: node.getChildByName('CardName')?.getComponent(Label)
+                    ?? null,
+                meta: node.getChildByName('CardMeta')?.getComponent(Label)
+                    ?? null,
+                stats: node.getChildByName('CardStats')?.getComponent(Label)
+                    ?? null,
                 lock: node.getChildByName('LockIcon'),
-                partId: null as string | null,
+                partId: null,
             };
             node.on(Node.EventType.TOUCH_END, () => {
                 if (card.partId) {
@@ -203,14 +320,175 @@ export class HangarScreenPrefab extends Component implements HangarView {
             });
             this.candidateCards.push(card);
         }
+
+        const upgradeTab = this.tabContents.get('upgrade') ?? null;
+        this.upgradeLevelLabel = upgradeTab
+            ?.getChildByName('UpgradeLevelLabel')
+            ?.getComponent(Label) ?? null;
+        this.upgradePipsLabel = upgradeTab
+            ?.getChildByName('UpgradePipsLabel')
+            ?.getComponent(Label) ?? null;
+        this.upgradeNextLabel = upgradeTab
+            ?.getChildByName('UpgradeNextLabel')
+            ?.getComponent(Label) ?? null;
+        this.upgradeDeltaPositive = upgradeTab
+            ?.getChildByName('UpgradeDeltaPositive')
+            ?.getComponent(Label) ?? null;
+        this.upgradeDeltaNegative = upgradeTab
+            ?.getChildByName('UpgradeDeltaNegative')
+            ?.getComponent(Label) ?? null;
+        this.upgradeCostLabel = upgradeTab
+            ?.getChildByName('UpgradeCostLabel')
+            ?.getComponent(Label) ?? null;
+        this.upgradeReasonLabel = upgradeTab
+            ?.getChildByName('UpgradeReasonLabel')
+            ?.getComponent(Label) ?? null;
+        this.upgradeButton = upgradeTab?.getChildByName('UpgradeButton') ?? null;
+        this.upgradeButtonLabel = this.upgradeButton
+            ?.getChildByName('Label')
+            ?.getComponent(Label) ?? null;
+        this.upgradeButton?.on(Node.EventType.TOUCH_END, () => {
+            if (this.upgradeEnabled) {
+                actions.upgradeCurrentPart();
+            }
+        });
+
+        const chipsTab = this.tabContents.get('chips') ?? null;
+        this.socketRefs.length = 0;
+        for (let index = 0; index < 2; index += 1) {
+            const socket = chipsTab?.getChildByName(`Socket${index}`) ?? null;
+            if (!socket) {
+                continue;
+            }
+            this.socketRefs.push({
+                node: socket,
+                highlight: socket.getChildByName('Highlight'),
+                background: socket.getComponent(Sprite),
+                chipLabel: socket.getChildByName('SocketChip')?.getComponent(Label)
+                    ?? null,
+            });
+            socket.on(Node.EventType.TOUCH_END, () => {
+                this.selectedSocketIndex = index;
+                if (this.currentModel) {
+                    this.renderChips(this.currentModel);
+                }
+            });
+        }
+        this.removeChipButton = chipsTab?.getChildByName('RemoveChipButton') ?? null;
+        this.removeChipLabel = this.removeChipButton
+            ?.getChildByName('Label')
+            ?.getComponent(Label) ?? null;
+        this.removeChipButton?.on(Node.EventType.TOUCH_END, () => {
+            const socket = this.currentModel?.sockets[this.selectedSocketIndex];
+            if (socket?.unlocked && socket.chipId) {
+                actions.removeChip(this.selectedSocketIndex);
+            }
+        });
+        this.chipHintLabel = chipsTab
+            ?.getChildByName('ChipHintLabel')
+            ?.getComponent(Label) ?? null;
+        this.chipEmptyLabel = chipsTab
+            ?.getChildByName('ChipEmptyLabel')
+            ?.getComponent(Label) ?? null;
+        this.chipCards.length = 0;
+        for (let index = 1; index <= 6; index += 1) {
+            const node = chipsTab?.getChildByName(`ChipCard${index}`) ?? null;
+            if (!node) {
+                continue;
+            }
+            const card: ChipCardRefs = {
+                node,
+                background: node.getComponent(Sprite),
+                name: node.getChildByName('ChipName')?.getComponent(Label) ?? null,
+                value: node.getChildByName('ChipValue')?.getComponent(Label) ?? null,
+                count: node.getChildByName('ChipCount')?.getComponent(Label) ?? null,
+                chipId: null,
+            };
+            node.on(Node.EventType.TOUCH_END, () => {
+                const socket = this.currentModel?.sockets[this.selectedSocketIndex];
+                if (card.chipId && socket?.unlocked) {
+                    actions.equipChip(this.selectedSocketIndex, card.chipId);
+                }
+            });
+            this.chipCards.push(card);
+        }
     }
 
-    private renderCandidates(
-        candidates: readonly HangarCandidateViewModel[],
-    ): void {
+    private switchTab(tab: HangarTab): void {
+        this.activeTab = tab;
+        this.tabButtons.forEach((button, key) => {
+            const highlight = button.getChildByName('Highlight');
+            if (highlight) {
+                highlight.active = key === tab;
+            }
+            const label = button.getChildByName('Label')?.getComponent(Label) ?? null;
+            if (label) {
+                label.color = key === tab
+                    ? new Color(238, 247, 252, 255)
+                    : new Color(174, 198, 212, 255);
+            }
+        });
+        this.tabContents.forEach((content, key) => {
+            content.active = key === tab;
+        });
+    }
+
+    private renderSlots(model: HangarViewModel): void {
+        const summaryBySlot = new Map(
+            model.slotSummaries.map((summary) => [summary.slot, summary]),
+        );
+        const slots: HangarSlot[] = [
+            'core',
+            'upper',
+            'lower',
+            'primaryWeapon',
+            'secondaryWeapon',
+            'aux',
+        ];
+        for (const slot of slots) {
+            const refs = this.slotRefs.get(slot);
+            const summary = summaryBySlot.get(slot);
+            if (!refs || !summary) {
+                continue;
+            }
+            const selected = slot === model.activeSlot;
+            const highlight = refs.node.getChildByName('Highlight');
+            if (highlight) {
+                highlight.active = selected;
+            }
+            const title = refs.node.getChildByName('Label')?.getComponent(Label) ?? null;
+            if (title) {
+                title.color = selected
+                    ? new Color(238, 247, 252, 255)
+                    : new Color(198, 220, 232, 255);
+            }
+            this.setLabel(refs.partLabel, summary.partName);
+            this.setLabel(refs.levelLabel, `Lv.${summary.level}`);
+            this.setLabel(refs.socketLabel, summary.socketText);
+            if (refs.partLabel) {
+                refs.partLabel.color = selected
+                    ? new Color(205, 228, 232, 255)
+                    : new Color(155, 180, 198, 255);
+            }
+            if (refs.levelLabel) {
+                refs.levelLabel.color = selected
+                    ? new Color(124, 231, 255, 255)
+                    : new Color(155, 180, 198, 255);
+            }
+            if (refs.socketLabel) {
+                refs.socketLabel.color = selected
+                    ? new Color(124, 231, 255, 255)
+                    : new Color(155, 180, 198, 255);
+            }
+        }
+    }
+
+    private renderCandidates(model: HangarViewModel): void {
+        const candidates = model.candidates;
         const visibleCount = Math.min(candidates.length, this.candidateCards.length);
-        const spacing = visibleCount >= 3 ? 150 : 154;
+        const spacing = visibleCount >= 3 ? 136 : 142;
         const startX = -((visibleCount - 1) * spacing) / 2;
+        const glyph = slotGlyph(model.activeSlot);
         this.candidateCards.forEach((card, index) => {
             const candidate = candidates[index];
             const visible = index < visibleCount && Boolean(candidate);
@@ -230,19 +508,23 @@ export class HangarScreenPrefab extends Component implements HangarView {
                         ? new Color(255, 255, 255, 255)
                         : new Color(205, 224, 235, 255);
             }
+            if (card.glyph) {
+                card.glyph.string = glyph;
+                card.glyph.color = candidate.selected
+                    ? new Color(124, 231, 255, 255)
+                    : new Color(96, 168, 196, 255);
+            }
             if (card.lock) {
                 card.lock.active = !candidate.owned;
             }
             this.setLabel(card.name, candidate.name);
             this.setLabel(
                 card.meta,
-                `接口 Lv.${candidate.interfaceLevel} · `
-                + `${candidate.owned ? '已拥有' : '未拥有'}`,
+                `接口 Lv.${candidate.interfaceLevel} · ${candidate.stateLabel}`,
             );
             this.setLabel(card.stats, candidate.statsSummary);
-            this.setLabel(card.state, candidate.stateLabel);
-            if (card.state) {
-                card.state.color = !candidate.owned
+            if (card.meta) {
+                card.meta.color = !candidate.owned
                     ? new Color(145, 158, 168, 255)
                     : candidate.selected
                         ? new Color(124, 231, 255, 255)
@@ -287,6 +569,145 @@ export class HangarScreenPrefab extends Component implements HangarView {
         }
     }
 
+    private renderUpgrade(model: HangarViewModel): void {
+        this.setLabel(this.upgradeLevelLabel, `当前等级 Lv.${model.partLevel}`);
+        const pips: string[] = [];
+        for (let level = 1; level <= model.maxPartLevel; level += 1) {
+            pips.push(level <= model.partLevel ? '●' : '○');
+        }
+        this.setLabel(this.upgradePipsLabel, pips.join(' '));
+        if (model.upgradeCost) {
+            this.setLabel(this.upgradeNextLabel, `下一等级 Lv.${model.partLevel + 1}`);
+            this.setLabel(
+                this.upgradeCostLabel,
+                `金属 ${model.upgradeCost.metal}  `
+                + `校准芯片 ${model.upgradeCost.calibrationChips}  `
+                + `晶体 ${model.upgradeCost.crystal}`,
+            );
+        } else {
+            this.setLabel(this.upgradeNextLabel, '已达到最高等级');
+            this.setLabel(this.upgradeCostLabel, 'Lv.5 已满级');
+        }
+        const positive = model.upgradeComparison?.positive ?? [];
+        const negative = model.upgradeComparison?.negative ?? [];
+        if (model.upgradeCost) {
+            this.setLabel(
+                this.upgradeDeltaPositive,
+                positive.length > 0 ? `提升：${positive.join('  ')}` : '无属性变化',
+            );
+            this.setLabel(
+                this.upgradeDeltaNegative,
+                negative.length > 0 ? `代价：${negative.join('  ')}` : '',
+            );
+        } else {
+            this.setLabel(this.upgradeDeltaPositive, '');
+            this.setLabel(this.upgradeDeltaNegative, '');
+        }
+        if (this.upgradeDeltaPositive) {
+            this.upgradeDeltaPositive.color = positive.length > 0
+                ? new Color(128, 235, 172, 255)
+                : new Color(155, 180, 198, 255);
+        }
+        if (this.upgradeDeltaNegative) {
+            this.upgradeDeltaNegative.node.active = negative.length > 0;
+            this.upgradeDeltaNegative.color = new Color(255, 180, 96, 255);
+        }
+        this.setLabel(this.upgradeReasonLabel, model.upgradeReason);
+        if (this.upgradeReasonLabel) {
+            this.upgradeReasonLabel.color = model.upgradeReason.startsWith('材料不足')
+                ? new Color(255, 180, 96, 255)
+                : new Color(155, 180, 198, 255);
+        }
+        this.upgradeEnabled = Boolean(model.upgradeCost && model.upgradeAffordable);
+        this.tintButton(this.upgradeButton, this.upgradeEnabled);
+        if (this.upgradeButtonLabel) {
+            this.upgradeButtonLabel.color = this.upgradeEnabled
+                ? new Color(35, 24, 13, 255)
+                : new Color(110, 116, 120, 255);
+        }
+    }
+
+    private renderChips(model: HangarViewModel): void {
+        const selected = model.sockets[this.selectedSocketIndex] ?? null;
+        this.socketRefs.forEach((refs, index) => {
+            const socket = model.sockets[index] ?? null;
+            if (!socket) {
+                refs.node.active = false;
+                return;
+            }
+            refs.node.active = true;
+            if (refs.highlight) {
+                refs.highlight.active = index === this.selectedSocketIndex;
+            }
+            if (refs.background) {
+                refs.background.color = socket.unlocked
+                    ? new Color(255, 255, 255, 255)
+                    : new Color(140, 152, 160, 220);
+            }
+            const text = !socket.unlocked
+                ? `Lv.${socket.unlockLevel} 解锁`
+                : socket.chipId
+                    ? socket.chipName
+                    : '空槽';
+            this.setLabel(refs.chipLabel, text);
+            if (refs.chipLabel) {
+                refs.chipLabel.color = !socket.unlocked
+                    ? new Color(145, 158, 168, 255)
+                    : socket.chipId
+                        ? new Color(124, 231, 255, 255)
+                        : new Color(185, 210, 222, 255);
+            }
+        });
+        const removeEnabled = Boolean(selected?.unlocked && selected.chipId);
+        this.tintButton(this.removeChipButton, removeEnabled);
+        if (this.removeChipLabel) {
+            this.removeChipLabel.color = removeEnabled
+                ? new Color(205, 228, 232, 255)
+                : new Color(112, 124, 132, 255);
+        }
+
+        let hint = '';
+        if (!selected) {
+            hint = '请选择芯片槽';
+        } else if (!selected.unlocked) {
+            hint = `芯片槽 ${this.selectedSocketIndex === 0 ? 'A' : 'B'} 需要部件 Lv.${selected.unlockLevel} 解锁`;
+        } else if (model.chipOptions.length === 0) {
+            hint = '背包中没有适用于当前部件的芯片';
+        } else if (selected.chipId) {
+            hint = '选择下方芯片可替换当前芯片';
+        } else {
+            hint = '选择下方芯片嵌入当前芯片槽';
+        }
+        this.setLabel(this.chipHintLabel, hint);
+        if (this.chipHintLabel) {
+            this.chipHintLabel.color = selected?.unlocked
+                ? new Color(155, 180, 198, 255)
+                : new Color(255, 180, 96, 255);
+        }
+        const options = model.chipOptions;
+        const visibleCount = Math.min(options.length, this.chipCards.length);
+        this.chipCards.forEach((card, index) => {
+            const option = options[index];
+            const visible = index < visibleCount && Boolean(option);
+            card.node.active = visible;
+            card.chipId = visible && option ? option.chip.id : null;
+            if (!visible || !option) {
+                return;
+            }
+            this.setLabel(card.name, option.chip.name);
+            this.setLabel(card.value, chipValueText(option.chip));
+            this.setLabel(card.count, `×${option.count}`);
+            if (card.background) {
+                card.background.color = selected?.unlocked
+                    ? new Color(255, 255, 255, 255)
+                    : new Color(132, 144, 154, 210);
+            }
+        });
+        if (this.chipEmptyLabel) {
+            this.chipEmptyLabel.node.active = options.length === 0;
+        }
+    }
+
     private updateActionAvailability(): void {
         this.tintButton(this.saveButton, this.validationValid);
         this.tintButton(this.battleButton, this.validationValid);
@@ -298,39 +719,6 @@ export class HangarScreenPrefab extends Component implements HangarView {
             sprite.color = enabled
                 ? new Color(255, 255, 255, 255)
                 : new Color(130, 142, 152, 210);
-        }
-    }
-
-    private highlight(active: HangarSlot): void {
-        const buttons: Record<HangarSlot, Node | null> = {
-            core: this.coreButton,
-            upper: this.upperButton,
-            lower: this.lowerButton,
-            primaryWeapon: this.primaryButton,
-            secondaryWeapon: this.secondaryButton,
-            aux: this.auxButton,
-        };
-        const slots: HangarSlot[] = [
-            'core',
-            'upper',
-            'lower',
-            'primaryWeapon',
-            'secondaryWeapon',
-            'aux',
-        ];
-        for (const slot of slots) {
-            const node = buttons[slot];
-            const selected = slot === active;
-            const highlight = node?.getChildByName('Highlight');
-            if (highlight) {
-                highlight.active = selected;
-            }
-            const label = node?.getChildByName('Label')?.getComponent(Label) ?? null;
-            if (label) {
-                label.color = selected
-                    ? new Color(236, 247, 252, 255)
-                    : new Color(178, 202, 216, 255);
-            }
         }
     }
 
@@ -349,4 +737,36 @@ function statusColor(message: string): Color {
         return new Color(128, 235, 172, 255);
     }
     return new Color(155, 180, 198, 255);
+}
+
+function slotGlyph(slot: HangarSlot): string {
+    switch (slot) {
+        case 'core':
+            return '核';
+        case 'upper':
+            return '上';
+        case 'lower':
+            return '下';
+        case 'primaryWeapon':
+            return '主';
+        case 'secondaryWeapon':
+            return '副';
+        default:
+            return '辅';
+    }
+}
+
+function chipValueText(chip: ChipDefinition): string {
+    const label = chip.stat === 'firepower'
+        ? '火力'
+        : chip.stat === 'armor'
+            ? '装甲'
+            : chip.stat === 'hp'
+                ? '耐久'
+                : chip.stat === 'energyCapacity'
+                    ? '能源'
+                    : chip.stat === 'energyRegen'
+                        ? '回能'
+                        : '速度';
+    return `${label} +${chip.value}`;
 }

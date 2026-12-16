@@ -29,6 +29,7 @@ import {
     blueprintFromServer,
     playerFromServerState,
     ServerPlayerState,
+    ServerPartAction,
 } from './models/ServerModel';
 import { UiFeedback } from './views/UiFeedback';
 
@@ -54,6 +55,7 @@ export class HangarApp extends Component {
     private catalog: CatalogManager | null = null;
     private syncingBlueprint = false;
     private feedback: UiFeedback | null = null;
+    private players: PlayerManager | null = null;
 
     onLoad(): void {
         view.setDesignResolutionSize(1334, 750, ResolutionPolicy.FIXED_HEIGHT);
@@ -107,6 +109,7 @@ export class HangarApp extends Component {
         }
         const players = new PlayerManager();
         players.replace(player);
+        this.players = players;
 
         this.commanderPrefab = commanderPrefab;
 
@@ -130,6 +133,15 @@ export class HangarApp extends Component {
             selectSlot: (slot) => this.controller?.selectSlot(slot),
             selectCandidate: (partId) => this.controller?.selectCandidate(partId),
             cyclePart: (direction) => this.controller?.cyclePart(direction),
+            upgradeCurrentPart: () => {
+                void this.upgradeCurrentPart();
+            },
+            equipChip: (socketIndex, chipId) => {
+                void this.equipChip(socketIndex, chipId);
+            },
+            removeChip: (socketIndex) => {
+                void this.removeChip(socketIndex);
+            },
             save: () => {
                 void this.persistBlueprint();
             },
@@ -178,6 +190,97 @@ export class HangarApp extends Component {
             return;
         }
         void director.loadScene('WarTest');
+    }
+
+    private async upgradeCurrentPart(): Promise<void> {
+        const partId = this.controller?.activePartId;
+        if (!partId || !this.network) {
+            return;
+        }
+        this.feedback?.showLoading('正在强化', '正在提升部件等级');
+        try {
+            const result = await this.network.upgradePart(partId);
+            this.feedback?.hideLoading();
+            this.applyPartAction(result);
+            this.feedback?.toast(result.message, 'success');
+        } catch (error: unknown) {
+            this.feedback?.hideLoading();
+            this.feedback?.toast(formatHangarActionError(error), 'warning');
+            await this.reloadRemoteState();
+        }
+    }
+
+    private async equipChip(socketIndex: number, chipId: string): Promise<void> {
+        const partId = this.controller?.activePartId;
+        if (!partId || !this.network) {
+            return;
+        }
+        this.feedback?.showLoading('正在嵌入', '正在安装战术芯片');
+        try {
+            const result = await this.network.equipChip(
+                partId,
+                socketIndex,
+                chipId,
+            );
+            this.feedback?.hideLoading();
+            this.applyPartAction(result);
+            this.feedback?.toast(result.message, 'success');
+        } catch (error: unknown) {
+            this.feedback?.hideLoading();
+            this.feedback?.toast(formatHangarActionError(error), 'warning');
+            await this.reloadRemoteState();
+        }
+    }
+
+    private async removeChip(socketIndex: number): Promise<void> {
+        const partId = this.controller?.activePartId;
+        if (!partId || !this.network) {
+            return;
+        }
+        this.feedback?.showLoading('正在卸下', '正在取下战术芯片');
+        try {
+            const result = await this.network.removeChip(partId, socketIndex);
+            this.feedback?.hideLoading();
+            this.applyPartAction(result);
+            this.feedback?.toast(result.message, 'success');
+        } catch (error: unknown) {
+            this.feedback?.hideLoading();
+            this.feedback?.toast(formatHangarActionError(error), 'warning');
+            await this.reloadRemoteState();
+        }
+    }
+
+    private applyPartAction(result: ServerPartAction): void {
+        const player = this.players?.player;
+        if (player) {
+            player.wallet = {
+                metal: result.wallet.metal,
+                crystal: result.wallet.crystal,
+            };
+            player.replaceItemInventory(result.itemInventory);
+            player.replacePartGrowth(result.partLevels, result.partSockets);
+        }
+        if (this.remoteState) {
+            this.remoteState.wallet = { ...result.wallet };
+            this.remoteState.itemInventory = { ...result.itemInventory };
+            this.remoteState.partLevels = { ...result.partLevels };
+            this.remoteState.partSockets = { ...result.partSockets };
+        }
+        this.controller?.refreshView();
+    }
+
+    private async reloadRemoteState(): Promise<void> {
+        if (!this.network || !this.players) {
+            return;
+        }
+        try {
+            const state = await this.network.loadPlayerState();
+            this.remoteState = state;
+            this.players.replace(playerFromServerState(state));
+            this.controller?.refreshView();
+        } catch {
+            // Keep the current local snapshot when refresh also fails.
+        }
     }
 
     private async confirmLaunch(): Promise<void> {
@@ -292,4 +395,30 @@ function formatError(error: unknown): string {
         return error.message;
     }
     return error instanceof Error ? error.message : '未知网络错误';
+}
+
+function formatHangarActionError(error: unknown): string {
+    if (error instanceof NetworkRequestError) {
+        switch (error.code) {
+            case 'PART_LEVEL_MAX':
+                return '部件已达到最高等级';
+            case 'RESOURCE_INSUFFICIENT':
+                return '强化所需金属、晶体或校准芯片不足';
+            case 'SOCKET_LOCKED':
+                return '芯片槽尚未解锁，请先强化部件';
+            case 'CHIP_TYPE_MISMATCH':
+                return '当前部件不支持该类型芯片';
+            case 'CHIP_NOT_OWNED':
+                return '芯片库存不足';
+            case 'SOCKET_EMPTY':
+                return '芯片槽为空';
+            case 'NETWORK_TIMEOUT':
+                return '请求超时，请检查网络后重试';
+            case 'NETWORK_ERROR':
+                return '网络连接失败，请检查网络后重试';
+            default:
+                return error.message;
+        }
+    }
+    return formatError(error);
 }

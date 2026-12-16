@@ -1,4 +1,5 @@
 import { AssemblyStats, BlueprintSelection } from '../models/BlueprintModel';
+import { ChipDefinition, PartUpgradeCost } from '../models/PartGrowthModel';
 import { PartModel } from '../models/PartModel';
 
 export interface HangarCandidateViewModel {
@@ -18,6 +19,27 @@ export interface HangarComparison {
     negative: readonly string[];
 }
 
+export interface HangarSocketViewModel {
+    index: number;
+    unlockLevel: number;
+    unlocked: boolean;
+    chipId: string | null;
+    chipName: string;
+}
+
+export interface HangarChipOptionViewModel {
+    chip: ChipDefinition;
+    count: number;
+}
+
+export interface HangarSlotSummaryViewModel {
+    slot: HangarSlot;
+    label: string;
+    partName: string;
+    level: number;
+    socketText: string;
+}
+
 export interface HangarViewModel {
     blueprintName: string;
     activeSlot: HangarSlot;
@@ -28,8 +50,17 @@ export interface HangarViewModel {
     selection: BlueprintSelection;
     stats: AssemblyStats;
     availableParts: readonly PartModel[];
+    slotSummaries: readonly HangarSlotSummaryViewModel[];
     candidates: readonly HangarCandidateViewModel[];
     comparison: HangarComparison | null;
+    partLevel: number;
+    maxPartLevel: number;
+    sockets: readonly HangarSocketViewModel[];
+    chipOptions: readonly HangarChipOptionViewModel[];
+    upgradeCost: PartUpgradeCost | null;
+    upgradeAffordable: boolean;
+    upgradeReason: string;
+    upgradeComparison: HangarComparison | null;
 }
 
 export type HangarSlot =

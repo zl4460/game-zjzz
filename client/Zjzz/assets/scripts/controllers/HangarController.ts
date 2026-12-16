@@ -18,6 +18,15 @@ import {
     HangarView,
 } from '../views/HangarView';
 import { PartGrowthSnapshot } from '../models/PartGrowthModel';
+import {
+    acceptsChip,
+    CALIBRATION_CHIP_ID,
+    getChipDefinition,
+    getChipDefinitions,
+    getSocketUnlockLevel,
+    getUpgradeCost,
+    MAX_PART_LEVEL,
+} from '../managers/PartGrowthRules';
 
 const SLOT_LABELS: Record<HangarSlot, string> = {
     core: '核心',
@@ -27,6 +36,14 @@ const SLOT_LABELS: Record<HangarSlot, string> = {
     secondaryWeapon: '副武器',
     aux: '辅助',
 };
+const SLOT_ORDER: readonly HangarSlot[] = [
+    'core',
+    'upper',
+    'lower',
+    'primaryWeapon',
+    'secondaryWeapon',
+    'aux',
+];
 
 /**
  * 机库控制器。负责槽位切换、合法部件循环、属性刷新和本地保存。
@@ -48,7 +65,15 @@ export class HangarController {
         return this.blueprint;
     }
 
+    get activePartId(): string | null {
+        return this.blueprint.selection[this.activeSlot];
+    }
+
     initialize(): void {
+        this.refresh();
+    }
+
+    refreshView(): void {
         this.refresh();
     }
 
@@ -138,6 +163,102 @@ export class HangarController {
         const options = this.optionsForSlot(this.activeSlot);
         const selectedId = this.blueprint.selection[this.activeSlot];
         const currentStats = this.blueprint.authoritativeStats ?? validation.stats;
+        const selectedPart = this.catalog.get(selectedId ?? '') ?? null;
+        const partLevel = selectedId && player
+            ? player.partLevel(selectedId)
+            : 1;
+        const sockets = [0, 1].map((index) => {
+            const unlockLevel = getSocketUnlockLevel(index);
+            const chipId = selectedId && player
+                ? player.chipAt(selectedId, index)
+                : null;
+            const chip = getChipDefinition(chipId);
+            return {
+                index,
+                unlockLevel,
+                unlocked: Boolean(selectedId) && partLevel >= unlockLevel,
+                chipId,
+                chipName: chip?.name ?? '',
+            };
+        });
+        const chipOptions = selectedPart
+            ? getChipDefinitions()
+                .filter((chip) => acceptsChip(selectedPart, chip))
+                .map((chip) => ({
+                    chip,
+                    count: player?.itemQuantity(chip.id) ?? 0,
+                }))
+                .filter((option) => option.count > 0)
+            : [];
+        const upgradeCost = partLevel < MAX_PART_LEVEL
+            ? getUpgradeCost(partLevel + 1)
+            : null;
+        let upgradeAffordable = false;
+        let upgradeReason = '';
+        if (!selectedPart) {
+            upgradeReason = '未选择部件';
+        } else if (!upgradeCost) {
+            upgradeReason = '已满级';
+        } else {
+            const metal = player?.wallet.metal ?? 0;
+            const crystal = player?.wallet.crystal ?? 0;
+            const chips = player?.itemQuantity(CALIBRATION_CHIP_ID) ?? 0;
+            const missing: string[] = [];
+            if (metal < upgradeCost.metal) {
+                missing.push(`金属 ${metal}/${upgradeCost.metal}`);
+            }
+            if (crystal < upgradeCost.crystal) {
+                missing.push(`晶体 ${crystal}/${upgradeCost.crystal}`);
+            }
+            if (chips < upgradeCost.calibrationChips) {
+                missing.push(`校准芯片 ${chips}/${upgradeCost.calibrationChips}`);
+            }
+            upgradeAffordable = missing.length === 0;
+            upgradeReason = missing.length > 0
+                ? `材料不足：${missing.join(' · ')}`
+                : '';
+        }
+        let upgradeComparison: HangarComparison | null = null;
+        if (selectedId && selectedPart && upgradeCost) {
+            const upgradedGrowth: PartGrowthSnapshot = {
+                partLevels: {
+                    ...(growth?.partLevels ?? {}),
+                    [selectedId]: partLevel + 1,
+                },
+                partSockets: growth?.partSockets ?? {},
+            };
+            const upgradedValidation = this.assembly.validate(
+                this.blueprint,
+                player?.ownedPartIds,
+                upgradedGrowth,
+            );
+            upgradeComparison = makeComparison(
+                validation.stats,
+                upgradedValidation.stats,
+                `Lv.${partLevel}`,
+            );
+        }
+        const slotSummaries = SLOT_ORDER.map((slot) => {
+            const partId = this.blueprint.selection[slot];
+            const part = this.catalog.get(partId ?? '') ?? null;
+            const level = partId && player ? player.partLevel(partId) : 1;
+            let socketText = '';
+            for (const index of [0, 1]) {
+                const unlockLevel = getSocketUnlockLevel(index);
+                if (!partId || level < unlockLevel) {
+                    socketText += '·';
+                } else {
+                    socketText += player?.chipAt(partId, index) ? '◆' : '○';
+                }
+            }
+            return {
+                slot,
+                label: SLOT_LABELS[slot],
+                partName: part?.name ?? '未选择',
+                level,
+                socketText,
+            };
+        });
         const candidates = options.map((part): HangarCandidateViewModel => {
             const candidateBlueprint = this.blueprint.clone();
             candidateBlueprint.selection[this.activeSlot] = part.id;
@@ -180,8 +301,17 @@ export class HangarController {
             selection: { ...this.blueprint.selection },
             stats: currentStats,
             availableParts: options,
+            slotSummaries,
             candidates,
             comparison: this.lastComparison,
+            partLevel,
+            maxPartLevel: MAX_PART_LEVEL,
+            sockets,
+            chipOptions,
+            upgradeCost,
+            upgradeAffordable,
+            upgradeReason,
+            upgradeComparison,
         });
         this.view.showValidation(validation.errors);
     }
