@@ -78,6 +78,12 @@ try {
     );
     controller.initialize();
     assert.equal(renders.at(-1).stats.hp, 369);
+    assert.equal(renders.at(-1).candidates.length, 2);
+    assert.equal(
+        renders.at(-1).candidates.find((candidate) => candidate.selected)?.id,
+        'core-r2',
+    );
+    assert.equal(renders.at(-1).comparison, null);
     assert.equal(controller.save(), true);
     assert.ok(storage.getItem('zjzz.blueprint.v1'));
 
@@ -85,6 +91,12 @@ try {
     controller.cyclePart(1);
     assert.equal(controller.currentBlueprint.selection.lower, 'lower-hover');
     assert.ok(renders.at(-1).errors.some((error) => error.includes('超载')));
+    assert.equal(
+        renders.at(-1).candidates.find((candidate) => candidate.selected)?.id,
+        'lower-hover',
+    );
+    assert.ok(renders.at(-1).comparison.positive.length > 0);
+    assert.ok(renders.at(-1).comparison.negative.length > 0);
     assert.equal(controller.save(), false);
     controller.cyclePart(1);
     assert.equal(controller.currentBlueprint.selection.lower, 'lower-track');
@@ -96,6 +108,14 @@ try {
     assert.equal(restored.selection.lower, 'lower-track');
     assert.equal(restored.selection.primaryWeapon, 'weapon-cannon');
     assert.ok(statuses.includes('蓝图已保存到本地'));
+
+    controller.selectSlot('core');
+    controller.selectCandidate('core-r1');
+    assert.equal(controller.currentBlueprint.selection.core, 'core-r1');
+    assert.equal(controller.isValid(), true);
+    controller.selectCandidate('core-r2');
+    assert.equal(controller.currentBlueprint.selection.core, 'core-r2');
+    assert.equal(controller.isValid(), true);
     console.log('机库槽位切换、属性刷新、非法拦截和本地蓝图保存校验通过');
 } finally {
     rmSync(output, { recursive: true, force: true });

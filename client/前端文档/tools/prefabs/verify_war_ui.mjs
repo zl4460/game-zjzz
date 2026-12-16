@@ -375,6 +375,45 @@ for (const property of [
 ]) {
     assert.ok(hangarBinding?.[property], `HangarUI 未绑定 ${property}`);
 }
+const hangarNodes = new Set(
+    hangar
+        .filter((object) => object.__type__ === 'cc.Node')
+        .map((object) => object._name),
+);
+for (const nodeName of [
+    'PreviewAnchor',
+    'PreviewGlow',
+    'HeaderPanel',
+    'DetailPanel',
+    'CandidateRow',
+    'CandidateCard1',
+    'CandidateCard2',
+    'CandidateCard3',
+    'DeltaPositiveLabel',
+    'DeltaNegativeLabel',
+    'ValidationLabel',
+    'SlotRow',
+    'SaveButton',
+    'BattleButton',
+    'MainButton',
+]) {
+    assert.ok(hangarNodes.has(nodeName), `HangarUI 缺少节点 ${nodeName}`);
+}
+const hangarUiCode = await readFile(
+    path.join(clientRoot, 'assets/scripts/views/prefabs/HangarScreenPrefab.ts'),
+    'utf8',
+);
+const hangarAppCode = await readFile(
+    path.join(clientRoot, 'assets/scripts/HangarApp.ts'),
+    'utf8',
+);
+assert.match(hangarUiCode, /renderCandidates/);
+assert.match(hangarUiCode, /renderComparison/);
+assert.match(hangarUiCode, /selectCandidate/);
+assert.match(hangarUiCode, /updateActionAvailability/);
+assert.match(hangarAppCode, /confirmLaunch/);
+assert.match(hangarAppCode, /showConfirm/);
+assert.match(hangarAppCode, /selectCandidate/);
 
 const mainUi = JSON.parse(await readFile(
     path.join(prefabRoot, 'MainUI/MainUI.prefab'),

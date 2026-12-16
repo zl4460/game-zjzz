@@ -1,6 +1,23 @@
 import { AssemblyStats, BlueprintSelection } from '../models/BlueprintModel';
 import { PartModel } from '../models/PartModel';
 
+export interface HangarCandidateViewModel {
+    id: string;
+    name: string;
+    owned: boolean;
+    selected: boolean;
+    valid: boolean;
+    interfaceLevel: number;
+    statsSummary: string;
+    stateLabel: string;
+}
+
+export interface HangarComparison {
+    previousPartName: string;
+    positive: readonly string[];
+    negative: readonly string[];
+}
+
 export interface HangarViewModel {
     blueprintName: string;
     activeSlot: HangarSlot;
@@ -11,6 +28,8 @@ export interface HangarViewModel {
     selection: BlueprintSelection;
     stats: AssemblyStats;
     availableParts: readonly PartModel[];
+    candidates: readonly HangarCandidateViewModel[];
+    comparison: HangarComparison | null;
 }
 
 export type HangarSlot =

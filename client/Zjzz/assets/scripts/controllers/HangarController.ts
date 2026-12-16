@@ -1,4 +1,5 @@
 import {
+    AssemblyStats,
     BlueprintSelection,
     MechBlueprintModel,
 } from '../models/BlueprintModel';
@@ -11,6 +12,8 @@ import { BlueprintStore } from '../managers/BlueprintStore';
 import { CatalogManager } from '../managers/CatalogManager';
 import { PlayerManager } from '../managers/PlayerManager';
 import {
+    HangarCandidateViewModel,
+    HangarComparison,
     HangarSlot,
     HangarView,
 } from '../views/HangarView';
@@ -29,6 +32,7 @@ const SLOT_LABELS: Record<HangarSlot, string> = {
  */
 export class HangarController {
     private activeSlot: HangarSlot = 'core';
+    private lastComparison: HangarComparison | null = null;
 
     constructor(
         private readonly catalog: CatalogManager,
@@ -49,6 +53,7 @@ export class HangarController {
 
     selectSlot(slot: HangarSlot): void {
         this.activeSlot = slot;
+        this.lastComparison = null;
         this.refresh();
     }
 
@@ -66,9 +71,40 @@ export class HangarController {
     }
 
     selectPart(slot: HangarSlot, partId: string | null): void {
+        const ownedIds = this.players.player?.ownedPartIds;
+        const previousValidation = this.assembly.validate(
+            this.blueprint,
+            ownedIds,
+        );
+        const previousId = this.blueprint.selection[slot];
         this.blueprint.selection[slot] = partId;
         this.blueprint.authoritativeStats = null;
+        const nextValidation = this.assembly.validate(
+            this.blueprint,
+            ownedIds,
+        );
+        this.lastComparison = makeComparison(
+            previousValidation.stats,
+            nextValidation.stats,
+            this.catalog.get(previousId ?? '')?.name ?? '原配置',
+        );
         this.refresh();
+    }
+
+    selectCandidate(partId: string): void {
+        const ownedIds = this.players.player?.ownedPartIds;
+        if (ownedIds && !ownedIds.has(partId)) {
+            this.view.showSaveStatus('该部件尚未拥有，无法装配');
+            return;
+        }
+        this.selectPart(this.activeSlot, partId);
+    }
+
+    isValid(): boolean {
+        return this.assembly.validate(
+            this.blueprint,
+            this.players.player?.ownedPartIds,
+        ).valid;
     }
 
     save(): boolean {
@@ -93,6 +129,35 @@ export class HangarController {
         );
         const options = this.optionsForSlot(this.activeSlot);
         const selectedId = this.blueprint.selection[this.activeSlot];
+        const currentStats = this.blueprint.authoritativeStats ?? validation.stats;
+        const candidates = options.map((part): HangarCandidateViewModel => {
+            const candidateBlueprint = this.blueprint.clone();
+            candidateBlueprint.selection[this.activeSlot] = part.id;
+            candidateBlueprint.authoritativeStats = null;
+            const candidateValidation = this.assembly.validate(
+                candidateBlueprint,
+                player?.ownedPartIds,
+            );
+            const owned = !player?.ownedPartIds
+                || player.ownedPartIds.has(part.id);
+            const selected = part.id === selectedId;
+            return {
+                id: part.id,
+                name: part.name,
+                owned,
+                selected,
+                valid: owned && candidateValidation.valid,
+                interfaceLevel: part.interfaceLevel,
+                statsSummary: summarizePart(part),
+                stateLabel: !owned
+                    ? '未拥有'
+                    : selected
+                        ? '已装备'
+                        : candidateValidation.valid
+                            ? '可装配'
+                            : '装配冲突',
+            };
+        });
         this.view.render({
             blueprintName: this.blueprint.name,
             activeSlot: this.activeSlot,
@@ -104,8 +169,10 @@ export class HangarController {
             ),
             candidateCount: options.length,
             selection: { ...this.blueprint.selection },
-            stats: this.blueprint.authoritativeStats ?? validation.stats,
+            stats: currentStats,
             availableParts: options,
+            candidates,
+            comparison: this.lastComparison,
         });
         this.view.showValidation(validation.errors);
     }
@@ -127,5 +194,56 @@ export class HangarController {
             return candidates.filter((part) => part.weaponType === 'SECONDARY');
         }
         return candidates;
+    }
+}
+
+const METRIC_CONFIG: Record<
+    keyof AssemblyStats,
+    { label: string; lowerBetter: boolean; decimals: number }
+> = {
+    hp: { label: '耐久', lowerBetter: false, decimals: 0 },
+    armor: { label: '装甲', lowerBetter: false, decimals: 0 },
+    mass: { label: '重量', lowerBetter: true, decimals: 0 },
+    speed: { label: '速度', lowerBetter: false, decimals: 1 },
+    firepower: { label: '火力', lowerBetter: false, decimals: 0 },
+    energyCapacity: { label: '能源上限', lowerBetter: false, decimals: 0 },
+    energyDemand: { label: '能耗', lowerBetter: true, decimals: 0 },
+};
+
+function makeComparison(
+    before: AssemblyStats,
+    after: AssemblyStats,
+    previousPartName: string,
+): HangarComparison {
+    const positive: string[] = [];
+    const negative: string[] = [];
+    for (const key of Object.keys(METRIC_CONFIG) as Array<keyof AssemblyStats>) {
+        const delta = after[key] - before[key];
+        if (Math.abs(delta) < 0.0001) {
+            continue;
+        }
+        const config = METRIC_CONFIG[key];
+        const beneficial = config.lowerBetter ? delta < 0 : delta > 0;
+        const magnitude = config.decimals > 0
+            ? Math.abs(delta).toFixed(config.decimals)
+            : String(Math.abs(Math.round(delta)));
+        const text = `${config.label} ${delta > 0 ? '+' : '-'}${magnitude}`;
+        (beneficial ? positive : negative).push(text);
+    }
+    return { previousPartName, positive, negative };
+}
+
+function summarizePart(part: PartModel): string {
+    switch (part.category) {
+        case 'CORE':
+            return `能源 ${part.energyCapacity} · 回能 ${part.energyRegen}`;
+        case 'UPPER':
+            return `耐久 ${part.hp} · 装甲 ${part.armor}`;
+        case 'LOWER':
+            return `载重 ${part.carryCapacity} · 速度 ${part.speed.toFixed(1)}`;
+        case 'WEAPON':
+            return `火力 ${part.firepower} · 能耗 ${part.energyDemand}`;
+        default:
+            return `耐久 ${part.hp} · 能耗 ${part.energyDemand}`;
     }
 }
