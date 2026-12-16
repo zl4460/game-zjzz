@@ -14,6 +14,8 @@ import {
     BattlePoint,
 } from '../../models/BattleUnitModel';
 import { BlueprintSelection } from '../../models/BlueprintModel';
+import { GrowthSlot } from '../../models/PartGrowthModel';
+import { PartAssemblyView } from '../PartAssemblyView';
 import { TrimmedSpriteLayout } from './TrimmedSpriteLayout';
 
 const { ccclass, property } = _decorator;
@@ -89,8 +91,10 @@ export class BattleCommanderPrefab extends Component {
     healthBar: ProgressBar | null = null;
 
     private facing = 1;
+    private fallbackVariant: 'enemy0' | 'enemy1' = 'enemy0';
     private upperAppearanceScale = 1;
     private lowerAppearanceScale = 1;
+    private readonly partAssemblyView = new PartAssemblyView();
     private readonly trimmedLayout = new TrimmedSpriteLayout();
     private readonly moduleCenters = new Map<Node, BattlePoint>();
     private readonly weaponPivotCenters = new Map<Node, BattlePoint>();
@@ -125,6 +129,7 @@ export class BattleCommanderPrefab extends Component {
 
     setFaction(faction: BattleFaction): void {
         const player = faction === 'PLAYER';
+        this.fallbackVariant = player ? 'enemy0' : 'enemy1';
         this.setModuleFrames(player
             ? {
                 lower: this.playerLowerFrame ?? undefined,
@@ -183,6 +188,7 @@ export class BattleCommanderPrefab extends Component {
     }
 
     applyPartAppearance(selection: BlueprintSelection): void {
+        this.applyPartAssemblyOrder(selection);
         this.lowerSprite && (this.lowerSprite.color = selection.lower === 'lower-hover'
             ? new Color(105, 218, 240, 255)
             : new Color(174, 190, 201, 255));
@@ -202,6 +208,25 @@ export class BattleCommanderPrefab extends Component {
         this.upperAppearanceScale = selection.upper === 'upper-heavy' ? 1.06 : 0.97;
         this.lowerAppearanceScale = selection.lower === 'lower-hover' ? 0.94 : 1;
         this.applyModuleScales();
+    }
+
+    private applyPartAssemblyOrder(selection: BlueprintSelection): void {
+        const plan = this.partAssemblyView.resolve(
+            selection,
+            this.facing < 0 ? -1 : 1,
+            this.fallbackVariant,
+        );
+        const nodes: Record<GrowthSlot, Node | null> = {
+            lower: this.lowerSprite?.node ?? null,
+            upper: this.upperSprite?.node ?? null,
+            core: this.coreSprite?.node ?? null,
+            primaryWeapon: this.primaryPivot,
+            secondaryWeapon: this.secondaryPivot,
+            aux: this.auxSprite?.node ?? null,
+        };
+        for (const module of plan.modules) {
+            nodes[module.slot]?.setSiblingIndex(module.zIndex / 10);
+        }
     }
 
     setHealth(ratio: number): void {

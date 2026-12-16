@@ -3,7 +3,11 @@ import {
     PartCategory,
     PartModel,
 } from '../models/PartModel';
-import { ConfigValidator } from '../utils/ConfigValidator';
+import {
+    ConfigValidationError,
+    ConfigValidator,
+} from '../utils/ConfigValidator';
+import { validatePartAssemblyCatalog } from './PartAssemblyCatalog';
 
 /**
  * 部件定义目录管理器。
@@ -26,6 +30,10 @@ export class CatalogManager {
         const next = new Map<string, PartModel>();
         for (const definition of validated.parts) {
             next.set(definition.id, new PartModel(definition));
+        }
+        const assemblyIssues = validatePartAssemblyCatalog([...next.values()]);
+        if (assemblyIssues.length > 0) {
+            throw new ConfigValidationError(assemblyIssues);
         }
         this.parts.clear();
         for (const [id, part] of next) {
