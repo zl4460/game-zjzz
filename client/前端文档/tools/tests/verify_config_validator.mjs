@@ -38,7 +38,20 @@ try {
         'utf8',
     ));
 
-    assert.equal(ConfigValidator.validatePartCatalog(catalog).parts.length, 10);
+    assert.equal(ConfigValidator.validatePartCatalog(catalog).parts.length, 26);
+    const runtimeCatalog = JSON.parse(readFileSync(
+        path.join(projectRoot, 'assets/resources/config/parts.p0.json'),
+        'utf8',
+    ));
+    const serverCatalog = JSON.parse(readFileSync(
+        path.resolve(
+            projectRoot,
+            '../../server/ZjzzServer/src/main/resources/content/parts.p0.json',
+        ),
+        'utf8',
+    ));
+    assert.deepEqual(runtimeCatalog, catalog, '运行资源与客户端部件目录必须一致');
+    assert.deepEqual(serverCatalog, catalog, '服务端部件目录必须与客户端一致');
 
     const duplicate = structuredClone(catalog);
     duplicate.parts[1].id = duplicate.parts[0].id;

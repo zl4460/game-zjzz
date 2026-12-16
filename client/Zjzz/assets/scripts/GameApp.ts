@@ -17,6 +17,7 @@ import { PlayerCommanderLoadout } from './managers/UnitManager';
 import { BlueprintStore } from './managers/BlueprintStore';
 import { CatalogManager } from './managers/CatalogManager';
 import { AssemblyManager } from './managers/AssemblyManager';
+import type { PartGrowthSnapshot } from './models/PartGrowthModel';
 import { PartCatalogJson } from './models/PartModel';
 import {
     LoadedMission,
@@ -114,11 +115,22 @@ export class GameApp extends Component {
                 console.warn('[WarTest] 服务端状态不可用，继续使用本地战斗', error);
                 remoteState = null;
             }
-            const validation = new AssemblyManager(catalog).validate(blueprint);
+            const growth: PartGrowthSnapshot | undefined = remoteState
+                ? {
+                    partLevels: { ...(remoteState.partLevels ?? {}) },
+                    partSockets: { ...(remoteState.partSockets ?? {}) },
+                }
+                : undefined;
+            const validation = new AssemblyManager(catalog).validate(
+                blueprint,
+                undefined,
+                growth,
+            );
             if (!validation.valid) {
                 console.warn('[WarTest] 本地蓝图无效，使用默认配置', validation.errors);
                 return this.createRuntime(loadedMission);
             }
+            const baseStats = blueprint.authoritativeStats ?? validation.stats;
             if (
                 remoteState
                 && blueprint.id !== null
@@ -148,13 +160,13 @@ export class GameApp extends Component {
             return this.createRuntime(loadedMission, {
                 selection: blueprint.selection,
                 stats: {
-                    ...validation.stats,
-                    hp: Math.round(validation.stats.hp * hullRatio * levelBonus),
-                    armor: Math.round(validation.stats.armor * levelBonus),
+                    ...baseStats,
+                    hp: Math.round(baseStats.hp * hullRatio * levelBonus),
+                    armor: Math.round(baseStats.armor * levelBonus),
                     firepower: Math.round(
-                        validation.stats.firepower * levelBonus,
+                        baseStats.firepower * levelBonus,
                     ),
-                    speed: validation.stats.speed * (0.94 + hullRatio * 0.06),
+                    speed: baseStats.speed * (0.94 + hullRatio * 0.06),
                 },
             });
         } catch (error) {

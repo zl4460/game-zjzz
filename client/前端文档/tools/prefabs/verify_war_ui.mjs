@@ -370,7 +370,6 @@ for (const property of [
     'previousButton',
     'nextButton',
     'saveButton',
-    'battleButton',
     'mainButton',
 ]) {
     assert.ok(hangarBinding?.[property], `HangarUI 未绑定 ${property}`);
@@ -416,16 +415,64 @@ for (const nodeName of [
     'RemoveChipButton',
     'ChipCard1',
     'ChipCard6',
+    'ChipPreviousButton',
+    'ChipPageLabel',
+    'ChipNextButton',
     'ValidationLabel',
     'StatusLabel',
     'BottomBar',
     'SaveButton',
-    'BattleButton',
     'MainButton',
 ]) {
     assert.ok(hangarNodes.has(nodeName), `HangarUI 缺少节点 ${nodeName}`);
 }
 assert.equal(hangarNodes.has('Background'), false, '机库不应再使用背景图节点');
+assert.equal(hangarNodes.has('BattleButton'), false, '机库不得保留战斗入口');
+const hangarNode = (name) => hangar.find(
+    (object) => object.__type__ === 'cc.Node' && object._name === name,
+);
+const hangarTransform = (name) => {
+    const node = hangarNode(name);
+    return hangar.find(
+        (object) => object.__type__ === 'cc.UITransform'
+            && object.node?.__id__ === hangar.indexOf(node),
+    );
+};
+assert.equal(hangarTransform('TopBar')._contentSize.width, 1302);
+assert.equal(hangarTransform('BottomBar')._contentSize.width, 1302);
+assert.equal(hangarNode('TopBar')._lpos.y, 336);
+assert.equal(hangarNode('BottomBar')._lpos.y, -336);
+assert.equal(hangarNode('LeftColumn')._lpos.x, -541);
+assert.equal(hangarNode('PreviewPanel')._lpos.x, -125);
+assert.equal(hangarNode('RightPanel')._lpos.x, 416);
+for (const buttonName of [
+    'CoreButton',
+    'UpperButton',
+    'LowerButton',
+    'PrimaryButton',
+    'SecondaryButton',
+    'AuxButton',
+]) {
+    const button = hangarNode(buttonName);
+    const buttonTransform = hangarTransform(buttonName);
+    for (const labelName of ['Label', 'PartLabel', 'LevelLabel', 'SocketLabel']) {
+        const child = button._children
+            .map((reference) => hangar[reference.__id__])
+            .find((node) => node._name === labelName);
+        assert.ok(child, `${buttonName} 缺少 ${labelName}`);
+        const childTransform = hangar.find(
+            (object) => object.__type__ === 'cc.UITransform'
+                && object.node?.__id__ === hangar.indexOf(child),
+        );
+        const left = child._lpos.x - childTransform._contentSize.width / 2;
+        const right = child._lpos.x + childTransform._contentSize.width / 2;
+        assert.ok(
+            left >= -buttonTransform._contentSize.width / 2
+                && right <= buttonTransform._contentSize.width / 2,
+            `${buttonName}/${labelName} 超出按钮左右边界`,
+        );
+    }
+}
 const hangarUiCode = await readFile(
     path.join(clientRoot, 'assets/scripts/views/prefabs/HangarScreenPrefab.ts'),
     'utf8',
@@ -441,8 +488,19 @@ assert.match(hangarUiCode, /updateActionAvailability/);
 assert.match(hangarUiCode, /switchTab/);
 assert.match(hangarUiCode, /renderUpgrade/);
 assert.match(hangarUiCode, /renderChips/);
-assert.match(hangarAppCode, /confirmLaunch/);
-assert.match(hangarAppCode, /showConfirm/);
+assert.match(hangarUiCode, /changeChipPage/);
+assert.doesNotMatch(
+    hangarUiCode,
+    /battleButton|actions\.launch/,
+    '机库界面不得绑定战斗按钮',
+);
+assert.doesNotMatch(
+    hangarAppCode,
+    /confirmLaunch|launchBattle|loadScene\('WarTest'\)/,
+    '机库不得直接进入战斗，只能返回主城出击',
+);
+assert.match(hangarAppCode, /returnToMain/);
+assert.match(hangarAppCode, /persistBlueprint/);
 assert.match(hangarAppCode, /selectCandidate/);
 assert.match(hangarAppCode, /upgradeCurrentPart/);
 assert.match(hangarAppCode, /equipChip/);
@@ -766,6 +824,16 @@ const gameApp = await readFile(
     'utf8',
 );
 assert.match(gameApp, /ResolutionPolicy\.FIXED_HEIGHT/);
+assert.match(
+    gameApp,
+    /validate\(\s*blueprint,\s*undefined,\s*growth,?\s*\)/s,
+    '战斗场景必须按部件等级与芯片重算属性',
+);
+assert.match(
+    gameApp,
+    /blueprint\.authoritativeStats \?\? validation\.stats/,
+    '战斗场景应优先使用服务端权威属性',
+);
 
 const projectSettings = JSON.parse(
     await readFile(

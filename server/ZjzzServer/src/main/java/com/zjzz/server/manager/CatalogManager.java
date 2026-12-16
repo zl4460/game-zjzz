@@ -1,6 +1,8 @@
 package com.zjzz.server.manager;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zjzz.server.model.ItemCatalog;
+import com.zjzz.server.model.ItemDefinition;
 import com.zjzz.server.model.PartCatalog;
 import com.zjzz.server.model.PartDefinition;
 import org.springframework.core.io.ClassPathResource;
@@ -19,7 +21,9 @@ import java.util.Map;
 public class CatalogManager {
 
     private final PartCatalog catalog;
+    private final ItemCatalog itemCatalog;
     private final Map<String, PartDefinition> partsById = new LinkedHashMap<>();
+    private final Map<String, ItemDefinition> itemsById = new LinkedHashMap<>();
 
     public CatalogManager(ObjectMapper objectMapper) {
         ClassPathResource resource = new ClassPathResource("content/parts.p0.json");
@@ -28,10 +32,27 @@ public class CatalogManager {
         } catch (IOException error) {
             throw new IllegalStateException("无法加载部件目录", error);
         }
+        ClassPathResource itemResource = new ClassPathResource(
+                "content/items.p0.json"
+        );
+        try (InputStream input = itemResource.getInputStream()) {
+            this.itemCatalog = objectMapper.readValue(input, ItemCatalog.class);
+        } catch (IOException error) {
+            throw new IllegalStateException("无法加载物品目录", error);
+        }
         for (PartDefinition part : catalog.getParts()) {
             PartDefinition previous = partsById.put(part.getId(), part);
             if (previous != null) {
                 throw new IllegalStateException("部件 ID 重复：" + part.getId());
+            }
+        }
+        for (ItemDefinition item : itemCatalog.getItems()) {
+            if (item.getId() == null || item.getId().trim().isEmpty()) {
+                throw new IllegalStateException("物品定义缺少 ID");
+            }
+            ItemDefinition previous = itemsById.put(item.getId(), item);
+            if (previous != null) {
+                throw new IllegalStateException("物品 ID 重复：" + item.getId());
             }
         }
     }
@@ -40,7 +61,15 @@ public class CatalogManager {
         return catalog;
     }
 
+    public ItemCatalog itemCatalog() {
+        return itemCatalog;
+    }
+
     public PartDefinition find(String partId) {
         return partId == null ? null : partsById.get(partId);
+    }
+
+    public ItemDefinition findItem(String itemId) {
+        return itemId == null ? null : itemsById.get(itemId);
     }
 }

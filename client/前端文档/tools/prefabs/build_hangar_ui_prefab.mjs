@@ -183,20 +183,20 @@ addNode(root, 'BaseFill', {
 });
 
 const topBar = addNode(root, 'TopBar', {
-    size: [1290, 62],
-    position: [0, 332],
+    size: [1302, 54],
+    position: [0, 336],
 });
 addNode(topBar, 'TopFill', {
-    size: [1290, 62],
+    size: [1302, 54],
     sprite: { frame: assets.panelFill, sliced: true },
 });
 addNode(topBar, 'TopFrame', {
-    size: [1290, 62],
+    size: [1302, 54],
     sprite: { frame: assets.panelFrame, sliced: true },
 });
 addNode(topBar, 'TitleLabel', {
     size: [300, 34],
-    position: [-460, 0],
+    position: [-485, 0],
     label: {
         text: '机库 / 装配中心',
         fontSize: 22,
@@ -205,8 +205,8 @@ addNode(topBar, 'TitleLabel', {
     },
 });
 addNode(topBar, 'BlueprintLabel', {
-    size: [500, 28],
-    position: [355, 0],
+    size: [560, 28],
+    position: [350, 0],
     label: {
         text: 'P0 标准主机甲',
         fontSize: 15,
@@ -228,8 +228,8 @@ addNode(leftColumn, 'LeftFrame', {
     sprite: { frame: assets.missionFrame, sliced: true },
 });
 addNode(leftColumn, 'ColumnTitle', {
-    size: [180, 26],
-    position: [-4, 268],
+    size: [188, 26],
+    position: [0, 268],
     label: {
         text: '机体部位',
         fontSize: 17,
@@ -257,8 +257,8 @@ for (const [name, text, y] of [
         sprite: { frame: assets.tabSelected, sliced: true },
     });
     addNode(button, 'Label', {
-        size: [122, 22],
-        position: [-78, 18],
+        size: [80, 22],
+        position: [-44, 18],
         label: {
             text,
             fontSize: 14,
@@ -267,8 +267,8 @@ for (const [name, text, y] of [
         },
     });
     addNode(button, 'PartLabel', {
-        size: [132, 20],
-        position: [-78, -9],
+        size: [126, 20],
+        position: [-21, -9],
         label: {
             text: '未选择',
             fontSize: 11,
@@ -278,7 +278,7 @@ for (const [name, text, y] of [
         },
     });
     addNode(button, 'LevelLabel', {
-        size: [50, 18],
+        size: [44, 18],
         position: [64, 19],
         label: {
             text: 'Lv.1',
@@ -288,8 +288,8 @@ for (const [name, text, y] of [
         },
     });
     addNode(button, 'SocketLabel', {
-        size: [52, 16],
-        position: [64, -10],
+        size: [36, 16],
+        position: [66, -10],
         label: {
             text: '○○',
             fontSize: 10,
@@ -348,7 +348,7 @@ addNode(previewPanel, 'PreviewHint', {
     size: [420, 20],
     position: [0, -274],
     label: {
-        text: '部件等级与芯片随部件保存',
+        text: '部件等级与芯片已计入出击属性',
         fontSize: 11,
         color: color(155, 180, 198),
     },
@@ -368,7 +368,7 @@ addNode(rightPanel, 'RightFrame', {
 });
 addNode(rightPanel, 'SlotLabel', {
     size: [420, 24],
-    position: [-4, 276],
+    position: [0, 276],
     label: {
         text: '当前槽位：核心',
         fontSize: 14,
@@ -377,8 +377,8 @@ addNode(rightPanel, 'SlotLabel', {
     },
 });
 addNode(rightPanel, 'PartLabel', {
-    size: [420, 34],
-    position: [-4, 242],
+    size: [420, 30],
+    position: [0, 246],
     label: {
         text: 'R2 高功率反应堆',
         fontSize: 22,
@@ -388,8 +388,8 @@ addNode(rightPanel, 'PartLabel', {
     },
 });
 addNode(rightPanel, 'StatsLabel', {
-    size: [420, 50],
-    position: [-4, 202],
+    size: [420, 48],
+    position: [0, 198],
     label: {
         text: '耐久 430  装甲 34  重量 142\n速度 3.2  火力 82\n能源 32/65  回能 6',
         fontSize: 11,
@@ -443,7 +443,7 @@ addNode(partsTab, 'CandidateLabel', {
 });
 const candidateRow = addNode(partsTab, 'CandidateRow', {
     size: [420, 112],
-    position: [0, 66],
+    position: [0, 62],
 });
 for (let index = 1; index <= 3; index += 1) {
     const card = addNode(candidateRow, `CandidateCard${index}`, {
@@ -515,7 +515,7 @@ for (let index = 1; index <= 3; index += 1) {
 }
 addNode(partsTab, 'DeltaPositiveLabel', {
     size: [420, 22],
-    position: [0, -6],
+    position: [0, -12],
     label: {
         text: '切换部件后显示属性变化',
         fontSize: 13,
@@ -525,7 +525,7 @@ addNode(partsTab, 'DeltaPositiveLabel', {
 });
 addNode(partsTab, 'DeltaNegativeLabel', {
     size: [420, 22],
-    position: [0, -30],
+    position: [0, -38],
     label: {
         text: '',
         fontSize: 13,
@@ -535,7 +535,7 @@ addNode(partsTab, 'DeltaNegativeLabel', {
 });
 addNode(partsTab, 'PartsHint', {
     size: [420, 20],
-    position: [0, -70],
+    position: [0, -76],
     label: {
         text: '点击卡片替换当前部件',
         fontSize: 11,
@@ -643,18 +643,18 @@ for (const [name, labelText, x] of [
     ['Socket1', '芯片槽 B', 104],
 ]) {
     const socket = addNode(chipsTab, name, {
-        size: [172, 72],
-        position: [x, 96],
+        size: [172, 68],
+        position: [x, 104],
         sprite: { frame: assets.cardNormal, sliced: true },
     });
     addNode(socket, 'Highlight', {
-        size: [172, 72],
+        size: [172, 68],
         active: false,
         sprite: { frame: assets.tabSelected, sliced: true },
     });
     addNode(socket, 'SocketName', {
         size: [150, 20],
-        position: [0, 16],
+        position: [0, 14],
         label: {
             text: labelText,
             fontSize: 13,
@@ -663,7 +663,7 @@ for (const [name, labelText, x] of [
     });
     addNode(socket, 'SocketChip', {
         size: [150, 22],
-        position: [0, -12],
+        position: [0, -13],
         label: {
             text: 'Lv.3 解锁',
             fontSize: 12,
@@ -672,21 +672,21 @@ for (const [name, labelText, x] of [
     });
 }
 const removeChipButton = addNode(chipsTab, 'RemoveChipButton', {
-    size: [170, 36],
-    position: [0, 34],
+    size: [170, 30],
+    position: [0, 50],
     sprite: { frame: assets.buttonSecondary, sliced: true },
 });
 addNode(removeChipButton, 'Label', {
-    size: [150, 26],
+    size: [150, 22],
     label: {
         text: '卸下芯片',
-        fontSize: 13,
+        fontSize: 12,
         color: color(205, 228, 232),
     },
 });
 addNode(chipsTab, 'ChipHintLabel', {
     size: [420, 20],
-    position: [0, 12],
+    position: [0, 22],
     label: {
         text: '选择芯片后点击下方卡片嵌入',
         fontSize: 11,
@@ -697,8 +697,8 @@ for (let index = 1; index <= 6; index += 1) {
     const column = (index - 1) % 2;
     const row = Math.floor((index - 1) / 2);
     const card = addNode(chipsTab, `ChipCard${index}`, {
-        size: [188, 36],
-        position: [-98 + column * 196, -30 - row * 42],
+        size: [188, 32],
+        position: [-98 + column * 196, -24 - row * 36],
         sprite: { frame: assets.taskRowNormal, sliced: true },
     });
     addNode(card, 'ChipName', {
@@ -732,9 +732,44 @@ for (let index = 1; index <= 6; index += 1) {
         },
     });
 }
+const chipPreviousButton = addNode(chipsTab, 'ChipPreviousButton', {
+    size: [64, 24],
+    position: [-150, -138],
+    sprite: { frame: assets.tabNormal, sliced: true },
+});
+addNode(chipPreviousButton, 'Label', {
+    size: [56, 18],
+    label: {
+        text: '上一页',
+        fontSize: 10,
+        color: color(205, 228, 232),
+    },
+});
+addNode(chipsTab, 'ChipPageLabel', {
+    size: [80, 20],
+    position: [0, -138],
+    label: {
+        text: '1/1',
+        fontSize: 11,
+        color: color(124, 231, 255),
+    },
+});
+const chipNextButton = addNode(chipsTab, 'ChipNextButton', {
+    size: [64, 24],
+    position: [150, -138],
+    sprite: { frame: assets.tabNormal, sliced: true },
+});
+addNode(chipNextButton, 'Label', {
+    size: [56, 18],
+    label: {
+        text: '下一页',
+        fontSize: 10,
+        color: color(205, 228, 232),
+    },
+});
 addNode(chipsTab, 'ChipEmptyLabel', {
     size: [400, 30],
-    position: [0, -80],
+    position: [0, -72],
     active: false,
     label: {
         text: '当前部件暂无可用芯片',
@@ -766,20 +801,20 @@ addNode(rightPanel, 'StatusLabel', {
 });
 
 const bottomBar = addNode(root, 'BottomBar', {
-    size: [1290, 56],
-    position: [0, -330],
+    size: [1302, 54],
+    position: [0, -336],
 });
 addNode(bottomBar, 'BottomFill', {
-    size: [1290, 56],
+    size: [1302, 54],
     sprite: { frame: assets.panelFill, sliced: true },
 });
 addNode(bottomBar, 'BottomFrame', {
-    size: [1290, 56],
+    size: [1302, 54],
     sprite: { frame: assets.panelFrame, sliced: true },
 });
 const mainButton = addNode(bottomBar, 'MainButton', {
     size: [150, 44],
-    position: [-515, 0],
+    position: [-271, 0],
     sprite: { frame: assets.buttonSecondary, sliced: true },
 });
 addNode(mainButton, 'Label', {
@@ -792,7 +827,7 @@ addNode(mainButton, 'Label', {
 });
 const previousButton = addNode(bottomBar, 'PreviousButton', {
     size: [160, 44],
-    position: [-350, 0],
+    position: [-100, 0],
     sprite: { frame: assets.buttonSecondary, sliced: true },
 });
 addNode(previousButton, 'Label', {
@@ -805,7 +840,7 @@ addNode(previousButton, 'Label', {
 });
 const nextButton = addNode(bottomBar, 'NextButton', {
     size: [160, 44],
-    position: [-180, 0],
+    position: [76, 0],
     sprite: { frame: assets.buttonSecondary, sliced: true },
 });
 addNode(nextButton, 'Label', {
@@ -817,28 +852,15 @@ addNode(nextButton, 'Label', {
     },
 });
 const saveButton = addNode(bottomBar, 'SaveButton', {
-    size: [170, 44],
-    position: [270, 0],
-    sprite: { frame: assets.buttonSecondary, sliced: true },
+    size: [174, 44],
+    position: [259, 0],
+    sprite: { frame: assets.buttonPrimary, sliced: true },
 });
 addNode(saveButton, 'Label', {
-    size: [154, 28],
+    size: [158, 28],
     label: {
         text: '保存蓝图',
         fontSize: 15,
-        color: color(205, 228, 232),
-    },
-});
-const battleButton = addNode(bottomBar, 'BattleButton', {
-    size: [200, 48],
-    position: [495, 0],
-    sprite: { frame: assets.buttonPrimary, sliced: true },
-});
-addNode(battleButton, 'Label', {
-    size: [180, 30],
-    label: {
-        text: '开始战斗',
-        fontSize: 18,
         color: color(35, 24, 13),
         outline: false,
     },
@@ -849,6 +871,7 @@ const custom = structuredClone(customTemplate);
 custom.node = { __id__: 1 };
 custom.__prefab = { __id__: customId + 1 };
 custom._id = '';
+delete custom.battleButton;
 const labelBindings = {
     blueprintLabel: 'BlueprintLabel',
     slotLabel: 'SlotLabel',
@@ -872,7 +895,6 @@ const nodeBindings = {
     previousButton: 'PreviousButton',
     nextButton: 'NextButton',
     saveButton: 'SaveButton',
-    battleButton: 'BattleButton',
     mainButton: 'MainButton',
 };
 for (const [property, nodeName] of Object.entries(nodeBindings)) {

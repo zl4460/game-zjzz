@@ -53,6 +53,9 @@ for (const name of [
     'ItemCard20',
     'EmptyItemsLabel',
     'GridCountLabel',
+    'PagePrevButton',
+    'PageNextButton',
+    'PageLabel',
     'DetailPane',
     'DetailSlot',
     'DetailGlyph',
@@ -78,7 +81,9 @@ for (const token of [
     'WarehouseCategory',
     'BlockInputEvents',
     'CALIBRATION_CHIP_ID',
-    'getChipDefinitions',
+    'ItemCatalogManager',
+    'configure',
+    'changePage',
     'TabAll',
     'TabMaterial',
     'TabChip',
@@ -93,6 +98,8 @@ for (const token of [
 const mainApp = await readFile(mainAppPath, 'utf8');
 assert.match(mainApp, /WarehousePanel/);
 assert.match(mainApp, /itemInventory/);
+assert.match(mainApp, /config\/items\.p0/);
+assert.match(mainApp, /ItemCatalogManager/);
 assert.match(mainApp, /WAREHOUSE_SEEN_KEY/);
 assert.match(mainApp, /setWarehouseAlert/);
 

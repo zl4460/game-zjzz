@@ -74,6 +74,8 @@ export class HangarController {
     }
 
     refreshView(): void {
+        // 部件强化或芯片变化后，服务端保存的旧权威属性不再对应当前状态。
+        this.blueprint.authoritativeStats = null;
         this.refresh();
     }
 

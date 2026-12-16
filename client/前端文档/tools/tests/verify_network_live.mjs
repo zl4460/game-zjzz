@@ -81,8 +81,8 @@ try {
     assert.deepEqual(first, second);
 
     const after = await network.loadPlayerState();
-    assert.equal(after.wallet.metal, 100);
-    assert.equal(after.wallet.crystal, 10);
+    assert.equal(after.wallet.metal, 700);
+    assert.equal(after.wallet.crystal, 30);
     console.log(
         `真实服务端联调通过：player=${after.id} blueprint=v${saved.version} `
         + `battle=${first.battleId} metal=${after.wallet.metal}`,

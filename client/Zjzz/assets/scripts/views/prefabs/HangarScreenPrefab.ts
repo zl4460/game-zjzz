@@ -26,7 +26,6 @@ export interface HangarScreenActions {
     equipChip(socketIndex: number, chipId: string): void;
     removeChip(socketIndex: number): void;
     save(): void;
-    launch(): void;
     openMain(): void;
 }
 
@@ -121,9 +120,6 @@ export class HangarScreenPrefab extends Component implements HangarView {
     saveButton: Node | null = null;
 
     @property(Node)
-    battleButton: Node | null = null;
-
-    @property(Node)
     mainButton: Node | null = null;
 
     private previewRenderer: ((selection: BlueprintSelection) => void) | null = null;
@@ -132,8 +128,10 @@ export class HangarScreenPrefab extends Component implements HangarView {
     private validationValid = true;
     private currentModel: HangarViewModel | null = null;
     private currentSlot: HangarSlot | null = null;
+    private currentPartId: string | null = null;
     private activeTab: HangarTab = 'parts';
     private selectedSocketIndex = 0;
+    private chipPage = 0;
     private upgradeEnabled = false;
 
     private readonly tabButtons = new Map<HangarTab, Node>();
@@ -158,6 +156,9 @@ export class HangarScreenPrefab extends Component implements HangarView {
     private removeChipLabel: Label | null = null;
     private chipHintLabel: Label | null = null;
     private chipEmptyLabel: Label | null = null;
+    private chipPreviousButton: Node | null = null;
+    private chipNextButton: Node | null = null;
+    private chipPageLabel: Label | null = null;
 
     bindActions(actions: HangarScreenActions): void {
         this.cacheNodes(actions);
@@ -170,7 +171,6 @@ export class HangarScreenPrefab extends Component implements HangarView {
         this.previousButton?.on(Node.EventType.TOUCH_END, () => actions.cyclePart(-1));
         this.nextButton?.on(Node.EventType.TOUCH_END, () => actions.cyclePart(1));
         this.saveButton?.on(Node.EventType.TOUCH_END, () => actions.save());
-        this.battleButton?.on(Node.EventType.TOUCH_END, () => actions.launch());
         this.mainButton?.on(Node.EventType.TOUCH_END, () => actions.openMain());
         this.switchTab('parts');
     }
@@ -184,6 +184,12 @@ export class HangarScreenPrefab extends Component implements HangarView {
         if (this.currentSlot !== model.activeSlot) {
             this.currentSlot = model.activeSlot;
             this.selectedSocketIndex = 0;
+        }
+        const selectedPartId = model.selection[model.activeSlot] ?? null;
+        if (this.currentPartId !== selectedPartId) {
+            this.currentPartId = selectedPartId;
+            this.selectedSocketIndex = 0;
+            this.chipPage = 0;
         }
         this.setLabel(this.blueprintLabel, model.blueprintName);
         this.setLabel(this.slotLabel, `当前槽位：${model.slotLabel}`);
@@ -390,6 +396,20 @@ export class HangarScreenPrefab extends Component implements HangarView {
         this.chipEmptyLabel = chipsTab
             ?.getChildByName('ChipEmptyLabel')
             ?.getComponent(Label) ?? null;
+        this.chipPreviousButton = chipsTab?.getChildByName('ChipPreviousButton')
+            ?? null;
+        this.chipNextButton = chipsTab?.getChildByName('ChipNextButton') ?? null;
+        this.chipPageLabel = chipsTab
+            ?.getChildByName('ChipPageLabel')
+            ?.getComponent(Label) ?? null;
+        this.chipPreviousButton?.on(
+            Node.EventType.TOUCH_END,
+            () => this.changeChipPage(-1),
+        );
+        this.chipNextButton?.on(
+            Node.EventType.TOUCH_END,
+            () => this.changeChipPage(1),
+        );
         this.chipCards.length = 0;
         for (let index = 1; index <= 6; index += 1) {
             const node = chipsTab?.getChildByName(`ChipCard${index}`) ?? null;
@@ -485,12 +505,21 @@ export class HangarScreenPrefab extends Component implements HangarView {
 
     private renderCandidates(model: HangarViewModel): void {
         const candidates = model.candidates;
-        const visibleCount = Math.min(candidates.length, this.candidateCards.length);
+        const cardCount = this.candidateCards.length;
+        const selectedIndex = candidates.findIndex(
+            (candidate) => candidate.selected,
+        );
+        const maxStart = Math.max(0, candidates.length - cardCount);
+        const pageStart = selectedIndex < 0
+            ? 0
+            : Math.max(0, Math.min(selectedIndex - 1, maxStart));
+        const pageCandidates = candidates.slice(pageStart, pageStart + cardCount);
+        const visibleCount = Math.min(pageCandidates.length, cardCount);
         const spacing = visibleCount >= 3 ? 136 : 142;
         const startX = -((visibleCount - 1) * spacing) / 2;
         const glyph = slotGlyph(model.activeSlot);
         this.candidateCards.forEach((card, index) => {
-            const candidate = candidates[index];
+            const candidate = pageCandidates[index];
             const visible = index < visibleCount && Boolean(candidate);
             card.node.active = visible;
             card.partId = visible && candidate ? candidate.id : null;
@@ -685,9 +714,17 @@ export class HangarScreenPrefab extends Component implements HangarView {
                 : new Color(255, 180, 96, 255);
         }
         const options = model.chipOptions;
-        const visibleCount = Math.min(options.length, this.chipCards.length);
+        const pageSize = Math.max(1, this.chipCards.length);
+        const pageCount = Math.max(1, Math.ceil(options.length / pageSize));
+        this.chipPage = Math.max(
+            0,
+            Math.min(pageCount - 1, this.chipPage),
+        );
+        const pageStart = this.chipPage * pageSize;
+        const pageOptions = options.slice(pageStart, pageStart + pageSize);
+        const visibleCount = Math.min(pageOptions.length, pageSize);
         this.chipCards.forEach((card, index) => {
-            const option = options[index];
+            const option = pageOptions[index];
             const visible = index < visibleCount && Boolean(option);
             card.node.active = visible;
             card.chipId = visible && option ? option.chip.id : null;
@@ -703,14 +740,44 @@ export class HangarScreenPrefab extends Component implements HangarView {
                     : new Color(132, 144, 154, 210);
             }
         });
+        this.setLabel(
+            this.chipPageLabel,
+            options.length === 0
+                ? '0/0'
+                : `${this.chipPage + 1}/${pageCount}`,
+        );
+        this.tintButton(
+            this.chipPreviousButton,
+            options.length > 0 && this.chipPage > 0,
+        );
+        this.tintButton(
+            this.chipNextButton,
+            options.length > 0 && this.chipPage < pageCount - 1,
+        );
         if (this.chipEmptyLabel) {
             this.chipEmptyLabel.node.active = options.length === 0;
         }
     }
 
+    private changeChipPage(direction: -1 | 1): void {
+        const options = this.currentModel?.chipOptions ?? [];
+        const pageSize = Math.max(1, this.chipCards.length);
+        const pageCount = Math.max(1, Math.ceil(options.length / pageSize));
+        const next = Math.max(
+            0,
+            Math.min(pageCount - 1, this.chipPage + direction),
+        );
+        if (next === this.chipPage) {
+            return;
+        }
+        this.chipPage = next;
+        if (this.currentModel) {
+            this.renderChips(this.currentModel);
+        }
+    }
+
     private updateActionAvailability(): void {
         this.tintButton(this.saveButton, this.validationValid);
-        this.tintButton(this.battleButton, this.validationValid);
     }
 
     private tintButton(node: Node | null, enabled: boolean): void {

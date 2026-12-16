@@ -1,6 +1,7 @@
 package com.zjzz.server.repository;
 
 import com.zjzz.server.manager.CatalogManager;
+import com.zjzz.server.model.ItemDefinition;
 import com.zjzz.server.model.PartDefinition;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -15,6 +16,9 @@ import java.util.Set;
 
 @Repository
 public class PlayerRepository {
+
+    private static final long STARTER_METAL = 600L;
+    private static final long STARTER_CRYSTAL = 20L;
 
     private final JdbcTemplate jdbc;
     private final CatalogManager catalog;
@@ -34,6 +38,7 @@ public class PlayerRepository {
             );
             ensureWallet(existing.getId());
             seedInventory(existing.getId());
+            seedStarterItems(existing.getId());
             return new PlayerRecord(
                     existing.getId(),
                     existing.getOpenid(),
@@ -133,8 +138,10 @@ public class PlayerRepository {
         if (count == null || count == 0) {
             jdbc.update(
                     "INSERT INTO player_wallet (player_id, metal, crystal, version) "
-                            + "VALUES (?, 0, 0, 0)",
-                    playerId
+                            + "VALUES (?, ?, ?, 0)",
+                    playerId,
+                    STARTER_METAL,
+                    STARTER_CRYSTAL
             );
         }
     }
@@ -165,21 +172,17 @@ public class PlayerRepository {
     }
 
     private void seedStarterItems(long playerId) {
-        String[] ids = {
-                "calibration_chip",
-                "chip-firepower-common",
-                "chip-armor-common",
-                "chip-energy-common",
-                "chip-regen-common",
-        };
-        int[] quantities = {12, 2, 2, 2, 1};
-        for (int index = 0; index < ids.length; index += 1) {
+        for (ItemDefinition item : catalog.itemCatalog().getItems()) {
+            int quantity = item.getStarterQuantity();
+            if (quantity <= 0) {
+                continue;
+            }
             Integer count = jdbc.queryForObject(
                     "SELECT COUNT(*) FROM player_item_inventory "
                             + "WHERE player_id = ? AND item_id = ?",
                     Integer.class,
                     playerId,
-                    ids[index]
+                    item.getId()
             );
             if (count != null && count > 0) {
                 continue;
@@ -189,8 +192,8 @@ public class PlayerRepository {
                         "INSERT INTO player_item_inventory "
                                 + "(player_id, item_id, quantity) VALUES (?, ?, ?)",
                         playerId,
-                        ids[index],
-                        quantities[index]
+                        item.getId(),
+                        quantity
                 );
             } catch (org.springframework.dao.DuplicateKeyException ignored) {
                 // 并发首次登录时另一方已经补齐 starter item。

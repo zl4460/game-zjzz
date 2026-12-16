@@ -7,26 +7,22 @@ import {
     Node,
     Sprite,
 } from 'cc';
-import { ServerWallet } from '../models/ServerModel';
+import { ItemCatalogManager } from '../managers/ItemCatalogManager';
+import { CALIBRATION_CHIP_ID } from '../managers/PartGrowthRules';
 import {
-    CALIBRATION_CHIP_ID,
-    getChipDefinitions,
-} from '../managers/PartGrowthRules';
+    ItemCategory,
+    ItemModel,
+} from '../models/ItemModel';
+import { ServerWallet } from '../models/ServerModel';
 
 const { ccclass } = _decorator;
 
-export type WarehouseCategory =
-    | 'all'
-    | 'material'
-    | 'chip'
-    | 'consumable'
-    | 'fragment'
-    | 'medal';
+export type WarehouseCategory = 'all' | ItemCategory;
 
 interface WarehouseItemDefinition {
     id: string;
     name: string;
-    category: Exclude<WarehouseCategory, 'all'>;
+    category: ItemCategory;
     glyph: string;
     description: string;
     source: string;
@@ -39,7 +35,7 @@ interface WarehouseItemEntry {
     quantity: number;
 }
 
-const CATEGORY_LABELS: Record<Exclude<WarehouseCategory, 'all'>, string> = {
+const CATEGORY_LABELS: Record<ItemCategory, string> = {
     material: '材料',
     chip: '芯片',
     consumable: '消耗品',
@@ -56,71 +52,13 @@ const CATEGORY_BY_TAB: Record<string, WarehouseCategory> = {
     TabMedal: 'medal',
 };
 
-const FIXED_ITEMS: WarehouseItemDefinition[] = [
-    {
-        id: CALIBRATION_CHIP_ID,
-        name: '校准芯片',
-        category: 'material',
-        glyph: '材',
-        description: '用于主装甲部件 Lv.1～Lv.5 强化。',
-        source: '战斗、竞技、拆解（掉落表待接入）',
-        usage: '机库 → 强化',
-        accent: new Color(124, 231, 255, 255),
-    },
-    {
-        id: 'repair_part',
-        name: '维修零件',
-        category: 'consumable',
-        glyph: '修',
-        description: '战斗内恢复主机甲 15% 最大耐久，每场最多使用 1 次。',
-        source: '1-1 首通、补给（待接入）',
-        usage: '战前携带',
-        accent: new Color(128, 235, 172, 255),
-    },
-    {
-        id: 'ammo_crate',
-        name: '弹药箱',
-        category: 'consumable',
-        glyph: '弹',
-        description: '恢复全部武器 30% 弹药。',
-        source: '1-2 首通（待接入）',
-        usage: '战前携带',
-        accent: new Color(255, 206, 105, 255),
-    },
-    {
-        id: 'shield_cell',
-        name: '护盾电池',
-        category: 'consumable',
-        glyph: '盾',
-        description: '获得 20% 最大耐久护盾，持续 8 秒。',
-        source: '异步竞技（待接入）',
-        usage: '战前携带',
-        accent: new Color(124, 231, 255, 255),
-    },
-    {
-        id: 'scout_report',
-        name: '侦察报告',
-        category: 'consumable',
-        glyph: '侦',
-        description: '战前显示下一关任务、敌人组和关键区域。',
-        source: '探索、补给（待接入）',
-        usage: '战前使用',
-        accent: new Color(155, 180, 198, 255),
-    },
-    {
-        id: 'chapter_medal',
-        name: '章节勋章',
-        category: 'medal',
-        glyph: '章',
-        description: '完成章节获得的兑换凭证。',
-        source: '章节最终节点（待接入）',
-        usage: '兑换高性能部件',
-        accent: new Color(255, 206, 105, 255),
-    },
-];
-
-const CHIP_DEFINITIONS = buildChipItems();
-const ITEM_DEFINITIONS = buildItemDefinitionMap();
+const ACCENT_COLORS: Record<string, Color> = {
+    cyan: new Color(124, 231, 255, 255),
+    green: new Color(128, 235, 172, 255),
+    gold: new Color(255, 206, 105, 255),
+    orange: new Color(255, 180, 96, 255),
+    muted: new Color(155, 180, 198, 255),
+};
 
 @ccclass('WarehousePanel')
 export class WarehousePanel extends Component {
@@ -139,7 +77,12 @@ export class WarehousePanel extends Component {
     private detailDescription: Label | null = null;
     private detailSource: Label | null = null;
     private detailUsage: Label | null = null;
+    private pagePreviousButton: Node | null = null;
+    private pageNextButton: Node | null = null;
+    private pageLabel: Label | null = null;
+    private catalog: ItemCatalogManager | null = null;
     private readonly tabButtons = new Map<WarehouseCategory, Node>();
+    private readonly itemOrder = new Map<string, number>();
     private readonly itemCards: Array<{
         node: Node;
         glow: Node | null;
@@ -152,6 +95,7 @@ export class WarehousePanel extends Component {
     private itemInventory: Readonly<Record<string, number>> = {};
     private activeCategory: WarehouseCategory = 'all';
     private selectedItemId: string | null = null;
+    private pageIndex = 0;
     private closeCallback: (() => void) | null = null;
 
     onLoad(): void {
@@ -177,6 +121,11 @@ export class WarehousePanel extends Component {
             ?.getChildByName('ItemGrid')
             ?.getChildByName('GridCountLabel')
             ?.getComponent(Label) ?? null;
+        const grid = panel?.getChildByName('ItemGrid');
+        this.pagePreviousButton = grid?.getChildByName('PagePrevButton') ?? null;
+        this.pageNextButton = grid?.getChildByName('PageNextButton') ?? null;
+        this.pageLabel = grid?.getChildByName('PageLabel')?.getComponent(Label)
+            ?? null;
         const detail = panel?.getChildByName('DetailPane');
         this.emptyDetailNode = detail?.getChildByName('EmptyDetail') ?? null;
         this.detailSlot = detail?.getChildByName('DetailSlot') ?? null;
@@ -208,6 +157,14 @@ export class WarehousePanel extends Component {
             this.mask.on(Node.EventType.TOUCH_END, this.close, this);
         }
         this.closeButton?.on(Node.EventType.TOUCH_END, this.close, this);
+        this.pagePreviousButton?.on(
+            Node.EventType.TOUCH_END,
+            () => this.changePage(-1),
+        );
+        this.pageNextButton?.on(
+            Node.EventType.TOUCH_END,
+            () => this.changePage(1),
+        );
 
         const tabRow = panel?.getChildByName('TabRow');
         for (const nodeName of Object.keys(CATEGORY_BY_TAB)) {
@@ -222,7 +179,6 @@ export class WarehousePanel extends Component {
             });
         }
 
-        const grid = panel?.getChildByName('ItemGrid');
         this.itemCards.length = 0;
         for (let index = 1; index <= 20; index += 1) {
             const cardNode = grid?.getChildByName(`ItemCard${index}`) ?? null;
@@ -261,12 +217,28 @@ export class WarehousePanel extends Component {
         this.itemInventory = { ...itemInventory };
         this.closeCallback = onClose ?? null;
         this.activeCategory = 'all';
+        this.pageIndex = 0;
         const visibleItems = this.visibleItems();
         this.selectedItemId = visibleItems[0]?.definition.id ?? null;
         this.renderSummary(wallet);
         this.renderTabs();
         this.renderItems();
         this.renderDetail();
+    }
+
+    configure(catalog: ItemCatalogManager): void {
+        this.catalog = catalog;
+        this.itemOrder.clear();
+        catalog.all.forEach((item, index) => {
+            this.itemOrder.set(item.id, index);
+        });
+        if (this.node?.active) {
+            this.pageIndex = 0;
+            const visible = this.visibleItems();
+            this.selectedItemId = visible[0]?.definition.id ?? null;
+            this.renderItems();
+            this.renderDetail();
+        }
     }
 
     close(): void {
@@ -281,6 +253,7 @@ export class WarehousePanel extends Component {
 
     private selectCategory(category: WarehouseCategory): void {
         this.activeCategory = category;
+        this.pageIndex = 0;
         const visible = this.visibleItems();
         this.selectedItemId = visible[0]?.definition.id ?? null;
         this.renderTabs();
@@ -301,8 +274,7 @@ export class WarehousePanel extends Component {
             if (quantity <= 0) {
                 continue;
             }
-            const definition = ITEM_DEFINITIONS.get(itemId)
-                ?? dynamicDefinition(itemId);
+            const definition = this.definitionFor(itemId);
             if (!definition) {
                 continue;
             }
@@ -315,20 +287,52 @@ export class WarehousePanel extends Component {
             entries.push({ definition, quantity });
         }
         entries.sort((left, right) => {
-            const leftIndex = ITEM_ORDER.get(left.definition.id) ?? 9999;
-            const rightIndex = ITEM_ORDER.get(right.definition.id) ?? 9999;
+            const leftIndex = this.itemOrder.get(left.definition.id) ?? 9999;
+            const rightIndex = this.itemOrder.get(right.definition.id) ?? 9999;
             return leftIndex - rightIndex
                 || left.definition.name.localeCompare(right.definition.name);
         });
         return entries;
     }
 
+    private definitionFor(itemId: string): WarehouseItemDefinition | null {
+        const item = this.catalog?.get(itemId) ?? null;
+        return item
+            ? warehouseDefinition(item)
+            : dynamicDefinition(itemId);
+    }
+
+    private changePage(direction: -1 | 1): void {
+        const pageCount = Math.max(
+            1,
+            Math.ceil(this.visibleItems().length / Math.max(1, this.itemCards.length)),
+        );
+        const next = Math.max(
+            0,
+            Math.min(pageCount - 1, this.pageIndex + direction),
+        );
+        if (next === this.pageIndex) {
+            return;
+        }
+        this.pageIndex = next;
+        const visible = this.visibleItems();
+        this.selectedItemId = visible[this.pageIndex * this.itemCards.length]
+            ?.definition.id ?? null;
+        this.renderItems();
+        this.renderDetail();
+    }
+
     private renderSummary(wallet: ServerWallet): void {
         const calibration = this.itemInventory[CALIBRATION_CHIP_ID] ?? 0;
-        let tactical = 0;
-        for (const chip of CHIP_DEFINITIONS) {
-            tactical += this.itemInventory[chip.id] ?? 0;
-        }
+        const tactical = this.catalog
+            ?.byCategory('chip')
+            .reduce(
+                (total, chip) => total + (this.itemInventory[chip.id] ?? 0),
+                0,
+            )
+            ?? Object.keys(this.itemInventory)
+                .filter((itemId) => itemId.startsWith('chip-'))
+                .reduce((total, itemId) => total + (this.itemInventory[itemId] ?? 0), 0);
         if (this.summaryLabel) {
             this.summaryLabel.string = `金属 ${formatAmount(wallet.metal)}   `
                 + `晶体 ${formatAmount(wallet.crystal)}   `
@@ -353,9 +357,14 @@ export class WarehousePanel extends Component {
 
     private renderItems(): void {
         const items = this.visibleItems();
-        const visibleCount = Math.min(items.length, this.itemCards.length);
+        const pageSize = Math.max(1, this.itemCards.length);
+        const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
+        this.pageIndex = Math.max(0, Math.min(pageCount - 1, this.pageIndex));
+        const pageStart = this.pageIndex * pageSize;
+        const pageItems = items.slice(pageStart, pageStart + pageSize);
+        const visibleCount = pageItems.length;
         this.itemCards.forEach((card, index) => {
-            const entry = items[index];
+            const entry = pageItems[index];
             const visible = index < visibleCount && Boolean(entry);
             card.node.active = visible;
             card.itemId = visible && entry ? entry.definition.id : null;
@@ -385,10 +394,29 @@ export class WarehousePanel extends Component {
             this.emptyItemsLabel.node.active = visibleCount === 0;
         }
         if (this.gridCountLabel) {
-            this.gridCountLabel.string = `共 ${items.length} 项`
-                + (items.length > this.itemCards.length
-                    ? ` · 当前显示前 ${this.itemCards.length} 项`
-                    : '');
+            this.gridCountLabel.string = `共 ${items.length} 项`;
+        }
+        if (this.pageLabel) {
+            this.pageLabel.string = items.length === 0
+                ? '0/0'
+                : `${this.pageIndex + 1}/${pageCount}`;
+        }
+        this.tintPageButton(
+            this.pagePreviousButton,
+            items.length > 0 && this.pageIndex > 0,
+        );
+        this.tintPageButton(
+            this.pageNextButton,
+            items.length > 0 && this.pageIndex < pageCount - 1,
+        );
+    }
+
+    private tintPageButton(node: Node | null, enabled: boolean): void {
+        const sprite = node?.getComponent(Sprite) ?? null;
+        if (sprite) {
+            sprite.color = enabled
+                ? new Color(255, 255, 255, 255)
+                : new Color(120, 132, 142, 190);
         }
     }
 
@@ -461,57 +489,17 @@ export class WarehousePanel extends Component {
     }
 }
 
-const ITEM_ORDER = new Map<string, number>();
-[...FIXED_ITEMS, ...CHIP_DEFINITIONS].forEach((definition, index) => {
-    ITEM_ORDER.set(definition.id, index);
-});
-
-function buildItemDefinitionMap(): Map<string, WarehouseItemDefinition> {
-    const result = new Map<string, WarehouseItemDefinition>();
-    for (const item of FIXED_ITEMS) {
-        result.set(item.id, item);
-    }
-    for (const chip of CHIP_DEFINITIONS) {
-        result.set(chip.id, chip);
-    }
-    return result;
-}
-
-function buildChipItems(): WarehouseItemDefinition[] {
-    return getChipDefinitions().map((chip) => ({
-        id: chip.id,
-        name: chip.name,
-        category: 'chip' as const,
-        glyph: chip.type === 'ATTACK'
-            ? '攻'
-            : chip.type === 'DEFENSE'
-                ? '防'
-                : '功',
-        description: chipDescription(chip.stat, chip.value),
-        source: '战斗、竞技、拆解（掉落表待接入）',
-        usage: '机库 → 芯片',
-        accent: chip.type === 'ATTACK'
-            ? new Color(255, 180, 96, 255)
-            : chip.type === 'DEFENSE'
-                ? new Color(128, 235, 172, 255)
-                : new Color(124, 231, 255, 255),
-    }));
-}
-
-function chipDescription(stat: string, value: number): string {
-    const label = stat === 'firepower'
-        ? '火力'
-        : stat === 'armor'
-            ? '装甲'
-            : stat === 'hp'
-                ? '耐久'
-                : stat === 'energyCapacity'
-                    ? '能源上限'
-                    : stat === 'energyRegen'
-                        ? '回能'
-                        : '速度';
-    const formatted = stat === 'speed' ? value.toFixed(2) : String(Math.round(value));
-    return `嵌入允许的部件芯片槽后，${label} +${formatted}。`;
+function warehouseDefinition(item: ItemModel): WarehouseItemDefinition {
+    return {
+        id: item.id,
+        name: item.name,
+        category: item.category,
+        glyph: item.glyph,
+        description: item.description,
+        source: item.source,
+        usage: item.usage,
+        accent: ACCENT_COLORS[item.accent] ?? ACCENT_COLORS.muted,
+    };
 }
 
 function dynamicDefinition(itemId: string): WarehouseItemDefinition | null {

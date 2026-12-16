@@ -44,6 +44,10 @@ try {
         inventory[part.id] = 1;
     }
     player.replaceInventory(inventory);
+    player.replaceItemInventory({
+        'chip-energy-common': 1,
+        'chip-firepower-common': 1,
+    });
     const players = new PlayerManager();
     players.replace(player);
 
@@ -78,7 +82,7 @@ try {
     );
     controller.initialize();
     assert.equal(renders.at(-1).stats.hp, 369);
-    assert.equal(renders.at(-1).candidates.length, 2);
+    assert.equal(renders.at(-1).candidates.length, 4);
     assert.equal(renders.at(-1).slotSummaries.length, 6);
     assert.equal(renders.at(-1).partLevel, 1);
     assert.equal(renders.at(-1).sockets.length, 2);
@@ -86,7 +90,7 @@ try {
     assert.equal(renders.at(-1).upgradeCost.metal, 40);
     assert.equal(renders.at(-1).upgradeAffordable, false);
     assert.match(renders.at(-1).upgradeReason, /材料不足/);
-    assert.equal(renders.at(-1).chipOptions.length, 0);
+    assert.equal(renders.at(-1).chipOptions.length, 1);
     assert.equal(
         renders.at(-1).candidates.find((candidate) => candidate.selected)?.id,
         'core-r2',
@@ -107,6 +111,8 @@ try {
     assert.ok(renders.at(-1).comparison.negative.length > 0);
     assert.equal(controller.save(), false);
     controller.cyclePart(1);
+    assert.equal(controller.currentBlueprint.selection.lower, 'lower-wheel');
+    controller.selectCandidate('lower-track');
     assert.equal(controller.currentBlueprint.selection.lower, 'lower-track');
     assert.equal(controller.save(), true);
 
@@ -124,6 +130,89 @@ try {
     controller.selectCandidate('core-r2');
     assert.equal(controller.currentBlueprint.selection.core, 'core-r2');
     assert.equal(controller.isValid(), true);
+
+    player.setPartLevel('core-r2', 3);
+    controller.currentBlueprint.authoritativeStats = {
+        hp: 1,
+        armor: 1,
+        mass: 1,
+        speed: 1,
+        firepower: 1,
+        energyCapacity: 1,
+        energyRegen: 1,
+        energyDemand: 1,
+    };
+    controller.refreshView();
+    assert.equal(controller.currentBlueprint.authoritativeStats, null);
+    assert.equal(renders.at(-1).stats.energyCapacity, 72);
+    assert.equal(renders.at(-1).sockets[0].unlocked, true);
+    assert.equal(renders.at(-1).chipOptions.length, 1);
+
+    controller.selectSlot('primaryWeapon');
+    assert.equal(renders.at(-1).candidates.length, 6);
+
+    const categoryCounts = {
+        CORE: 0,
+        UPPER: 0,
+        LOWER: 0,
+        PRIMARY: 0,
+        SECONDARY: 0,
+        AUX: 0,
+    };
+    for (const part of catalog.all) {
+        if (part.category === 'WEAPON') {
+            categoryCounts[part.weaponType]++;
+        } else {
+            categoryCounts[part.category]++;
+        }
+    }
+    for (const count of Object.values(categoryCounts)) {
+        assert.ok(count >= 3, '每个机库槽位至少需要 3 个部件');
+    }
+
+    const candidatesBySlot = {
+        core: catalog.byCategory('CORE'),
+        upper: catalog.byCategory('UPPER'),
+        lower: catalog.byCategory('LOWER'),
+        primaryWeapon: catalog.byCategory('WEAPON')
+            .filter((part) => part.weaponType === 'PRIMARY'),
+        secondaryWeapon: catalog.byCategory('WEAPON')
+            .filter((part) => part.weaponType === 'SECONDARY'),
+        aux: catalog.byCategory('AUX'),
+    };
+    const assembly = new AssemblyManager(catalog);
+    const usablePartIds = new Set();
+    for (const core of candidatesBySlot.core) {
+        for (const upper of candidatesBySlot.upper) {
+            for (const lower of candidatesBySlot.lower) {
+                for (const primary of candidatesBySlot.primaryWeapon) {
+                    for (const secondary of candidatesBySlot.secondaryWeapon) {
+                        for (const aux of candidatesBySlot.aux) {
+                            const blueprint = new MechBlueprintModel('全目录可用性', {
+                                core: core.id,
+                                upper: upper.id,
+                                lower: lower.id,
+                                primaryWeapon: primary.id,
+                                secondaryWeapon: secondary.id,
+                                aux: aux.id,
+                            });
+                            if (!assembly.validate(blueprint).valid) {
+                                continue;
+                            }
+                            for (const partId of blueprint.selectedPartIds) {
+                                usablePartIds.add(partId);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert.deepEqual(
+        [...usablePartIds].sort(),
+        catalog.all.map((part) => part.id).sort(),
+        '26 个部件中的每一个都必须能出现在至少一套合法蓝图里',
+    );
     console.log('机库槽位切换、属性刷新、非法拦截和本地蓝图保存校验通过');
 } finally {
     rmSync(output, { recursive: true, force: true });

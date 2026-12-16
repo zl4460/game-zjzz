@@ -39,27 +39,31 @@ class PartGrowthFlowIntegrationTest {
         JsonNode state = getState(token);
         long playerId = state.get("id").asLong();
         long blueprintId = state.get("blueprint").get("id").asLong();
+
+        mvc.perform(get("/api/v1/player/state")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.wallet.metal").value(600))
+                .andExpect(jsonPath("$.data.wallet.crystal").value(20))
+                .andExpect(jsonPath("$.data.inventory.length()").value(26))
+                .andExpect(jsonPath("$.data.itemInventory.calibration_chip")
+                        .value(30))
+                .andExpect(jsonPath("$.data.itemInventory.length()").value(32))
+                .andExpect(jsonPath("$.data.partLevels['core-r2']").value(1))
+                .andExpect(jsonPath("$.data.blueprint.partLevels['core-r2']")
+                        .value(1));
         jdbc.update(
                 "UPDATE player_wallet SET metal = 1000, crystal = 100 "
                         + "WHERE player_id = ?",
                 playerId
         );
 
-        mvc.perform(get("/api/v1/player/state")
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.itemInventory.calibration_chip")
-                        .value(12))
-                .andExpect(jsonPath("$.data.partLevels['core-r2']").value(1))
-                .andExpect(jsonPath("$.data.blueprint.partLevels['core-r2']")
-                        .value(1));
-
         mvc.perform(post("/api/v1/parts/core-r2/upgrade")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.wallet.metal").value(960))
                 .andExpect(jsonPath("$.data.itemInventory.calibration_chip")
-                        .value(11))
+                        .value(29))
                 .andExpect(jsonPath("$.data.partLevels['core-r2']").value(2));
 
         mvc.perform(put("/api/v1/parts/core-r2/sockets/0")
@@ -74,7 +78,7 @@ class PartGrowthFlowIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.wallet.metal").value(870))
                 .andExpect(jsonPath("$.data.itemInventory.calibration_chip")
-                        .value(9))
+                        .value(27))
                 .andExpect(jsonPath("$.data.partLevels['core-r2']").value(3));
 
         mvc.perform(put("/api/v1/parts/core-r2/sockets/0")
@@ -83,7 +87,7 @@ class PartGrowthFlowIntegrationTest {
                         .content("{\"chipId\":\"chip-energy-common\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.itemInventory['chip-energy-common']")
-                        .value(1))
+                        .value(2))
                 .andExpect(jsonPath("$.data.partSockets['core-r2']['0']")
                         .value("chip-energy-common"));
 
@@ -124,7 +128,7 @@ class PartGrowthFlowIntegrationTest {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.itemInventory['chip-energy-common']")
-                        .value(2))
+                        .value(3))
                 .andExpect(jsonPath("$.data.partSockets['core-r2']")
                         .doesNotExist());
 
@@ -147,6 +151,30 @@ class PartGrowthFlowIntegrationTest {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("PART_LEVEL_MAX"));
+    }
+
+    @Test
+    void existingPlayerReceivesMissingStarterItemsOnNextLogin() throws Exception {
+        String token = login("starter-backfill");
+        long playerId = getState(token).get("id").asLong();
+        jdbc.update(
+                "DELETE FROM player_item_inventory "
+                        + "WHERE player_id = ? AND item_id IN (?, ?)",
+                playerId,
+                "calibration_chip",
+                "chip-firepower-rare"
+        );
+
+        String refreshedToken = login("starter-backfill");
+        mvc.perform(get("/api/v1/player/state")
+                        .header("Authorization", "Bearer " + refreshedToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.itemInventory.calibration_chip")
+                        .value(30))
+                .andExpect(jsonPath("$.data.itemInventory['chip-firepower-rare']")
+                        .value(1))
+                .andExpect(jsonPath("$.data.itemInventory.length()").value(32))
+                .andExpect(jsonPath("$.data.inventory.length()").value(26));
     }
 
     private String login(String playerKey) throws Exception {

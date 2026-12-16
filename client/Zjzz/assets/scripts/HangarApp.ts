@@ -145,11 +145,8 @@ export class HangarApp extends Component {
             save: () => {
                 void this.persistBlueprint();
             },
-            launch: () => {
-                void this.confirmLaunch();
-            },
             openMain: () => {
-                void director.loadScene('Main');
+                void this.returnToMain();
             },
         });
 
@@ -183,13 +180,6 @@ export class HangarApp extends Component {
             this.commander.setFaction('PLAYER');
             this.commander.applyPartAppearance(selection);
         }
-    }
-
-    private async launchBattle(): Promise<void> {
-        if (!await this.persistBlueprint()) {
-            return;
-        }
-        void director.loadScene('WarTest');
     }
 
     private async upgradeCurrentPart(): Promise<void> {
@@ -283,33 +273,16 @@ export class HangarApp extends Component {
         }
     }
 
-    private async confirmLaunch(): Promise<void> {
-        if (!this.controller?.isValid()) {
-            this.screen?.showSaveStatus('蓝图不合法，无法出击');
-            this.feedback?.toast('蓝图不合法，请先修正拼装', 'warning');
-            return;
-        }
-        const confirmed = this.feedback
-            ? await this.feedback.showConfirm({
-                title: '确认出击',
-                message: '将保存当前蓝图并进入战斗，是否继续？',
-                confirmText: '进入战斗',
-                cancelText: '返回检查',
-            })
-            : true;
-        if (!confirmed) {
-            return;
-        }
-        await this.launchBattle();
-    }
-
     private async persistBlueprint(): Promise<boolean> {
         if (!this.controller?.save()) {
             return false;
         }
         const blueprint = this.controller.currentBlueprint;
-        if (!this.network || this.syncingBlueprint) {
-            return Boolean(this.network);
+        if (!this.network) {
+            return true;
+        }
+        if (this.syncingBlueprint) {
+            return false;
         }
         this.syncingBlueprint = true;
         this.feedback?.showLoading('正在保存', '同步蓝图到服务端');
@@ -356,6 +329,14 @@ export class HangarApp extends Component {
             this.feedback?.hideLoading();
             this.syncingBlueprint = false;
         }
+    }
+
+    private async returnToMain(): Promise<void> {
+        if (!await this.persistBlueprint()) {
+            this.feedback?.toast('蓝图不合法，请修正后再返回主城', 'warning');
+            return;
+        }
+        void director.loadScene('Main');
     }
 
     private createLocalPlayer(catalog: CatalogManager): PlayerModel {

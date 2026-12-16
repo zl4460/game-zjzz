@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const clientRoot = path.resolve(import.meta.dirname, '../../..');
+const projectRoot = path.join(clientRoot, 'Zjzz');
+const compiler = process.env.COCOS_TSC
+    ?? '/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/app.asar.unpacked/node_modules/typescript/bin/tsc';
+const output = mkdtempSync(path.join(tmpdir(), 'zjzz-item-catalog-'));
+
+try {
+    execFileSync(process.execPath, [
+        compiler,
+        path.join(projectRoot, 'assets/scripts/managers/ItemCatalogManager.ts'),
+        path.join(projectRoot, 'assets/scripts/managers/PartGrowthRules.ts'),
+        '--module',
+        'commonjs',
+        '--target',
+        'es2020',
+        '--skipLibCheck',
+        '--outDir',
+        output,
+    ], { stdio: 'inherit' });
+
+    const require = createRequire(import.meta.url);
+    const { ItemCatalogManager } = require(
+        path.join(output, 'managers/ItemCatalogManager.js'),
+    );
+    const growth = require(path.join(output, 'managers/PartGrowthRules.js'));
+
+    const clientJson = JSON.parse(readFileSync(
+        path.join(projectRoot, 'assets/config/items.p0.json'),
+        'utf8',
+    ));
+    const runtimeJson = JSON.parse(readFileSync(
+        path.join(projectRoot, 'assets/resources/config/items.p0.json'),
+        'utf8',
+    ));
+    const serverJson = JSON.parse(readFileSync(
+        path.resolve(
+            projectRoot,
+            '../../server/ZjzzServer/src/main/resources/content/items.p0.json',
+        ),
+        'utf8',
+    ));
+
+    assert.deepEqual(runtimeJson, clientJson, '运行资源与客户端物品目录必须一致');
+    assert.deepEqual(serverJson, clientJson, '服务端物品目录必须与客户端一致');
+
+    const catalog = new ItemCatalogManager();
+    catalog.load(clientJson);
+    assert.equal(catalog.version, 'p0.1');
+    assert.equal(catalog.all.length, 32);
+    assert.equal(catalog.byCategory('material').length, 5);
+    assert.equal(catalog.byCategory('chip').length, 18);
+    assert.equal(catalog.byCategory('consumable').length, 4);
+    assert.equal(catalog.byCategory('fragment').length, 4);
+    assert.equal(catalog.byCategory('medal').length, 1);
+    assert.ok(
+        catalog.all.every((item) => item.starterQuantity > 0),
+        '验收期每项物品都应配发至少 1 个，确保仓库能看到',
+    );
+
+    const chipIds = catalog.byCategory('chip')
+        .map((item) => item.id)
+        .sort();
+    const ruleChipIds = growth.getChipDefinitions()
+        .map((chip) => chip.id)
+        .sort();
+    assert.deepEqual(chipIds, ruleChipIds, '物品目录中的芯片必须覆盖全部 18 种规则芯片');
+
+    const duplicate = structuredClone(clientJson);
+    duplicate.items.push({ ...duplicate.items[0] });
+    assert.throws(
+        () => catalog.load(duplicate),
+        /物品 ID 重复/,
+    );
+
+    console.log('正式物品目录、三端同步和 18 种芯片覆盖校验通过');
+} finally {
+    rmSync(output, { recursive: true, force: true });
+}

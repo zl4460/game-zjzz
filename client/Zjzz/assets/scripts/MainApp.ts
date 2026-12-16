@@ -3,8 +3,10 @@ import {
     Component,
     director,
     instantiate,
+    JsonAsset,
     ResolutionPolicy,
     Prefab,
+    resources,
     sys,
     UITransform,
     view,
@@ -12,6 +14,7 @@ import {
 import { loadPrefab } from './core/PrefabLoader';
 import { AnimationCatalogManager } from './managers/AnimationCatalogManager';
 import { ChapterStageManager } from './managers/ChapterStageManager';
+import { ItemCatalogManager } from './managers/ItemCatalogManager';
 import { NetworkManager, NetworkRequestError } from './managers/NetworkManager';
 import {
     evaluateServiceStates,
@@ -66,10 +69,16 @@ export class MainApp extends Component {
 
     private async initialize(): Promise<void> {
         await AnimationCatalogManager.loadAll();
-        const [prefab, warehousePrefab, feedbackPrefab] = await Promise.all([
+        const [
+            prefab,
+            warehousePrefab,
+            feedbackPrefab,
+            itemCatalogJson,
+        ] = await Promise.all([
             loadPrefab('ui/MainUI/MainUI'),
             loadPrefab('ui/WarehouseUI/WarehousePanel'),
             loadPrefab('ui/Common/UiFeedback'),
+            this.loadJson('config/items.p0'),
         ]);
         const node = instantiate(prefab as Prefab);
         node.parent = this.node;
@@ -84,6 +93,9 @@ export class MainApp extends Component {
         warehouseNode.setPosition(0, 0, 0);
         this.warehouse = warehouseNode.getComponent(WarehousePanel)
             ?? warehouseNode.addComponent(WarehousePanel);
+        const itemCatalog = new ItemCatalogManager();
+        itemCatalog.load(itemCatalogJson);
+        this.warehouse.configure(itemCatalog);
         const feedbackNode = instantiate(feedbackPrefab as Prefab);
         feedbackNode.parent = this.node;
         feedbackNode.setPosition(0, 0, 0);
@@ -428,6 +440,18 @@ export class MainApp extends Component {
             return;
         }
         this.mainUi?.showStatus(message);
+    }
+
+    private loadJson(path: string): Promise<unknown> {
+        return new Promise<unknown>((resolve, reject) => {
+            resources.load(path, JsonAsset, (error, asset) => {
+                if (error || !asset) {
+                    reject(error ?? new Error(`JSON 加载失败：${path}`));
+                    return;
+                }
+                resolve(asset.json);
+            });
+        });
     }
 }
 

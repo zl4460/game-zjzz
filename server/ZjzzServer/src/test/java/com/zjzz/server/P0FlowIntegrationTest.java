@@ -106,8 +106,8 @@ class P0FlowIntegrationTest {
                 .andExpect(jsonPath("$.data.rewards.metal").value(100));
 
         PlayerRepository.WalletSnapshot wallet = players.loadWallet(playerId);
-        assertEquals(100, wallet.getMetal());
-        assertEquals(10, wallet.getCrystal());
+        assertEquals(700, wallet.getMetal());
+        assertEquals(30, wallet.getCrystal());
         Integer ledgerCount = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM resource_ledger "
                         + "WHERE player_id = ? AND ref_id = ?",
@@ -169,6 +169,18 @@ class P0FlowIntegrationTest {
                         "Access-Control-Allow-Headers",
                         org.hamcrest.Matchers.containsString("Authorization")
                 ));
+    }
+
+    @Test
+    void materialCatalogContainsTheCompleteHangarDataset() throws Exception {
+        mvc.perform(get("/api/v1/catalog/parts"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.parts.length()").value(26));
+
+        mvc.perform(get("/api/v1/catalog/items"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value("p0.1"))
+                .andExpect(jsonPath("$.items.length()").value(32));
     }
 
     private String login(String playerKey) throws Exception {

@@ -313,13 +313,48 @@ addNode(grid, 'EmptyItemsLabel', {
     },
 });
 addNode(grid, 'GridCountLabel', {
-    size: [400, 20],
-    position: [-100, -198],
+    size: [260, 20],
+    position: [-140, -202],
     label: {
         text: '共 0 项',
         fontSize: 11,
         color: color(155, 180, 198),
         align: 0,
+    },
+});
+const pagePrevious = addNode(grid, 'PagePrevButton', {
+    size: [56, 24],
+    position: [110, -202],
+    sprite: { frame: assets.tabNormal, sliced: true },
+});
+addNode(pagePrevious, 'Label', {
+    size: [50, 18],
+    label: {
+        text: '上一页',
+        fontSize: 10,
+        color: color(205, 228, 232),
+    },
+});
+addNode(grid, 'PageLabel', {
+    size: [44, 20],
+    position: [170, -202],
+    label: {
+        text: '1/1',
+        fontSize: 11,
+        color: color(124, 231, 255),
+    },
+});
+const pageNext = addNode(grid, 'PageNextButton', {
+    size: [56, 24],
+    position: [230, -202],
+    sprite: { frame: assets.tabNormal, sliced: true },
+});
+addNode(pageNext, 'Label', {
+    size: [50, 18],
+    label: {
+        text: '下一页',
+        fontSize: 10,
+        color: color(205, 228, 232),
     },
 });
 
