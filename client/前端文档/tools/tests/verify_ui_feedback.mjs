@@ -14,12 +14,24 @@ const scriptPath = path.join(
     projectRoot,
     'assets/scripts/views/UiFeedback.ts',
 );
+const statePrefabPath = path.join(
+    projectRoot,
+    'assets/resources/ui/Common/UiStateView.prefab',
+);
+const statePrefabMetaPath = `${statePrefabPath}.meta`;
+const stateScriptPath = path.join(
+    projectRoot,
+    'assets/scripts/views/UiStateView.ts',
+);
 const mainAppPath = path.join(projectRoot, 'assets/scripts/MainApp.ts');
 const hangarAppPath = path.join(projectRoot, 'assets/scripts/HangarApp.ts');
 
 assert.ok(existsSync(prefabPath), '缺少通用 UiFeedback 预制体');
 assert.ok(existsSync(prefabMetaPath), '缺少 UiFeedback 预制体 meta');
 assert.ok(existsSync(scriptPath), '缺少 UiFeedback 脚本');
+assert.ok(existsSync(statePrefabPath), '缺少通用 UiStateView 预制体');
+assert.ok(existsSync(statePrefabMetaPath), '缺少 UiStateView 预制体 meta');
+assert.ok(existsSync(stateScriptPath), '缺少 UiStateView 脚本');
 
 const prefab = JSON.parse(await readFile(prefabPath, 'utf8'));
 assert.equal(prefab[0].__type__, 'cc.Prefab');
@@ -44,6 +56,10 @@ for (const name of [
     'DialogFrame',
     'TitleLabel',
     'MessageLabel',
+    'RewardRoot',
+    'RewardRow1',
+    'RewardRow2',
+    'RewardRow3',
     'ConfirmButton',
     'ConfirmLabel',
     'CancelButton',
@@ -58,11 +74,19 @@ for (const name of [
     'ToastWarning',
     'ToastError',
     'ToastLabel',
+    'LoadingRoot',
+    'LoadingMask',
+    'LoadingPanel',
+    'LoadingTitle',
+    'LoadingMessage',
 ]) {
     assert.ok(nodeByName.has(name), `UiFeedback 缺少节点 ${name}`);
 }
 assert.equal(nodeByName.get('ModalRoot')._active, false, '弹窗默认应隐藏');
 assert.equal(nodeByName.get('ToastRoot')._active, false, 'Toast 默认应隐藏');
+assert.equal(nodeByName.get('LoadingRoot')._active, false, '加载态默认应隐藏');
+assert.equal(nodeByName.get('RewardRoot')._active, false, '奖励区默认应隐藏');
+assert.equal(nodeByName.get('RewardRow1')._active, false, '奖励行默认应隐藏');
 assert.ok(componentOf(nodeByName.get('Mask'), 'cc.Sprite'), '遮罩缺少 Sprite');
 assert.ok(componentOf(nodeByName.get('ToastBg'), 'cc.Sprite'), 'Toast 背景缺少 Sprite');
 assert.ok(componentOf(nodeByName.get('TitleLabel'), 'cc.Label'), '弹窗标题缺少 Label');
@@ -85,6 +109,10 @@ assert.equal(
 const script = await readFile(scriptPath, 'utf8');
 assert.match(script, /showConfirm\(/);
 assert.match(script, /async message\(/);
+assert.match(script, /showDetail\(/);
+assert.match(script, /showRewards\(/);
+assert.match(script, /showLoading\(/);
+assert.match(script, /hideLoading\(/);
 assert.match(script, /toast\(/);
 assert.match(script, /BlockInputEvents/);
 assert.match(script, /TOAST_COLORS/);
@@ -94,9 +122,40 @@ assert.match(mainApp, /ui\/Common\/UiFeedback/);
 assert.match(mainApp, /confirmProgressAction/);
 assert.match(mainApp, /feedback\.toast/);
 assert.match(mainApp, /showConfirm/);
+assert.match(mainApp, /showLoading/);
+assert.match(mainApp, /hideLoading/);
 
 const hangarApp = await readFile(hangarAppPath, 'utf8');
 assert.match(hangarApp, /ui\/Common\/UiFeedback/);
 assert.match(hangarApp, /feedback\?\.toast/);
+assert.match(hangarApp, /showLoading/);
+assert.match(hangarApp, /hideLoading/);
 
-console.log('通用弹窗、遮罩与四态 Toast 校验通过');
+const statePrefab = JSON.parse(await readFile(statePrefabPath, 'utf8'));
+assert.equal(statePrefab[0].__type__, 'cc.Prefab');
+assert.equal(statePrefab[1]._name, 'UiStateView');
+const stateNodes = new Map(
+    statePrefab
+        .filter((entry) => entry.__type__ === 'cc.Node')
+        .map((entry) => [entry._name, entry]),
+);
+for (const name of [
+    'StateEmpty',
+    'StateError',
+    'StateOffline',
+    'StateLoading',
+    'StateTitle',
+    'StateDescription',
+    'RetryButton',
+    'RetryLabel',
+]) {
+    assert.ok(stateNodes.has(name), `UiStateView 缺少节点 ${name}`);
+}
+const stateScript = await readFile(stateScriptPath, 'utf8');
+assert.match(stateScript, /empty/);
+assert.match(stateScript, /error/);
+assert.match(stateScript, /offline/);
+assert.match(stateScript, /loading/);
+assert.match(stateScript, /onAction/);
+
+console.log('通用弹窗、奖励框、加载态、状态视图与 Toast 校验通过');

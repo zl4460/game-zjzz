@@ -28,11 +28,32 @@ export interface UiConfirmOptions {
     onCancel?: () => void;
 }
 
+export type UiRewardTone = 'metal' | 'crystal' | 'xp' | 'item';
+
+export interface UiRewardItem {
+    name: string;
+    amount: string;
+    tone?: UiRewardTone;
+}
+
+export interface UiRewardOptions {
+    title?: string;
+    rewards: readonly UiRewardItem[];
+    confirmText?: string;
+}
+
 const TOAST_COLORS: Record<UiToastTone, Color> = {
     success: new Color(113, 239, 182, 255),
     info: new Color(124, 231, 255, 255),
     warning: new Color(255, 187, 81, 255),
     error: new Color(255, 106, 106, 255),
+};
+
+const REWARD_COLORS: Record<UiRewardTone, Color> = {
+    metal: new Color(255, 206, 105, 255),
+    crystal: new Color(124, 231, 255, 255),
+    xp: new Color(128, 235, 172, 255),
+    item: new Color(234, 243, 249, 255),
 };
 
 @ccclass('UiFeedback')
@@ -43,6 +64,12 @@ export class UiFeedback extends Component {
     private modalDialog: Node | null = null;
     private modalTitle: Label | null = null;
     private modalMessage: Label | null = null;
+    private rewardRoot: Node | null = null;
+    private readonly rewardRows: Array<{
+        node: Node;
+        name: Label;
+        amount: Label;
+    }> = [];
     private confirmButton: Node | null = null;
     private confirmLabel: Label | null = null;
     private cancelButton: Node | null = null;
@@ -63,6 +90,11 @@ export class UiFeedback extends Component {
     private toastRemaining = 0;
     private toastHiding = false;
     private toastY = 300;
+    private loadingRoot: Node | null = null;
+    private loadingMask: Node | null = null;
+    private loadingMessage: Label | null = null;
+    private loadingMessageText = '';
+    private loadingElapsed = 0;
     private viewportWidth = 0;
     private viewportHeight = 0;
 
@@ -84,6 +116,20 @@ export class UiFeedback extends Component {
         this.modalMessage = this.modalDialog
             ?.getChildByName('MessageLabel')
             ?.getComponent(Label) ?? null;
+        this.rewardRoot = this.modalDialog
+            ?.getChildByName('RewardRoot') ?? null;
+        this.rewardRows.length = 0;
+        for (let index = 1; index <= 3; index += 1) {
+            const row = this.rewardRoot?.getChildByName(`RewardRow${index}`)
+                ?? null;
+            const name = row?.getChildByName('RewardName')?.getComponent(Label)
+                ?? null;
+            const amount = row?.getChildByName('RewardAmount')?.getComponent(Label)
+                ?? null;
+            if (row && name && amount) {
+                this.rewardRows.push({ node: row, name, amount });
+            }
+        }
         this.confirmButton = this.modalDialog
             ?.getChildByName('ConfirmButton') ?? null;
         this.confirmLabel = this.confirmButton
@@ -111,12 +157,25 @@ export class UiFeedback extends Component {
             warning: this.toastPanel?.getChildByName('ToastWarning') ?? null,
             error: this.toastPanel?.getChildByName('ToastError') ?? null,
         };
+        this.loadingRoot = this.node.getChildByName('LoadingRoot');
+        this.loadingMask = this.loadingRoot?.getChildByName('LoadingMask') ?? null;
+        this.loadingMessage = this.loadingRoot
+            ?.getChildByName('LoadingPanel')
+            ?.getChildByName('LoadingMessage')
+            ?.getComponent(Label) ?? null;
 
         if (this.modalRoot) {
             const blocker = this.maskNode?.getComponent(BlockInputEvents)
                 ?? this.maskNode?.addComponent(BlockInputEvents);
             if (blocker) {
                 blocker.enabled = true;
+            }
+        }
+        if (this.loadingMask) {
+            const loadingBlocker = this.loadingMask.getComponent(BlockInputEvents)
+                ?? this.loadingMask.addComponent(BlockInputEvents);
+            if (loadingBlocker) {
+                loadingBlocker.enabled = true;
             }
         }
         this.confirmButton?.on(Node.EventType.TOUCH_END, this.handleConfirm, this);
@@ -127,6 +186,9 @@ export class UiFeedback extends Component {
         }
         if (this.toastRoot) {
             this.toastRoot.active = false;
+        }
+        if (this.loadingRoot) {
+            this.loadingRoot.active = false;
         }
         this.syncViewport();
     }
@@ -143,7 +205,11 @@ export class UiFeedback extends Component {
             this.modalTitle.string = options.title;
         }
         if (this.modalMessage) {
+            this.modalMessage.node.active = true;
             this.modalMessage.string = options.message;
+        }
+        if (this.rewardRoot) {
+            this.rewardRoot.active = false;
         }
         if (this.confirmLabel) {
             this.confirmLabel.string = options.confirmText ?? '确认';
@@ -196,6 +262,98 @@ export class UiFeedback extends Component {
         });
     }
 
+    async showDetail(
+        title: string,
+        message: string,
+        confirmText = '关闭',
+    ): Promise<void> {
+        await this.message(title, message, confirmText);
+    }
+
+    showRewards(options: UiRewardOptions): Promise<void> {
+        this.initialize();
+        if (!this.modalRoot || !this.modalDialog) {
+            return Promise.resolve();
+        }
+        if (this.modalRoot.active) {
+            this.finishModal(false);
+        }
+        if (this.modalTitle) {
+            this.modalTitle.string = options.title ?? '获得奖励';
+        }
+        if (this.modalMessage) {
+            this.modalMessage.node.active = false;
+        }
+        if (this.rewardRoot) {
+            this.rewardRoot.active = true;
+        }
+        if (this.confirmLabel) {
+            this.confirmLabel.string = options.confirmText ?? '收下';
+        }
+        if (this.cancelButton) {
+            this.cancelButton.active = false;
+        }
+        if (this.closeButton) {
+            this.closeButton.active = false;
+        }
+        if (this.confirmButton) {
+            this.confirmButton.setPosition(0, -112, 0);
+        }
+        const visible = options.rewards.slice(0, this.rewardRows.length);
+        const startY = (visible.length - 1) * 22;
+        this.rewardRows.forEach((row, index) => {
+            const item = visible[index];
+            row.node.active = Boolean(item);
+            if (!item) {
+                return;
+            }
+            row.node.setPosition(0, startY - index * 44, 0);
+            row.name.string = item.name;
+            row.amount.string = item.amount;
+            row.amount.color = REWARD_COLORS[item.tone ?? 'item'];
+        });
+        return new Promise<void>((resolve) => {
+            this.modalConfirm = resolve;
+            this.modalCancel = resolve;
+            this.modalRoot!.active = true;
+            Tween.stopAllByTarget(this.modalDialog);
+            this.modalDialog!.setScale(0.94, 0.94, 1);
+            tween(this.modalDialog)
+                .to(
+                    0.14,
+                    { scale: new Vec3(1, 1, 1) },
+                    { easing: 'backOut' },
+                )
+                .start();
+        });
+    }
+
+    showLoading(title = '处理中', message = '正在处理，请稍候'): void {
+        this.initialize();
+        if (!this.loadingRoot) {
+            return;
+        }
+        const titleLabel = this.loadingRoot
+            .getChildByName('LoadingPanel')
+            ?.getChildByName('LoadingTitle')
+            ?.getComponent(Label) ?? null;
+        if (titleLabel) {
+            titleLabel.string = title;
+        }
+        this.loadingMessageText = message;
+        if (this.loadingMessage) {
+            this.loadingMessage.string = `${message}...`;
+        }
+        this.loadingElapsed = 0;
+        this.loadingRoot.active = true;
+    }
+
+    hideLoading(): void {
+        if (this.loadingRoot) {
+            this.loadingRoot.active = false;
+        }
+    }
+
     toast(
         message: string,
         tone: UiToastTone = 'info',
@@ -232,6 +390,13 @@ export class UiFeedback extends Component {
     }
 
     update(deltaSeconds: number): void {
+        if (this.loadingRoot?.active) {
+            this.loadingElapsed += deltaSeconds;
+            const dots = (Math.floor(this.loadingElapsed * 3) % 3) + 1;
+            if (this.loadingMessage) {
+                this.loadingMessage.string = `${this.loadingMessageText}${'.'.repeat(dots)}`;
+            }
+        }
         if (!this.toastRoot?.active || this.toastHiding) {
             return;
         }
@@ -294,6 +459,8 @@ export class UiFeedback extends Component {
         this.modalRoot?.getComponent(UITransform)?.setContentSize(width, height);
         this.maskNode?.getComponent(UITransform)?.setContentSize(width, height);
         this.toastRoot?.getComponent(UITransform)?.setContentSize(width, height);
+        this.loadingRoot?.getComponent(UITransform)?.setContentSize(width, height);
+        this.loadingMask?.getComponent(UITransform)?.setContentSize(width, height);
         this.toastY = height / 2 - 74;
         if (this.toastPanel && !this.toastRoot?.active) {
             this.toastPanel.setPosition(0, this.toastY, 0);

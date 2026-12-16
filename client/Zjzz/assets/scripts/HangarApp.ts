@@ -188,6 +188,7 @@ export class HangarApp extends Component {
             return Boolean(this.network);
         }
         this.syncingBlueprint = true;
+        this.feedback?.showLoading('正在保存', '同步蓝图到服务端');
         try {
             if (!this.remoteState) {
                 const state = await this.network.loadPlayerState();
@@ -228,6 +229,7 @@ export class HangarApp extends Component {
             );
             return true;
         } finally {
+            this.feedback?.hideLoading();
             this.syncingBlueprint = false;
         }
     }

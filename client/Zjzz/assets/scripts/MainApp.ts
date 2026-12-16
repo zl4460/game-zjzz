@@ -108,10 +108,13 @@ export class MainApp extends Component {
         if (!this.network) {
             return;
         }
+        this.feedback?.showLoading('正在同步', '读取基地数据');
         try {
             const state = await this.network.loadPlayerState();
+            this.feedback?.hideLoading();
             this.applyServerState(state);
         } catch (error: unknown) {
+            this.feedback?.hideLoading();
             this.notify(
                 `服务端离线：${formatError(error)}；已使用本地演示数据`,
                 'warning',
@@ -124,13 +127,15 @@ export class MainApp extends Component {
         if (!this.network) {
             return;
         }
+        this.feedback?.showLoading('正在连接', '异步竞技场');
         try {
-            this.notify('正在连接异步竞技场...', 'info');
             const board = await this.network.loadArenaOpponents();
+            this.feedback?.hideLoading();
             this.progress.arenaRating = board.arenaRating;
             this.renderHome();
             this.mainUi?.showArena(board);
         } catch (error: unknown) {
+            this.feedback?.hideLoading();
             this.notify(`竞技场不可用：${formatError(error)}`, 'error');
         }
     }
@@ -173,25 +178,27 @@ export class MainApp extends Component {
         if (!this.network) {
             return;
         }
+        this.feedback?.showLoading(
+            '正在处理',
+            action === 'repair'
+                ? '正在维修主机甲'
+                : action === 'supply'
+                    ? '正在领取资源补给'
+                    : '正在升级指挥核心',
+        );
         try {
-            this.notify(
-                action === 'repair'
-                    ? '正在维修主机甲...'
-                    : action === 'supply'
-                        ? '正在领取资源补给...'
-                        : '正在升级指挥核心...',
-                'info',
-            );
             const result = action === 'repair'
                 ? await this.network.repairCommander()
                 : action === 'supply'
                     ? await this.network.claimSupply()
                     : await this.network.upgradeCommander();
+            this.feedback?.hideLoading();
             this.wallet = result.wallet;
             this.progress = result.progress;
             this.renderHome();
             this.notify(result.message, 'success');
         } catch (error: unknown) {
+            this.feedback?.hideLoading();
             this.notify(formatError(error), 'error');
         }
     }

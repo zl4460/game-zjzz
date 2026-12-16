@@ -87,6 +87,8 @@ const assets = {
     iconInfo: spriteFrameUuid(path.join(hubRoot, 'icon_info_32.png.meta')),
     iconWarning: spriteFrameUuid(path.join(hubRoot, 'icon_warning_32.png.meta')),
     iconError: spriteFrameUuid(path.join(hubRoot, 'icon_error_32.png.meta')),
+    taskRowNormal: spriteFrameUuid(path.join(hubRoot, 'task_row_normal_9slice.png.meta')),
+    itemSlot: spriteFrameUuid(path.join(hubRoot, 'item_slot_20.png.meta')),
 };
 
 const prefabAsset = structuredClone(template[0]);
@@ -241,6 +243,44 @@ addNode(dialog, 'MessageLabel', {
         wrap: true,
     },
 });
+const rewardRoot = addNode(dialog, 'RewardRoot', {
+    size: [484, 126],
+    position: [0, 14],
+    active: false,
+});
+for (let index = 1; index <= 3; index += 1) {
+    const row = addNode(rewardRoot, `RewardRow${index}`, {
+        size: [460, 38],
+        position: [0, 44 - (index - 1) * 44],
+        active: false,
+        sprite: { frame: assets.taskRowNormal, sliced: true },
+    });
+    addNode(row, 'RewardSlot', {
+        size: [30, 30],
+        position: [-205, 0],
+        sprite: { frame: assets.itemSlot },
+    });
+    addNode(row, 'RewardName', {
+        size: [260, 28],
+        position: [-48, 0],
+        label: {
+            text: '奖励',
+            fontSize: 15,
+            color: color(234, 243, 249),
+            align: 0,
+        },
+    });
+    addNode(row, 'RewardAmount', {
+        size: [100, 28],
+        position: [178, 0],
+        label: {
+            text: '+0',
+            fontSize: 16,
+            color: color(255, 206, 105),
+            align: 2,
+        },
+    });
+}
 const cancelButton = addNode(dialog, 'CancelButton', {
     size: [180, 48],
     position: [-102, -112],
@@ -310,6 +350,54 @@ addNode(toastPanel, 'ToastLabel', {
         fontSize: 16,
         color: color(234, 243, 249),
         align: 0,
+    },
+});
+
+const loadingRoot = addNode(root, 'LoadingRoot', {
+    size: [1334, 750],
+    active: false,
+});
+addNode(loadingRoot, 'LoadingMask', {
+    size: [1334, 750],
+    sprite: {
+        frame: assets.mask,
+        color: color(0, 0, 0, 170),
+    },
+});
+const loadingPanel = addNode(loadingRoot, 'LoadingPanel', {
+    size: [360, 136],
+});
+addNode(loadingPanel, 'LoadingFill', {
+    size: [360, 136],
+    sprite: { frame: assets.panelFill, sliced: true },
+});
+addNode(loadingPanel, 'LoadingFrame', {
+    size: [360, 136],
+    sprite: { frame: assets.panelFrame, sliced: true },
+});
+addNode(loadingPanel, 'LoadingIcon', {
+    size: [28, 28],
+    position: [-128, 28],
+    sprite: { frame: assets.iconInfo },
+});
+addNode(loadingPanel, 'LoadingTitle', {
+    size: [220, 30],
+    position: [2, 28],
+    label: {
+        text: '处理中',
+        fontSize: 18,
+        color: color(124, 231, 255),
+        align: 0,
+    },
+});
+addNode(loadingPanel, 'LoadingMessage', {
+    size: [280, 34],
+    position: [0, -20],
+    label: {
+        text: '正在处理，请稍候...',
+        fontSize: 14,
+        color: color(208, 227, 238),
+        align: 1,
     },
 });
 
