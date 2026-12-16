@@ -8,7 +8,6 @@ import java.util.Collections;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -28,6 +27,14 @@ public final class PartGrowthRules {
     public static final String SLOT_PRIMARY_WEAPON = "primaryWeapon";
     public static final String SLOT_SECONDARY_WEAPON = "secondaryWeapon";
     public static final String SLOT_AUX = "aux";
+    public static final String QUALITY_STANDARD = "STANDARD";
+    public static final String QUALITY_IMPROVED = "IMPROVED";
+    public static final String QUALITY_REFINED = "REFINED";
+    public static final String QUALITY_ADVANCED = "ADVANCED";
+    public static final String QUALITY_PROTOTYPE = "PROTOTYPE";
+    public static final String TIER_I = "I";
+    public static final String TIER_II = "II";
+    public static final String TIER_III = "III";
     public static final List<String> SLOT_KEYS = Collections.unmodifiableList(
             Arrays.asList(
                     SLOT_CORE,
@@ -40,6 +47,9 @@ public final class PartGrowthRules {
     );
 
     private static final Map<Integer, PartUpgradeCost> UPGRADE_COSTS;
+    private static final Map<String, Double> PART_QUALITY_MULTIPLIERS;
+    private static final Map<String, Double> PART_TIER_MULTIPLIERS;
+    private static final Map<String, Double> CHIP_QUALITY_MULTIPLIERS;
     private static final Map<String, ChipDefinition> CHIP_DEFINITIONS;
 
     static {
@@ -49,6 +59,28 @@ public final class PartGrowthRules {
         costs.put(4, new PartUpgradeCost(4, 160, 1, 4));
         costs.put(5, new PartUpgradeCost(5, 260, 3, 7));
         UPGRADE_COSTS = Collections.unmodifiableMap(costs);
+
+        Map<String, Double> qualities = new LinkedHashMap<>();
+        qualities.put(QUALITY_STANDARD, 1.00);
+        qualities.put(QUALITY_IMPROVED, 1.06);
+        qualities.put(QUALITY_REFINED, 1.12);
+        qualities.put(QUALITY_ADVANCED, 1.20);
+        qualities.put(QUALITY_PROTOTYPE, 1.30);
+        PART_QUALITY_MULTIPLIERS = Collections.unmodifiableMap(qualities);
+
+        Map<String, Double> tiers = new LinkedHashMap<>();
+        tiers.put(TIER_I, 1.00);
+        tiers.put(TIER_II, 1.08);
+        tiers.put(TIER_III, 1.16);
+        PART_TIER_MULTIPLIERS = Collections.unmodifiableMap(tiers);
+
+        Map<String, Double> chipQualities = new LinkedHashMap<>();
+        chipQualities.put(QUALITY_STANDARD, 1.00);
+        chipQualities.put(QUALITY_IMPROVED, 1.25);
+        chipQualities.put(QUALITY_REFINED, 1.50);
+        chipQualities.put(QUALITY_ADVANCED, 1.85);
+        chipQualities.put(QUALITY_PROTOTYPE, 2.20);
+        CHIP_QUALITY_MULTIPLIERS = Collections.unmodifiableMap(chipQualities);
 
         Map<String, ChipDefinition> chips = new LinkedHashMap<>();
         addChipFamily(chips, "firepower", "火力芯片", TYPE_ATTACK, "firepower", 10);
@@ -129,6 +161,14 @@ public final class PartGrowthRules {
         return slotKey != null && SLOT_KEYS.contains(slotKey);
     }
 
+    public static boolean isPartQuality(String quality) {
+        return quality != null && PART_QUALITY_MULTIPLIERS.containsKey(quality);
+    }
+
+    public static boolean isPartTier(String tier) {
+        return tier != null && PART_TIER_MULTIPLIERS.containsKey(tier);
+    }
+
     public static boolean acceptsChip(
             PartDefinition part,
             ChipDefinition chip
@@ -148,68 +188,77 @@ public final class PartGrowthRules {
 
     public static int effectiveHp(PartDefinition part, int level) {
         if ("UPPER".equals(part.getCategory())) {
-            return rounded(
-                    part.getHp() * multiplier(level, 0.06, 0.02)
-            );
+            return effectiveValue(part, part.getHp(), level, 0.06, 0.02);
         }
         if ("LOWER".equals(part.getCategory())) {
-            return rounded(
-                    part.getHp() * multiplier(level, 0.05, 0.02)
-            );
+            return effectiveValue(part, part.getHp(), level, 0.05, 0.02);
         }
         if ("AUX".equals(part.getCategory())) {
-            return rounded(
-                    part.getHp() * multiplier(level, 0.04, 0.015)
-            );
+            return effectiveValue(part, part.getHp(), level, 0.04, 0.015);
         }
-        return part.getHp();
+        return effectiveValue(part, part.getHp(), level, 0, 0);
     }
 
     public static int effectiveArmor(PartDefinition part, int level) {
         if ("UPPER".equals(part.getCategory())) {
-            return rounded(
-                    part.getArmor() * multiplier(level, 0.03, 0.01)
-            );
+            return effectiveValue(part, part.getArmor(), level, 0.03, 0.01);
         }
-        return part.getArmor();
+        return effectiveValue(part, part.getArmor(), level, 0, 0);
     }
 
     public static int effectiveFirepower(PartDefinition part, int level) {
         if ("WEAPON".equals(part.getCategory())) {
-            return rounded(
-                    part.getFirepower() * multiplier(level, 0.07, 0.02)
-            );
+            return effectiveValue(part, part.getFirepower(), level, 0.07, 0.02);
         }
-        return part.getFirepower();
+        return effectiveValue(part, part.getFirepower(), level, 0, 0);
     }
 
     public static int effectiveEnergyCapacity(PartDefinition part, int level) {
         if ("CORE".equals(part.getCategory())) {
-            return rounded(
-                    part.getEnergyCapacity()
-                            * multiplier(level, 0.05, 0.015)
+            return effectiveValue(
+                    part,
+                    part.getEnergyCapacity(),
+                    level,
+                    0.05,
+                    0.015
             );
         }
-        return part.getEnergyCapacity();
+        return effectiveValue(part, part.getEnergyCapacity(), level, 0, 0);
     }
 
     public static int effectiveEnergyRegen(PartDefinition part, int level) {
         if ("CORE".equals(part.getCategory())) {
-            return rounded(
-                    part.getEnergyRegen() * multiplier(level, 0.04, 0.01)
+            return effectiveValue(
+                    part,
+                    part.getEnergyRegen(),
+                    level,
+                    0.04,
+                    0.01
             );
         }
-        return part.getEnergyRegen();
+        return effectiveValue(part, part.getEnergyRegen(), level, 0, 0);
     }
 
     public static int effectiveCarryCapacity(PartDefinition part, int level) {
         if ("LOWER".equals(part.getCategory())) {
-            return rounded(
-                    part.getCarryCapacity()
-                            * multiplier(level, 0.04, 0.015)
+            return effectiveValue(
+                    part,
+                    part.getCarryCapacity(),
+                    level,
+                    0.04,
+                    0.015
             );
         }
-        return part.getCarryCapacity();
+        return effectiveValue(part, part.getCarryCapacity(), level, 0, 0);
+    }
+
+    public static double effectiveSpeed(PartDefinition part, int level) {
+        return Math.round(
+                part.getSpeed()
+                        * intrinsicMultiplier(part)
+                        * multiplier(level, 0, 0)
+                        * 100.0
+        ) / 100.0;
     }
 
     private static boolean acceptsChipType(String category, String chipType) {
@@ -245,6 +294,31 @@ public final class PartGrowthRules {
         return (int) Math.round(value);
     }
 
+    private static int effectiveValue(
+            PartDefinition part,
+            int baseValue,
+            int level,
+            double earlyRate,
+            double overflowRate
+    ) {
+        return rounded(
+                baseValue
+                        * intrinsicMultiplier(part)
+                        * multiplier(level, earlyRate, overflowRate)
+        );
+    }
+
+    private static double intrinsicMultiplier(PartDefinition part) {
+        Double quality = PART_QUALITY_MULTIPLIERS.get(part.getQuality());
+        Double tier = PART_TIER_MULTIPLIERS.get(part.getTier());
+        if (quality == null || tier == null) {
+            throw new IllegalArgumentException(
+                    "部件品质或等阶无效：" + part.getId()
+            );
+        }
+        return quality * tier;
+    }
+
     private static void addChipFamily(
             Map<String, ChipDefinition> target,
             String family,
@@ -253,9 +327,11 @@ public final class PartGrowthRules {
             String stat,
             double baseValue
     ) {
-        addChip(target, family, displayName, type, stat, baseValue, "common", "普通", 1.0);
-        addChip(target, family, displayName, type, stat, baseValue, "fine", "精良", 1.5);
-        addChip(target, family, displayName, type, stat, baseValue, "rare", "稀有", 2.0);
+        addChip(target, family, displayName, type, stat, baseValue, "common", "制式");
+        addChip(target, family, displayName, type, stat, baseValue, "fine", "改良");
+        addChip(target, family, displayName, type, stat, baseValue, "rare", "精工");
+        addChip(target, family, displayName, type, stat, baseValue, "advanced", "尖端");
+        addChip(target, family, displayName, type, stat, baseValue, "prototype", "原型");
     }
 
     private static void addChip(
@@ -265,12 +341,27 @@ public final class PartGrowthRules {
             String type,
             String stat,
             double baseValue,
-            String quality,
-            String qualityName,
-            double multiplier
+            String qualitySuffix,
+            String qualityName
     ) {
-        String id = "chip-" + family + "-" + quality;
-        double rawValue = baseValue * multiplier;
+        String id = "chip-" + family + "-" + qualitySuffix;
+        String quality;
+        if ("common".equals(qualitySuffix)) {
+            quality = QUALITY_STANDARD;
+        } else if ("fine".equals(qualitySuffix)) {
+            quality = QUALITY_IMPROVED;
+        } else if ("rare".equals(qualitySuffix)) {
+            quality = QUALITY_REFINED;
+        } else if ("advanced".equals(qualitySuffix)) {
+            quality = QUALITY_ADVANCED;
+        } else if ("prototype".equals(qualitySuffix)) {
+            quality = QUALITY_PROTOTYPE;
+        } else {
+            throw new IllegalArgumentException(
+                    "未知芯片品质：" + qualitySuffix
+            );
+        }
+        double rawValue = baseValue * CHIP_QUALITY_MULTIPLIERS.get(quality);
         double value = "speed".equals(stat)
                 ? Math.round(rawValue * 100.0) / 100.0
                 : Math.round(rawValue);
@@ -280,7 +371,7 @@ public final class PartGrowthRules {
                 type,
                 stat,
                 baseValue,
-                quality.toUpperCase(Locale.ROOT),
+                quality,
                 value
         );
         target.put(id, definition);

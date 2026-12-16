@@ -155,7 +155,7 @@ public class AssemblyManager {
             );
             stats.setEnergyDemand(stats.getEnergyDemand() + part.getEnergyDemand());
             if ("LOWER".equals(part.getCategory())) {
-                stats.setSpeed(part.getSpeed());
+                stats.setSpeed(PartGrowthRules.effectiveSpeed(part, level));
             }
         }
         for (PartDefinition part : parts) {

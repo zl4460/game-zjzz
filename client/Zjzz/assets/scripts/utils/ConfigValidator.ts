@@ -2,6 +2,8 @@ import {
     PartCatalogJson,
     PartCategory,
     PartDefinitionJson,
+    PartQuality,
+    PartTier,
     WeaponSlot,
 } from '../models/PartModel';
 
@@ -17,6 +19,16 @@ const WEAPON_SLOTS = new Set<WeaponSlot>([
     'PRIMARY',
     'SECONDARY',
 ]);
+
+const PART_QUALITIES = new Set<PartQuality>([
+    'STANDARD',
+    'IMPROVED',
+    'REFINED',
+    'ADVANCED',
+    'PROTOTYPE',
+]);
+
+const PART_TIERS = new Set<PartTier>(['I', 'II', 'III']);
 
 /**
  * 配置不符合运行时契约时抛出，调用方可直接展示完整问题列表。
@@ -62,6 +74,12 @@ export class ConfigValidator {
             }
             if (!isNonEmptyString(part.name)) {
                 issues.push(`${path}.name 必须是非空字符串`);
+            }
+            if (!PART_QUALITIES.has(part.quality as PartQuality)) {
+                issues.push(`${path}.quality 无效：${String(part.quality)}`);
+            }
+            if (!PART_TIERS.has(part.tier as PartTier)) {
+                issues.push(`${path}.tier 无效：${String(part.tier)}`);
             }
             const category = readCategory(part, path, issues);
             readNumber(part, 'interfaceLevel', path, issues);

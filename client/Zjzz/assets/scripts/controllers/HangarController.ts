@@ -26,6 +26,7 @@ import {
     getSocketUnlockLevel,
     getUpgradeCost,
     MAX_SLOT_LEVEL,
+    partQualityLabel,
 } from '../managers/PartGrowthRules';
 
 const SLOT_LABELS: Record<HangarSlot, string> = {
@@ -279,6 +280,8 @@ export class HangarController {
             return {
                 id: part.id,
                 name: part.name,
+                qualityLabel: partQualityLabel(part),
+                tier: part.tier,
                 owned,
                 selected,
                 valid: owned && candidateValidation.valid,
@@ -297,7 +300,10 @@ export class HangarController {
             blueprintName: this.blueprint.name,
             activeSlot: this.activeSlot,
             slotLabel: SLOT_LABELS[this.activeSlot],
-            selectedPartName: this.catalog.get(selectedId ?? '')?.name ?? '未选择',
+            selectedPartName: selectedPart?.name ?? '未选择',
+            selectedPartMeta: selectedPart
+                ? `${partQualityLabel(selectedPart)} · ${selectedPart.tier} 等阶`
+                : '',
             candidateIndex: Math.max(
                 0,
                 options.findIndex((part) => part.id === selectedId),

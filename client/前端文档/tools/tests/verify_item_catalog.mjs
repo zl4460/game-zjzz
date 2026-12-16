@@ -53,9 +53,9 @@ try {
     const catalog = new ItemCatalogManager();
     catalog.load(clientJson);
     assert.equal(catalog.version, 'p0.1');
-    assert.equal(catalog.all.length, 32);
+    assert.equal(catalog.all.length, 44);
     assert.equal(catalog.byCategory('material').length, 5);
-    assert.equal(catalog.byCategory('chip').length, 18);
+    assert.equal(catalog.byCategory('chip').length, 30);
     assert.equal(catalog.byCategory('consumable').length, 4);
     assert.equal(catalog.byCategory('fragment').length, 4);
     assert.equal(catalog.byCategory('medal').length, 1);
@@ -70,7 +70,17 @@ try {
     const ruleChipIds = growth.getChipDefinitions()
         .map((chip) => chip.id)
         .sort();
-    assert.deepEqual(chipIds, ruleChipIds, '物品目录中的芯片必须覆盖全部 18 种规则芯片');
+    assert.deepEqual(chipIds, ruleChipIds, '物品目录中的芯片必须覆盖全部 30 种规则芯片');
+    for (const item of catalog.byCategory('chip')) {
+        const chip = growth.getChipDefinition(item.id);
+        const value = chip.stat === 'speed'
+            ? chip.value.toFixed(2)
+            : String(chip.value);
+        assert.ok(
+            item.description.includes(`+${value}`),
+            `${item.id} 的说明数值必须与规则芯片一致`,
+        );
+    }
 
     const duplicate = structuredClone(clientJson);
     duplicate.items.push({ ...duplicate.items[0] });
@@ -79,7 +89,7 @@ try {
         /物品 ID 重复/,
     );
 
-    console.log('正式物品目录、三端同步和 18 种芯片覆盖校验通过');
+    console.log('正式物品目录、三端同步和五档 30 种芯片覆盖校验通过');
 } finally {
     rmSync(output, { recursive: true, force: true });
 }

@@ -41,6 +41,16 @@ public class CatalogManager {
             throw new IllegalStateException("无法加载物品目录", error);
         }
         for (PartDefinition part : catalog.getParts()) {
+            if (!PartGrowthRules.isPartQuality(part.getQuality())) {
+                throw new IllegalStateException(
+                        "部件品质无效：" + part.getId()
+                );
+            }
+            if (!PartGrowthRules.isPartTier(part.getTier())) {
+                throw new IllegalStateException(
+                        "部件等阶无效：" + part.getId()
+                );
+            }
             PartDefinition previous = partsById.put(part.getId(), part);
             if (previous != null) {
                 throw new IllegalStateException("部件 ID 重复：" + part.getId());

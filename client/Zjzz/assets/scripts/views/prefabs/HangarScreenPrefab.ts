@@ -192,7 +192,13 @@ export class HangarScreenPrefab extends Component implements HangarView {
             this.chipPage = 0;
         }
         this.setLabel(this.blueprintLabel, model.blueprintName);
-        this.setLabel(this.slotLabel, `当前槽位：${model.slotLabel}`);
+        const selectedMeta = model.selectedPartMeta
+            ? ` · ${model.selectedPartMeta}`
+            : '';
+        this.setLabel(
+            this.slotLabel,
+            `当前槽位：${model.slotLabel}${selectedMeta}`,
+        );
         this.setLabel(this.partLabel, model.selectedPartName);
         this.setLabel(
             this.candidateLabel,
@@ -549,7 +555,8 @@ export class HangarScreenPrefab extends Component implements HangarView {
             this.setLabel(card.name, candidate.name);
             this.setLabel(
                 card.meta,
-                `接口 Lv.${candidate.interfaceLevel} · ${candidate.stateLabel}`,
+                `${candidate.qualityLabel} ${candidate.tier}阶\n`
+                + `接口 ${candidate.interfaceLevel} · ${candidate.stateLabel}`,
             );
             this.setLabel(card.stats, candidate.statsSummary);
             if (card.meta) {

@@ -46,7 +46,8 @@ class AssemblyManagerTest {
         assertTrue(lightResult.isValid());
         assertEquals(88, lightResult.getStats().getMass());
         assertTrue(heavyResult.isValid());
-        assertEquals(82, heavyResult.getStats().getFirepower());
+        assertEquals(99, heavyResult.getStats().getFirepower());
+        assertEquals(3.66, heavyResult.getStats().getSpeed());
     }
 
     @Test

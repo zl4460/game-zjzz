@@ -7364,7 +7364,7 @@
     },
     "_sharedMaterial": null,
     "_useOriginalSize": false,
-    "_string": "部件等级与芯片已计入出击属性",
+    "_string": "部件品质、等阶与芯片已计入出击属性",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 18,
@@ -10652,7 +10652,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -16,
+      "y": -13,
       "z": 0
     },
     "_lrot": {
@@ -10689,7 +10689,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 122,
-      "height": 14
+      "height": 28
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -10731,13 +10731,13 @@
     },
     "_sharedMaterial": null,
     "_useOriginalSize": false,
-    "_string": "接口 Lv.1 · 可替换",
+    "_string": "制式 I阶\n接口 1 · 可替换",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 18,
     "_fontSize": 9,
     "_fontFamily": "Arial",
-    "_lineHeight": 12,
+    "_lineHeight": 11,
     "_overflow": 1,
     "_enableWrapText": false,
     "_font": null,
@@ -10791,7 +10791,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -32,
+      "y": -40,
       "z": 0
     },
     "_lrot": {
@@ -11841,7 +11841,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -16,
+      "y": -13,
       "z": 0
     },
     "_lrot": {
@@ -11878,7 +11878,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 122,
-      "height": 14
+      "height": 28
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -11920,13 +11920,13 @@
     },
     "_sharedMaterial": null,
     "_useOriginalSize": false,
-    "_string": "接口 Lv.1 · 可替换",
+    "_string": "制式 I阶\n接口 1 · 可替换",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 18,
     "_fontSize": 9,
     "_fontFamily": "Arial",
-    "_lineHeight": 12,
+    "_lineHeight": 11,
     "_overflow": 1,
     "_enableWrapText": false,
     "_font": null,
@@ -11980,7 +11980,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -32,
+      "y": -40,
       "z": 0
     },
     "_lrot": {
@@ -13030,7 +13030,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -16,
+      "y": -13,
       "z": 0
     },
     "_lrot": {
@@ -13067,7 +13067,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 122,
-      "height": 14
+      "height": 28
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -13109,13 +13109,13 @@
     },
     "_sharedMaterial": null,
     "_useOriginalSize": false,
-    "_string": "接口 Lv.1 · 可替换",
+    "_string": "制式 I阶\n接口 1 · 可替换",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 18,
     "_fontSize": 9,
     "_fontFamily": "Arial",
-    "_lineHeight": 12,
+    "_lineHeight": 11,
     "_overflow": 1,
     "_enableWrapText": false,
     "_font": null,
@@ -13169,7 +13169,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -32,
+      "y": -40,
       "z": 0
     },
     "_lrot": {

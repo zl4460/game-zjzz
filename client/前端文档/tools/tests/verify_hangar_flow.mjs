@@ -81,7 +81,13 @@ try {
         store,
     );
     controller.initialize();
-    assert.equal(renders.at(-1).stats.hp, 369);
+    assert.equal(renders.at(-1).stats.hp, 433);
+    assert.equal(renders.at(-1).selectedPartMeta, '改良 · II 等阶');
+    assert.equal(
+        renders.at(-1).candidates.find((candidate) => candidate.selected)
+            ?.qualityLabel,
+        '改良',
+    );
     assert.equal(renders.at(-1).candidates.length, 4);
     assert.equal(renders.at(-1).slotSummaries.length, 6);
     assert.equal(renders.at(-1).slotLevel, 1);
@@ -144,7 +150,7 @@ try {
     };
     controller.refreshView();
     assert.equal(controller.currentBlueprint.authoritativeStats, null);
-    assert.equal(renders.at(-1).stats.energyCapacity, 72);
+    assert.equal(renders.at(-1).stats.energyCapacity, 82);
     assert.equal(renders.at(-1).sockets[0].unlocked, true);
     assert.equal(renders.at(-1).chipOptions.length, 1);
 

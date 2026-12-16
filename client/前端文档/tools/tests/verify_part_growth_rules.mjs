@@ -36,6 +36,17 @@ try {
         path.join(projectRoot, 'assets/config/parts.p0.json'),
         'utf8',
     )));
+    assert.deepEqual(
+        [...new Set(catalog.all.map((part) => rules.partQualityLabel(part)))]
+            .sort(),
+        ['制式', '改良', '精工', '尖端', '原型'].sort(),
+        '26 个部件应覆盖全部五档品质',
+    );
+    assert.deepEqual(
+        [...new Set(catalog.all.map((part) => part.tier))].sort(),
+        ['I', 'II', 'III'].sort(),
+        '部件目录应覆盖全部三个等阶',
+    );
 
     assert.deepEqual(rules.getUpgradeCost(2), {
         targetLevel: 2,
@@ -60,16 +71,20 @@ try {
     assert.equal(rules.getSocketUnlockLevel(0), 3);
     assert.equal(rules.getSocketUnlockLevel(1), 5);
     assert.equal(rules.getSocketUnlockLevel(2), -1);
-    assert.equal(rules.getChipDefinitions().length, 18);
+    assert.equal(rules.getChipDefinitions().length, 30);
 
     assert.equal(rules.getChipDefinition('chip-firepower-common').value, 10);
-    assert.equal(rules.getChipDefinition('chip-firepower-fine').value, 15);
-    assert.equal(rules.getChipDefinition('chip-firepower-rare').value, 20);
+    assert.equal(rules.getChipDefinition('chip-firepower-fine').value, 13);
+    assert.equal(rules.getChipDefinition('chip-firepower-rare').value, 15);
+    assert.equal(rules.getChipDefinition('chip-firepower-advanced').value, 19);
+    assert.equal(rules.getChipDefinition('chip-firepower-prototype').value, 22);
     assert.equal(rules.getChipDefinition('chip-armor-common').value, 2);
     assert.equal(rules.getChipDefinition('chip-regen-common').value, 2);
     assert.equal(rules.getChipDefinition('chip-speed-common').value, 0.3);
-    assert.equal(rules.getChipDefinition('chip-speed-fine').value, 0.45);
-    assert.equal(rules.getChipDefinition('chip-speed-rare').value, 0.6);
+    assert.equal(rules.getChipDefinition('chip-speed-fine').value, 0.38);
+    assert.equal(rules.getChipDefinition('chip-speed-rare').value, 0.45);
+    assert.equal(rules.getChipDefinition('chip-speed-advanced').value, 0.56);
+    assert.equal(rules.getChipDefinition('chip-speed-prototype').value, 0.66);
 
     const core = catalog.get('core-r2');
     const upper = catalog.get('upper-heavy');
@@ -94,16 +109,18 @@ try {
     assert.equal(rules.acceptsChip(aux, energyChip), true);
     assert.equal(rules.acceptsChip(aux, fireChip), false);
 
-    assert.equal(rules.effectivePartHp(upper, 2), 170);
-    assert.equal(rules.effectivePartArmor(upper, 2), 19);
-    assert.equal(rules.effectivePartHp(lower, 2), 126);
-    assert.equal(rules.effectivePartCarryCapacity(lower, 2), 166);
-    assert.equal(rules.effectivePartEnergyCapacity(core, 3), 72);
-    assert.equal(rules.effectivePartEnergyRegen(core, 3), 6);
-    assert.equal(rules.effectivePartFirepower(weapon, 3), 55);
-    assert.equal(rules.effectivePartEnergyCapacity(core, 6), 79);
-    assert.equal(rules.effectivePartEnergyRegen(core, 6), 7);
-    assert.equal(rules.effectivePartFirepower(weapon, 6), 62);
+    assert.equal(rules.partQualityLabel(upper), '精工');
+    assert.equal(rules.effectivePartHp(upper, 2), 205);
+    assert.equal(rules.effectivePartArmor(upper, 2), 22);
+    assert.equal(rules.effectivePartHp(lower, 2), 144);
+    assert.equal(rules.effectivePartCarryCapacity(lower, 2), 190);
+    assert.equal(rules.effectivePartSpeed(lower, 2), 3.66);
+    assert.equal(rules.effectivePartEnergyCapacity(core, 3), 82);
+    assert.equal(rules.effectivePartEnergyRegen(core, 3), 7);
+    assert.equal(rules.effectivePartFirepower(weapon, 3), 66);
+    assert.equal(rules.effectivePartEnergyCapacity(core, 6), 90);
+    assert.equal(rules.effectivePartEnergyRegen(core, 6), 8);
+    assert.equal(rules.effectivePartFirepower(weapon, 6), 75);
     assert.equal(rules.effectivePartHp(aux, 6), 18);
 
     const blueprint = new MechBlueprintModel('成长测试', {
@@ -130,11 +147,12 @@ try {
         },
     );
     assert.equal(validation.valid, true);
-    assert.equal(validation.stats.hp, 385);
-    assert.equal(validation.stats.armor, 30);
-    assert.equal(validation.stats.energyCapacity, 80);
-    assert.equal(validation.stats.energyRegen, 6);
-    assert.equal(validation.stats.firepower, 82);
+    assert.equal(validation.stats.hp, 451);
+    assert.equal(validation.stats.armor, 34);
+    assert.equal(validation.stats.speed, 3.66);
+    assert.equal(validation.stats.energyCapacity, 90);
+    assert.equal(validation.stats.energyRegen, 7);
+    assert.equal(validation.stats.firepower, 99);
 
     console.log('客户端部件强化、芯片槽与属性计算规则校验通过');
 } finally {

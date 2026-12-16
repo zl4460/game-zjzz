@@ -8,6 +8,8 @@ public class PartDefinition {
     private String id;
     private String category;
     private String name;
+    private String quality;
+    private String tier;
     private int interfaceLevel;
     private int mass;
     private int hp;
@@ -44,6 +46,22 @@ public class PartDefinition {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getQuality() {
+        return quality;
+    }
+
+    public void setQuality(String quality) {
+        this.quality = quality;
+    }
+
+    public String getTier() {
+        return tier;
+    }
+
+    public void setTier(String tier) {
+        this.tier = tier;
     }
 
     public int getInterfaceLevel() {

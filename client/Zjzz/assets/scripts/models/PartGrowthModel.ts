@@ -1,3 +1,5 @@
+import { PartQuality } from './PartModel';
+
 export type ChipType = 'ATTACK' | 'DEFENSE' | 'UTILITY';
 export type ChipStat =
     | 'firepower'
@@ -6,7 +8,7 @@ export type ChipStat =
     | 'energyCapacity'
     | 'energyRegen'
     | 'speed';
-export type ChipQuality = 'COMMON' | 'FINE' | 'RARE';
+export type ChipQuality = PartQuality;
 export type GrowthSlot =
     | 'core'
     | 'upper'

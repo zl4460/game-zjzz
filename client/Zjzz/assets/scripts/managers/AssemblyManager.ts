@@ -15,6 +15,7 @@ import {
     effectivePartEnergyRegen,
     effectivePartFirepower,
     effectivePartHp,
+    effectivePartSpeed,
     getChipDefinition,
     slotFor,
     slotLevel,
@@ -184,7 +185,7 @@ export class AssemblyManager {
             stats.energyRegen += effectivePartEnergyRegen(part, level);
             stats.energyDemand += part.energyDemand;
             if (part.category === 'LOWER') {
-                stats.speed = part.speed;
+                stats.speed = effectivePartSpeed(part, level);
             }
         }
         for (const part of parts) {

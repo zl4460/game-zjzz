@@ -81,7 +81,17 @@ try {
             && error.issues.some((issue) => issue.includes('weaponType')),
     );
 
-    console.log('部件配置运行时校验通过：正常、重复 ID、缺失字段和武器槽位均符合预期');
+    const invalidRarity = structuredClone(catalog);
+    invalidRarity.parts[0].quality = 'LEGENDARY';
+    invalidRarity.parts[1].tier = 'IV';
+    assert.throws(
+        () => ConfigValidator.validatePartCatalog(invalidRarity),
+        (error) => error instanceof ConfigValidationError
+            && error.issues.some((issue) => issue.includes('quality'))
+            && error.issues.some((issue) => issue.includes('tier')),
+    );
+
+    console.log('部件配置运行时校验通过：正常、重复 ID、缺失字段、武器槽位及品质等阶均符合预期');
 } finally {
     rmSync(output, { recursive: true, force: true });
 }

@@ -348,7 +348,7 @@ addNode(previewPanel, 'PreviewHint', {
     size: [420, 20],
     position: [0, -274],
     label: {
-        text: '部件等级与芯片已计入出击属性',
+        text: '部件品质、等阶与芯片已计入出击属性',
         fontSize: 11,
         color: color(155, 180, 198),
     },
@@ -488,17 +488,18 @@ for (let index = 1; index <= 3; index += 1) {
         },
     });
     addNode(card, 'CardMeta', {
-        size: [122, 14],
-        position: [0, -16],
+    size: [122, 28],
+    position: [0, -13],
         label: {
-            text: '接口 Lv.1 · 可替换',
+        text: '制式 I阶\n接口 1 · 可替换',
             fontSize: 9,
+        lineHeight: 11,
             color: color(155, 180, 198),
         },
     });
     addNode(card, 'CardStats', {
         size: [122, 14],
-        position: [0, -32],
+    position: [0, -40],
         label: {
             text: '耐久 0 · 装甲 0',
             fontSize: 9,

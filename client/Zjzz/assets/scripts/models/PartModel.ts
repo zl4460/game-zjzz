@@ -1,11 +1,20 @@
 export type PartCategory = 'CORE' | 'UPPER' | 'LOWER' | 'WEAPON' | 'AUX';
 export type WeaponSlot = 'PRIMARY' | 'SECONDARY';
+export type PartQuality =
+    | 'STANDARD'
+    | 'IMPROVED'
+    | 'REFINED'
+    | 'ADVANCED'
+    | 'PROTOTYPE';
+export type PartTier = 'I' | 'II' | 'III';
 
 /** 与 parts.p0.json 一一对应的静态部件定义。 */
 export interface PartDefinitionJson {
     id: string;
     category: PartCategory;
     name: string;
+    quality: PartQuality;
+    tier: PartTier;
     interfaceLevel: number;
     mass: number;
     hp: number;
@@ -34,6 +43,8 @@ export class PartModel {
     readonly id: string;
     readonly category: PartCategory;
     readonly name: string;
+    readonly quality: PartQuality;
+    readonly tier: PartTier;
     readonly interfaceLevel: number;
     readonly mass: number;
     readonly hp: number;
@@ -52,6 +63,8 @@ export class PartModel {
         this.id = definition.id;
         this.category = definition.category;
         this.name = definition.name;
+        this.quality = definition.quality;
+        this.tier = definition.tier;
         this.interfaceLevel = definition.interfaceLevel;
         this.mass = definition.mass;
         this.hp = definition.hp;

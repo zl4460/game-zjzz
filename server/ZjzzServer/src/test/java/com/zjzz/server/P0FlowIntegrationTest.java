@@ -175,12 +175,14 @@ class P0FlowIntegrationTest {
     void materialCatalogContainsTheCompleteHangarDataset() throws Exception {
         mvc.perform(get("/api/v1/catalog/parts"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.parts.length()").value(26));
+                .andExpect(jsonPath("$.parts.length()").value(26))
+                .andExpect(jsonPath("$.parts[0].quality").value("STANDARD"))
+                .andExpect(jsonPath("$.parts[0].tier").value("I"));
 
         mvc.perform(get("/api/v1/catalog/items"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.version").value("p0.1"))
-                .andExpect(jsonPath("$.items.length()").value(32));
+                .andExpect(jsonPath("$.items.length()").value(44));
     }
 
     private String login(String playerKey) throws Exception {

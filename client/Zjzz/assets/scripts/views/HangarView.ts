@@ -9,6 +9,8 @@ import { PartModel } from '../models/PartModel';
 export interface HangarCandidateViewModel {
     id: string;
     name: string;
+    qualityLabel: string;
+    tier: string;
     owned: boolean;
     selected: boolean;
     valid: boolean;
@@ -49,6 +51,7 @@ export interface HangarViewModel {
     activeSlot: HangarSlot;
     slotLabel: string;
     selectedPartName: string;
+    selectedPartMeta: string;
     candidateIndex: number;
     candidateCount: number;
     selection: BlueprintSelection;

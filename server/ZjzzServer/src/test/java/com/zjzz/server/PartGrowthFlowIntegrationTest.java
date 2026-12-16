@@ -48,7 +48,7 @@ class PartGrowthFlowIntegrationTest {
                 .andExpect(jsonPath("$.data.inventory.length()").value(26))
                 .andExpect(jsonPath("$.data.itemInventory.calibration_chip")
                         .value(30))
-                .andExpect(jsonPath("$.data.itemInventory.length()").value(32))
+                .andExpect(jsonPath("$.data.itemInventory.length()").value(44))
                 .andExpect(jsonPath("$.data.slotLevels.core").value(1))
                 .andExpect(jsonPath("$.data.blueprint.slotLevels.core")
                         .value(1));
@@ -102,7 +102,7 @@ class PartGrowthFlowIntegrationTest {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.blueprint.stats.energyCapacity")
-                        .value(80))
+                        .value(90))
                 .andExpect(jsonPath("$.data.blueprint.slotLevels.core")
                         .value(3))
                 .andExpect(jsonPath("$.data.blueprint.partSockets['core-r2']['0']")
@@ -119,7 +119,7 @@ class PartGrowthFlowIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(saveBody))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.stats.energyCapacity").value(80))
+                .andExpect(jsonPath("$.data.stats.energyCapacity").value(90))
                 .andExpect(jsonPath("$.data.slotLevels.core").value(3))
                 .andExpect(jsonPath("$.data.partSockets['core-r2']['0']")
                         .value("chip-energy-common"));
@@ -196,7 +196,7 @@ class PartGrowthFlowIntegrationTest {
                         .value(30))
                 .andExpect(jsonPath("$.data.itemInventory['chip-firepower-rare']")
                         .value(1))
-                .andExpect(jsonPath("$.data.itemInventory.length()").value(32))
+                .andExpect(jsonPath("$.data.itemInventory.length()").value(44))
                 .andExpect(jsonPath("$.data.inventory.length()").value(26));
     }
 
