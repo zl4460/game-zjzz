@@ -13,6 +13,7 @@ import { CatalogManager } from '../managers/CatalogManager';
 import { PlayerManager } from '../managers/PlayerManager';
 import {
     HangarCandidateViewModel,
+    HangarChipDetailViewModel,
     HangarComparison,
     HangarSlot,
     HangarView,
@@ -26,6 +27,7 @@ import {
     getSocketUnlockLevel,
     getUpgradeCost,
     MAX_SLOT_LEVEL,
+    PART_QUALITY_LABELS,
     partQualityLabel,
 } from '../managers/PartGrowthRules';
 
@@ -51,6 +53,8 @@ const SLOT_ORDER: readonly HangarSlot[] = [
  */
 export class HangarController {
     private activeSlot: HangarSlot = 'core';
+    private chipSocketIndex = 0;
+    private selectedChipId: string | null = null;
     private lastComparison: HangarComparison | null = null;
 
     constructor(
@@ -74,6 +78,14 @@ export class HangarController {
         return this.activeSlot;
     }
 
+    get selectedChip(): string | null {
+        return this.selectedChipId;
+    }
+
+    get selectedChipSocket(): number {
+        return this.chipSocketIndex;
+    }
+
     initialize(): void {
         this.refresh();
     }
@@ -81,12 +93,33 @@ export class HangarController {
     refreshView(): void {
         // 部件强化或芯片变化后，服务端保存的旧权威属性不再对应当前状态。
         this.blueprint.authoritativeStats = null;
+        this.selectedChipId = null;
         this.refresh();
     }
 
     selectSlot(slot: HangarSlot): void {
         this.activeSlot = slot;
+        this.chipSocketIndex = 0;
+        this.selectedChipId = null;
         this.lastComparison = null;
+        this.refresh();
+    }
+
+    selectChipSocket(socketIndex: number): void {
+        if (socketIndex !== 0 && socketIndex !== 1) {
+            return;
+        }
+        this.chipSocketIndex = socketIndex;
+        this.selectedChipId = null;
+        this.refresh();
+    }
+
+    selectChip(chipId: string): void {
+        const chip = getChipDefinition(chipId);
+        if (!chip) {
+            return;
+        }
+        this.selectedChipId = chipId;
         this.refresh();
     }
 
@@ -119,6 +152,7 @@ export class HangarController {
             ownedIds,
             growth,
         );
+        this.selectedChipId = null;
         this.lastComparison = makeComparison(
             previousValidation.stats,
             nextValidation.stats,
@@ -196,8 +230,64 @@ export class HangarController {
                     chip,
                     count: player?.itemQuantity(chip.id) ?? 0,
                 }))
-                .filter((option) => option.count > 0)
             : [];
+        const selectedSocket = sockets[this.chipSocketIndex] ?? null;
+        const selectedChipDefinition = getChipDefinition(this.selectedChipId);
+        const selectedChipOption = chipOptions.find(
+            (option) => option.chip.id === this.selectedChipId,
+        ) ?? null;
+        let chipDetail: HangarChipDetailViewModel | null = null;
+        if (selectedPart && selectedId && selectedChipDefinition) {
+            const currentChip = getChipDefinition(selectedSocket?.chipId);
+            const replacementSockets: Record<
+                string,
+                Record<string, string>
+            > = {};
+            for (const partKey of Object.keys(growth?.partSockets ?? {})) {
+                replacementSockets[partKey] = {
+                    ...(growth?.partSockets[partKey] ?? {}),
+                };
+            }
+            replacementSockets[selectedId] = {
+                ...(replacementSockets[selectedId] ?? {}),
+                [String(this.chipSocketIndex)]: selectedChipDefinition.id,
+            };
+            const previewValidation = this.assembly.validate(
+                this.blueprint,
+                player?.ownedPartIds,
+                {
+                    slotLevels: { ...(growth?.slotLevels ?? {}) },
+                    partSockets: replacementSockets,
+                },
+            );
+            let reason = '';
+            if (!selectedSocket?.unlocked) {
+                reason = `芯片槽 ${this.chipSocketIndex === 0 ? 'A' : 'B'} `
+                    + `需要 ${SLOT_LABELS[this.activeSlot]}槽 Lv.${selectedSocket?.unlockLevel ?? 3} 解锁`;
+            } else if (!acceptsChip(selectedPart, selectedChipDefinition)) {
+                reason = '当前部件不支持该类型芯片';
+            } else if ((selectedChipOption?.count ?? 0) <= 0) {
+                reason = '芯片库存不足';
+            } else if (currentChip?.id === selectedChipDefinition.id) {
+                reason = '当前槽位已嵌入该芯片';
+            }
+            chipDetail = {
+                chip: selectedChipDefinition,
+                glyph: chipGlyph(selectedChipDefinition),
+                qualityLabel:
+                    PART_QUALITY_LABELS[selectedChipDefinition.quality],
+                inventoryCount: selectedChipOption?.count ?? 0,
+                currentChip,
+                actionLabel: currentChip ? '替换' : '嵌入',
+                canConfirm: reason.length === 0,
+                reason,
+                comparison: makeComparison(
+                    validation.stats,
+                    previewValidation.stats,
+                    currentChip?.name ?? '空槽',
+                ),
+            };
+        }
         const upgradeCost = currentSlotLevel < MAX_SLOT_LEVEL
             ? getUpgradeCost(currentSlotLevel + 1)
             : null;
@@ -317,6 +407,12 @@ export class HangarController {
             comparison: this.lastComparison,
             slotLevel: currentSlotLevel,
             sockets,
+            chipSocketIndex: this.chipSocketIndex,
+            selectedChipId: this.selectedChipId,
+            chipDetail,
+            canRemoveChip: Boolean(
+                selectedSocket?.unlocked && selectedSocket.chipId,
+            ),
             chipOptions,
             upgradeCost,
             upgradeAffordable,
@@ -347,6 +443,25 @@ export class HangarController {
             return candidates.filter((part) => part.weaponType === 'SECONDARY');
         }
         return candidates;
+    }
+}
+
+function chipGlyph(chip: NonNullable<ReturnType<typeof getChipDefinition>>): string {
+    switch (chip.stat) {
+        case 'firepower':
+            return '攻';
+        case 'armor':
+            return '防';
+        case 'hp':
+            return '耐';
+        case 'energyCapacity':
+            return '能';
+        case 'energyRegen':
+            return '回';
+        case 'speed':
+            return '机';
+        default:
+            return '芯';
     }
 }
 

@@ -54,6 +54,7 @@ export class HangarApp extends Component {
     private remoteState: ServerPlayerState | null = null;
     private catalog: CatalogManager | null = null;
     private syncingBlueprint = false;
+    private chipActionInFlight = false;
     private feedback: UiFeedback | null = null;
     private players: PlayerManager | null = null;
 
@@ -136,8 +137,14 @@ export class HangarApp extends Component {
             upgradeSlot: () => {
                 void this.upgradeActiveSlot();
             },
-            equipChip: (socketIndex, chipId) => {
-                void this.equipChip(socketIndex, chipId);
+            selectChipSocket: (socketIndex) => {
+                this.controller?.selectChipSocket(socketIndex);
+            },
+            selectChip: (chipId) => {
+                this.controller?.selectChip(chipId);
+            },
+            confirmChip: (socketIndex, chipId) => {
+                void this.confirmChip(socketIndex, chipId);
             },
             removeChip: (socketIndex) => {
                 void this.removeChip(socketIndex);
@@ -200,12 +207,29 @@ export class HangarApp extends Component {
         }
     }
 
-    private async equipChip(socketIndex: number, chipId: string): Promise<void> {
+    private async confirmChip(
+        socketIndex: number,
+        chipId: string,
+    ): Promise<void> {
         const partId = this.controller?.activePartId;
-        if (!partId || !this.network) {
+        if (
+            !partId
+            || !this.network
+            || this.chipActionInFlight
+            || this.controller?.selectedChipSocket !== socketIndex
+            || this.controller?.selectedChip !== chipId
+        ) {
             return;
         }
-        this.feedback?.showLoading('正在嵌入', '正在安装战术芯片');
+        const replacing = Boolean(
+            this.players?.player?.chipAt(partId, socketIndex),
+        );
+        const action = replacing ? '替换' : '嵌入';
+        this.chipActionInFlight = true;
+        this.feedback?.showLoading(
+            `正在${action}`,
+            `正在${action}战术芯片`,
+        );
         try {
             const result = await this.network.equipChip(
                 partId,
@@ -219,14 +243,17 @@ export class HangarApp extends Component {
             this.feedback?.hideLoading();
             this.feedback?.toast(formatHangarActionError(error), 'warning');
             await this.reloadRemoteState();
+        } finally {
+            this.chipActionInFlight = false;
         }
     }
 
     private async removeChip(socketIndex: number): Promise<void> {
         const partId = this.controller?.activePartId;
-        if (!partId || !this.network) {
+        if (!partId || !this.network || this.chipActionInFlight) {
             return;
         }
+        this.chipActionInFlight = true;
         this.feedback?.showLoading('正在卸下', '正在取下战术芯片');
         try {
             const result = await this.network.removeChip(partId, socketIndex);
@@ -237,6 +264,8 @@ export class HangarApp extends Component {
             this.feedback?.hideLoading();
             this.feedback?.toast(formatHangarActionError(error), 'warning');
             await this.reloadRemoteState();
+        } finally {
+            this.chipActionInFlight = false;
         }
     }
 

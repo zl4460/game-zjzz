@@ -96,12 +96,36 @@ try {
     assert.equal(renders.at(-1).upgradeCost.metal, 40);
     assert.equal(renders.at(-1).upgradeAffordable, false);
     assert.match(renders.at(-1).upgradeReason, /材料不足/);
-    assert.equal(renders.at(-1).chipOptions.length, 1);
+    assert.equal(renders.at(-1).chipOptions.length, 10);
+    assert.ok(
+        renders.at(-1).chipOptions.every(
+            (option) => option.chip.type === 'UTILITY',
+        ),
+        '芯片列表只展示当前部件类型兼容的芯片',
+    );
+    assert.ok(
+        renders.at(-1).chipOptions.some((option) => option.count === 0),
+        '库存为 0 的兼容芯片仍应展示并允许查看禁用原因',
+    );
     assert.equal(
         renders.at(-1).candidates.find((candidate) => candidate.selected)?.id,
         'core-r2',
     );
     assert.equal(renders.at(-1).comparison, null);
+    assert.equal(renders.at(-1).selectedChipId, null);
+    controller.selectChip('chip-energy-common');
+    assert.equal(renders.at(-1).selectedChipId, 'chip-energy-common');
+    assert.equal(renders.at(-1).chipDetail?.actionLabel, '嵌入');
+    assert.equal(renders.at(-1).chipDetail?.canConfirm, false);
+    assert.match(renders.at(-1).chipDetail?.reason ?? '', /Lv\.3 解锁/);
+    assert.equal(player.chipAt('core-r2', 0), null);
+    assert.equal(player.itemQuantity('chip-energy-common'), 1);
+    controller.selectChip('chip-energy-prototype');
+    assert.equal(renders.at(-1).chipDetail?.inventoryCount, 0);
+    controller.selectChipSocket(1);
+    assert.equal(renders.at(-1).chipSocketIndex, 1);
+    assert.equal(renders.at(-1).selectedChipId, null);
+    controller.selectChipSocket(0);
     assert.equal(controller.save(), true);
     assert.ok(storage.getItem('zjzz.blueprint.v1'));
 
@@ -152,7 +176,43 @@ try {
     assert.equal(controller.currentBlueprint.authoritativeStats, null);
     assert.equal(renders.at(-1).stats.energyCapacity, 82);
     assert.equal(renders.at(-1).sockets[0].unlocked, true);
-    assert.equal(renders.at(-1).chipOptions.length, 1);
+    assert.equal(renders.at(-1).chipOptions.length, 10);
+    controller.selectChip('chip-energy-common');
+    assert.equal(renders.at(-1).chipDetail?.canConfirm, true);
+    assert.equal(renders.at(-1).chipDetail?.actionLabel, '嵌入');
+    assert.ok(
+        renders.at(-1).chipDetail?.comparison?.positive
+            .some((line) => line.includes('能源上限 +8')),
+    );
+    assert.equal(player.chipAt('core-r2', 0), null, '选择芯片不能直接修改槽位');
+    controller.selectChip('chip-energy-prototype');
+    assert.equal(renders.at(-1).chipDetail?.canConfirm, false);
+    assert.match(renders.at(-1).chipDetail?.reason ?? '', /库存不足/);
+
+    player.replaceItemInventory({
+        'chip-energy-common': 1,
+        'chip-energy-fine': 1,
+        'chip-firepower-common': 1,
+    });
+    player.setSocket('core-r2', 0, 'chip-energy-common');
+    controller.refreshView();
+    controller.selectChip('chip-energy-fine');
+    assert.equal(renders.at(-1).chipDetail?.actionLabel, '替换');
+    assert.equal(
+        renders.at(-1).chipDetail?.currentChip?.id,
+        'chip-energy-common',
+    );
+    assert.equal(renders.at(-1).chipDetail?.canConfirm, true);
+    assert.equal(renders.at(-1).canRemoveChip, true);
+    assert.ok(
+        renders.at(-1).chipDetail?.comparison?.positive
+            .some((line) => line.includes('能源上限 +2')),
+    );
+    assert.equal(
+        player.chipAt('core-r2', 0),
+        'chip-energy-common',
+        '选择替换芯片只能预览，确认前必须保持当前芯片',
+    );
 
     player.setSlotLevel('upper', 3);
     controller.selectSlot('upper');
@@ -229,6 +289,23 @@ try {
         [...usablePartIds].sort(),
         catalog.all.map((part) => part.id).sort(),
         '26 个部件中的每一个都必须能出现在至少一套合法蓝图里',
+    );
+    const screenSource = readFileSync(
+        path.join(
+            projectRoot,
+            'assets/scripts/views/prefabs/HangarScreenPrefab.ts',
+        ),
+        'utf8',
+    );
+    assert.match(
+        screenSource,
+        /actions\.selectChip\(card\.chipId\)/,
+        '点击芯片卡应只选中并展示详情',
+    );
+    assert.doesNotMatch(
+        screenSource,
+        /actions\.equipChip/,
+        '芯片卡点击路径不得直接发送装备请求',
     );
     console.log('机库槽位切换、属性刷新、非法拦截和本地蓝图保存校验通过');
 } finally {

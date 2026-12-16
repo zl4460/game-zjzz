@@ -673,33 +673,110 @@ for (const [name, labelText, x] of [
     });
 }
 const removeChipButton = addNode(chipsTab, 'RemoveChipButton', {
-    size: [170, 30],
-    position: [0, 50],
+    size: [170, 28],
+    position: [105, -134],
     sprite: { frame: assets.buttonSecondary, sliced: true },
 });
 addNode(removeChipButton, 'Label', {
-    size: [150, 22],
+    size: [150, 20],
     label: {
-        text: '卸下芯片',
+        text: '卸下',
         fontSize: 12,
         color: color(205, 228, 232),
     },
 });
-addNode(chipsTab, 'ChipHintLabel', {
-    size: [420, 20],
-    position: [0, 22],
+const confirmChipButton = addNode(chipsTab, 'ConfirmChipButton', {
+    size: [170, 28],
+    position: [-105, -134],
+    sprite: { frame: assets.buttonPrimary, sliced: true },
+});
+addNode(confirmChipButton, 'Label', {
+    size: [150, 20],
     label: {
-        text: '选择芯片后点击下方卡片嵌入',
-        fontSize: 11,
-        color: color(155, 180, 198),
+        text: '选择芯片',
+        fontSize: 12,
+        color: color(35, 24, 13),
+        outline: false,
     },
 });
-for (let index = 1; index <= 6; index += 1) {
+addNode(chipsTab, 'ChipHintLabel', {
+    size: [420, 18],
+    position: [0, 68],
+    label: {
+        text: '芯片槽 A · 当前：空槽',
+        fontSize: 11,
+        color: color(155, 180, 198),
+        align: 0,
+    },
+});
+addNode(chipsTab, 'ChipDetailTitle', {
+    size: [420, 18],
+    position: [0, -36],
+    label: {
+        text: '选择下方芯片查看详情',
+        fontSize: 13,
+        color: color(238, 245, 251),
+        align: 0,
+        overflow: 2,
+    },
+});
+addNode(chipsTab, 'ChipDetailMeta', {
+    size: [420, 16],
+    position: [0, -51],
+    label: {
+        text: '',
+        fontSize: 10,
+        color: color(124, 231, 255),
+        align: 0,
+    },
+});
+addNode(chipsTab, 'ChipDetailCurrent', {
+    size: [420, 16],
+    position: [0, -65],
+    label: {
+        text: '',
+        fontSize: 10,
+        color: color(205, 228, 232),
+        align: 0,
+        overflow: 2,
+    },
+});
+addNode(chipsTab, 'ChipDeltaPositive', {
+    size: [420, 16],
+    position: [0, -80],
+    label: {
+        text: '',
+        fontSize: 10,
+        color: color(128, 235, 172),
+        align: 0,
+    },
+});
+addNode(chipsTab, 'ChipDeltaNegative', {
+    size: [420, 16],
+    position: [0, -94],
+    label: {
+        text: '',
+        fontSize: 10,
+        color: color(255, 180, 96),
+        align: 0,
+    },
+});
+addNode(chipsTab, 'ChipActionReason', {
+    size: [420, 16],
+    position: [0, -108],
+    label: {
+        text: '',
+        fontSize: 10,
+        color: color(255, 180, 96),
+        align: 0,
+    },
+});
+for (let index = 1; index <= 4; index += 1) {
     const column = (index - 1) % 2;
     const row = Math.floor((index - 1) / 2);
     const card = addNode(chipsTab, `ChipCard${index}`, {
-        size: [188, 32],
-        position: [-98 + column * 196, -24 - row * 36],
+        size: [188, 28],
+        position: [-98 + column * 196, 40 - row * 30],
         sprite: { frame: assets.taskRowNormal, sliced: true },
     });
     addNode(card, 'ChipName', {
@@ -735,7 +812,7 @@ for (let index = 1; index <= 6; index += 1) {
 }
 const chipPreviousButton = addNode(chipsTab, 'ChipPreviousButton', {
     size: [64, 24],
-    position: [-150, -138],
+    position: [-150, -20],
     sprite: { frame: assets.tabNormal, sliced: true },
 });
 addNode(chipPreviousButton, 'Label', {
@@ -748,7 +825,7 @@ addNode(chipPreviousButton, 'Label', {
 });
 addNode(chipsTab, 'ChipPageLabel', {
     size: [80, 20],
-    position: [0, -138],
+    position: [0, -20],
     label: {
         text: '1/1',
         fontSize: 11,
@@ -757,7 +834,7 @@ addNode(chipsTab, 'ChipPageLabel', {
 });
 const chipNextButton = addNode(chipsTab, 'ChipNextButton', {
     size: [64, 24],
-    position: [150, -138],
+    position: [150, -20],
     sprite: { frame: assets.tabNormal, sliced: true },
 });
 addNode(chipNextButton, 'Label', {
@@ -770,7 +847,7 @@ addNode(chipNextButton, 'Label', {
 });
 addNode(chipsTab, 'ChipEmptyLabel', {
     size: [400, 30],
-    position: [0, -72],
+    position: [0, -78],
     active: false,
     label: {
         text: '当前部件暂无可用芯片',

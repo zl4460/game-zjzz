@@ -23,7 +23,9 @@ export interface HangarScreenActions {
     selectCandidate(partId: string): void;
     cyclePart(direction: 1 | -1): void;
     upgradeSlot(): void;
-    equipChip(socketIndex: number, chipId: string): void;
+    selectChipSocket(socketIndex: number): void;
+    selectChip(chipId: string): void;
+    confirmChip(socketIndex: number, chipId: string): void;
     removeChip(socketIndex: number): void;
     save(): void;
     openMain(): void;
@@ -130,7 +132,6 @@ export class HangarScreenPrefab extends Component implements HangarView {
     private currentSlot: HangarSlot | null = null;
     private currentPartId: string | null = null;
     private activeTab: HangarTab = 'parts';
-    private selectedSocketIndex = 0;
     private chipPage = 0;
     private upgradeEnabled = false;
 
@@ -154,7 +155,15 @@ export class HangarScreenPrefab extends Component implements HangarView {
     private upgradeButtonLabel: Label | null = null;
     private removeChipButton: Node | null = null;
     private removeChipLabel: Label | null = null;
+    private confirmChipButton: Node | null = null;
+    private confirmChipLabel: Label | null = null;
     private chipHintLabel: Label | null = null;
+    private chipDetailTitle: Label | null = null;
+    private chipDetailMeta: Label | null = null;
+    private chipDetailCurrent: Label | null = null;
+    private chipDeltaPositive: Label | null = null;
+    private chipDeltaNegative: Label | null = null;
+    private chipActionReason: Label | null = null;
     private chipEmptyLabel: Label | null = null;
     private chipPreviousButton: Node | null = null;
     private chipNextButton: Node | null = null;
@@ -183,12 +192,10 @@ export class HangarScreenPrefab extends Component implements HangarView {
         this.currentModel = model;
         if (this.currentSlot !== model.activeSlot) {
             this.currentSlot = model.activeSlot;
-            this.selectedSocketIndex = 0;
         }
         const selectedPartId = model.selection[model.activeSlot] ?? null;
         if (this.currentPartId !== selectedPartId) {
             this.currentPartId = selectedPartId;
-            this.selectedSocketIndex = 0;
             this.chipPage = 0;
         }
         this.setLabel(this.blueprintLabel, model.blueprintName);
@@ -380,10 +387,7 @@ export class HangarScreenPrefab extends Component implements HangarView {
                     ?? null,
             });
             socket.on(Node.EventType.TOUCH_END, () => {
-                this.selectedSocketIndex = index;
-                if (this.currentModel) {
-                    this.renderChips(this.currentModel);
-                }
+                actions.selectChipSocket(index);
             });
         }
         this.removeChipButton = chipsTab?.getChildByName('RemoveChipButton') ?? null;
@@ -391,13 +395,44 @@ export class HangarScreenPrefab extends Component implements HangarView {
             ?.getChildByName('Label')
             ?.getComponent(Label) ?? null;
         this.removeChipButton?.on(Node.EventType.TOUCH_END, () => {
-            const socket = this.currentModel?.sockets[this.selectedSocketIndex];
-            if (socket?.unlocked && socket.chipId) {
-                actions.removeChip(this.selectedSocketIndex);
+            if (this.currentModel?.canRemoveChip) {
+                actions.removeChip(this.currentModel.chipSocketIndex);
+            }
+        });
+        this.confirmChipButton = chipsTab?.getChildByName('ConfirmChipButton')
+            ?? null;
+        this.confirmChipLabel = this.confirmChipButton
+            ?.getChildByName('Label')
+            ?.getComponent(Label) ?? null;
+        this.confirmChipButton?.on(Node.EventType.TOUCH_END, () => {
+            const detail = this.currentModel?.chipDetail;
+            if (detail?.canConfirm) {
+                actions.confirmChip(
+                    this.currentModel?.chipSocketIndex ?? 0,
+                    detail.chip.id,
+                );
             }
         });
         this.chipHintLabel = chipsTab
             ?.getChildByName('ChipHintLabel')
+            ?.getComponent(Label) ?? null;
+        this.chipDetailTitle = chipsTab
+            ?.getChildByName('ChipDetailTitle')
+            ?.getComponent(Label) ?? null;
+        this.chipDetailMeta = chipsTab
+            ?.getChildByName('ChipDetailMeta')
+            ?.getComponent(Label) ?? null;
+        this.chipDetailCurrent = chipsTab
+            ?.getChildByName('ChipDetailCurrent')
+            ?.getComponent(Label) ?? null;
+        this.chipDeltaPositive = chipsTab
+            ?.getChildByName('ChipDeltaPositive')
+            ?.getComponent(Label) ?? null;
+        this.chipDeltaNegative = chipsTab
+            ?.getChildByName('ChipDeltaNegative')
+            ?.getComponent(Label) ?? null;
+        this.chipActionReason = chipsTab
+            ?.getChildByName('ChipActionReason')
             ?.getComponent(Label) ?? null;
         this.chipEmptyLabel = chipsTab
             ?.getChildByName('ChipEmptyLabel')
@@ -417,7 +452,7 @@ export class HangarScreenPrefab extends Component implements HangarView {
             () => this.changeChipPage(1),
         );
         this.chipCards.length = 0;
-        for (let index = 1; index <= 6; index += 1) {
+        for (let index = 1; index <= 4; index += 1) {
             const node = chipsTab?.getChildByName(`ChipCard${index}`) ?? null;
             if (!node) {
                 continue;
@@ -431,9 +466,8 @@ export class HangarScreenPrefab extends Component implements HangarView {
                 chipId: null,
             };
             node.on(Node.EventType.TOUCH_END, () => {
-                const socket = this.currentModel?.sockets[this.selectedSocketIndex];
-                if (card.chipId && socket?.unlocked) {
-                    actions.equipChip(this.selectedSocketIndex, card.chipId);
+                if (card.chipId) {
+                    actions.selectChip(card.chipId);
                 }
             });
             this.chipCards.push(card);
@@ -669,7 +703,8 @@ export class HangarScreenPrefab extends Component implements HangarView {
     }
 
     private renderChips(model: HangarViewModel): void {
-        const selected = model.sockets[this.selectedSocketIndex] ?? null;
+        const socketIndex = model.chipSocketIndex;
+        const selected = model.sockets[socketIndex] ?? null;
         this.socketRefs.forEach((refs, index) => {
             const socket = model.sockets[index] ?? null;
             if (!socket) {
@@ -678,7 +713,7 @@ export class HangarScreenPrefab extends Component implements HangarView {
             }
             refs.node.active = true;
             if (refs.highlight) {
-                refs.highlight.active = index === this.selectedSocketIndex;
+                refs.highlight.active = index === socketIndex;
             }
             if (refs.background) {
                 refs.background.color = socket.unlocked
@@ -707,23 +742,91 @@ export class HangarScreenPrefab extends Component implements HangarView {
                 : new Color(112, 124, 132, 255);
         }
 
-        let hint = '';
-        if (!selected) {
-            hint = '请选择芯片槽';
-        } else if (!selected.unlocked) {
-            hint = `芯片槽 ${this.selectedSocketIndex === 0 ? 'A' : 'B'} 需要部件 Lv.${selected.unlockLevel} 解锁`;
-        } else if (model.chipOptions.length === 0) {
-            hint = '背包中没有适用于当前部件的芯片';
-        } else if (selected.chipId) {
-            hint = '选择下方芯片可替换当前芯片';
-        } else {
-            hint = '选择下方芯片嵌入当前芯片槽';
+        const detail = model.chipDetail;
+        const confirmEnabled = Boolean(detail?.canConfirm);
+        this.tintButton(this.confirmChipButton, confirmEnabled);
+        this.setLabel(
+            this.confirmChipLabel,
+            detail?.actionLabel ?? '选择芯片',
+        );
+        if (this.confirmChipLabel) {
+            this.confirmChipLabel.color = confirmEnabled
+                ? new Color(35, 24, 13, 255)
+                : new Color(110, 116, 120, 255);
         }
+
+        const socketName = socketIndex === 0 ? '槽 A' : '槽 B';
+        const currentText = !selected
+            ? '无可用槽位'
+            : !selected.unlocked
+                ? `Lv.${selected.unlockLevel} 解锁`
+                : selected.chipId
+                    ? selected.chipName
+                    : '空槽';
+        const hint = selected
+            ? `芯片${socketName} · 当前：${currentText}`
+            : '请选择芯片槽';
         this.setLabel(this.chipHintLabel, hint);
         if (this.chipHintLabel) {
             this.chipHintLabel.color = selected?.unlocked
                 ? new Color(155, 180, 198, 255)
                 : new Color(255, 180, 96, 255);
+        }
+        if (detail) {
+            this.setLabel(
+                this.chipDetailTitle,
+                `[${detail.glyph}] ${detail.chip.name}`,
+            );
+            this.setLabel(
+                this.chipDetailMeta,
+                `${detail.qualityLabel} · ${chipValueText(detail.chip)}`
+                + ` · 库存 ×${detail.inventoryCount}`,
+            );
+            this.setLabel(
+                this.chipDetailCurrent,
+                `当前：${detail.currentChip?.name ?? '空槽'}`,
+            );
+            const positive = detail.comparison?.positive ?? [];
+            const negative = detail.comparison?.negative ?? [];
+            this.setLabel(
+                this.chipDeltaPositive,
+                positive.length > 0
+                    ? `提升：${positive.join('  ')}`
+                    : negative.length > 0
+                        ? ''
+                        : '属性变化：无',
+            );
+            this.setLabel(
+                this.chipDeltaNegative,
+                negative.length > 0 ? `代价：${negative.join('  ')}` : '',
+            );
+            this.setLabel(this.chipActionReason, detail.reason);
+            if (this.chipDeltaPositive) {
+                this.chipDeltaPositive.color = positive.length > 0
+                    ? new Color(128, 235, 172, 255)
+                    : new Color(155, 180, 198, 255);
+            }
+            if (this.chipDeltaNegative) {
+                this.chipDeltaNegative.color =
+                    new Color(255, 180, 96, 255);
+            }
+            if (this.chipActionReason) {
+                this.chipActionReason.color = detail.reason
+                    ? new Color(255, 180, 96, 255)
+                    : new Color(155, 180, 198, 255);
+            }
+        } else {
+            this.setLabel(
+                this.chipDetailTitle,
+                model.chipOptions.length === 0
+                    ? '当前部件没有可用芯片'
+                    : '选择下方芯片查看详情',
+            );
+            this.setLabel(this.chipDetailMeta, '');
+            this.setLabel(this.chipDetailCurrent, '');
+            this.setLabel(this.chipDeltaPositive, '');
+            this.setLabel(this.chipDeltaNegative, '');
+            this.setLabel(this.chipActionReason, '');
         }
         const options = model.chipOptions;
         const pageSize = Math.max(1, this.chipCards.length);
@@ -747,9 +850,22 @@ export class HangarScreenPrefab extends Component implements HangarView {
             this.setLabel(card.value, chipValueText(option.chip));
             this.setLabel(card.count, `×${option.count}`);
             if (card.background) {
-                card.background.color = selected?.unlocked
-                    ? new Color(255, 255, 255, 255)
-                    : new Color(132, 144, 154, 210);
+                const isSelected = option.chip.id === model.selectedChipId;
+                card.background.color = isSelected
+                    ? new Color(154, 231, 250, 255)
+                    : option.count > 0
+                        ? new Color(255, 255, 255, 255)
+                        : new Color(145, 154, 162, 225);
+            }
+            if (card.name) {
+                card.name.color = option.count > 0
+                    ? new Color(238, 245, 251, 255)
+                    : new Color(145, 158, 168, 255);
+            }
+            if (card.count) {
+                card.count.color = option.count > 0
+                    ? new Color(234, 243, 249, 255)
+                    : new Color(255, 180, 96, 255);
             }
         });
         this.setLabel(

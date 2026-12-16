@@ -413,8 +413,16 @@ for (const nodeName of [
     'Socket0',
     'Socket1',
     'RemoveChipButton',
+    'ConfirmChipButton',
+    'ChipHintLabel',
+    'ChipDetailTitle',
+    'ChipDetailMeta',
+    'ChipDetailCurrent',
+    'ChipDeltaPositive',
+    'ChipDeltaNegative',
+    'ChipActionReason',
     'ChipCard1',
-    'ChipCard6',
+    'ChipCard4',
     'ChipPreviousButton',
     'ChipPageLabel',
     'ChipNextButton',
@@ -445,6 +453,19 @@ assert.equal(hangarNode('BottomBar')._lpos.y, -336);
 assert.equal(hangarNode('LeftColumn')._lpos.x, -541);
 assert.equal(hangarNode('PreviewPanel')._lpos.x, -125);
 assert.equal(hangarNode('RightPanel')._lpos.x, 416);
+assert.equal(hangarNode('ConfirmChipButton')._lpos.x, -105);
+assert.equal(hangarNode('ConfirmChipButton')._lpos.y, -134);
+assert.equal(hangarNode('RemoveChipButton')._lpos.x, 105);
+assert.equal(hangarNode('RemoveChipButton')._lpos.y, -134);
+assert.ok(
+    hangarNode('ChipDetailTitle')._lpos.y
+        > hangarNode('ChipDetailMeta')._lpos.y
+        && hangarNode('ChipDetailMeta')._lpos.y
+            > hangarNode('ChipActionReason')._lpos.y
+        && hangarNode('ChipActionReason')._lpos.y
+            > hangarNode('ConfirmChipButton')._lpos.y,
+    '芯片详情与确认按钮必须纵向分离，避免文字覆盖操作区',
+);
 for (const buttonName of [
     'CoreButton',
     'UpperButton',

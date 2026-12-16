@@ -38,6 +38,18 @@ export interface HangarChipOptionViewModel {
     count: number;
 }
 
+export interface HangarChipDetailViewModel {
+    chip: ChipDefinition;
+    glyph: string;
+    qualityLabel: string;
+    inventoryCount: number;
+    currentChip: ChipDefinition | null;
+    actionLabel: '嵌入' | '替换';
+    canConfirm: boolean;
+    reason: string;
+    comparison: HangarComparison | null;
+}
+
 export interface HangarSlotSummaryViewModel {
     slot: HangarSlot;
     label: string;
@@ -62,6 +74,10 @@ export interface HangarViewModel {
     comparison: HangarComparison | null;
     slotLevel: number;
     sockets: readonly HangarSocketViewModel[];
+    chipSocketIndex: number;
+    selectedChipId: string | null;
+    chipDetail: HangarChipDetailViewModel | null;
+    canRemoveChip: boolean;
     chipOptions: readonly HangarChipOptionViewModel[];
     upgradeCost: PartUpgradeCost | null;
     upgradeAffordable: boolean;
