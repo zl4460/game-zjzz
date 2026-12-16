@@ -32,6 +32,7 @@ import type { ServerProgress } from './models/P1Model';
 import type { ServerPlayerState, ServerWallet } from './models/ServerModel';
 import { MainUIPrefab } from './views/prefabs/MainUIPrefab';
 import { UiFeedback, UiToastTone } from './views/UiFeedback';
+import { WarehousePanel } from './views/WarehousePanel';
 
 const { ccclass } = _decorator;
 
@@ -39,6 +40,7 @@ const ARENA_STAGE = {
     configPath: 'config/stages/mission-v1/chapter-1-02-wasteland-relay',
     displayName: '废土中继站',
 } as const;
+const WAREHOUSE_SEEN_KEY = 'zjzz.warehouse.seen.v1';
 
 @ccclass('MainApp')
 export class MainApp extends Component {
@@ -49,6 +51,8 @@ export class MainApp extends Component {
     private progress: ServerProgress = { ...DEFAULT_PROGRESS };
     private selectedChapterStageId: string | null = null;
     private feedback: UiFeedback | null = null;
+    private warehouse: WarehousePanel | null = null;
+    private itemInventory: Record<string, number> = {};
 
     onLoad(): void {
         view.setDesignResolutionSize(1334, 750, ResolutionPolicy.FIXED_HEIGHT);
@@ -62,8 +66,9 @@ export class MainApp extends Component {
 
     private async initialize(): Promise<void> {
         await AnimationCatalogManager.loadAll();
-        const [prefab, feedbackPrefab] = await Promise.all([
+        const [prefab, warehousePrefab, feedbackPrefab] = await Promise.all([
             loadPrefab('ui/MainUI/MainUI'),
+            loadPrefab('ui/WarehouseUI/WarehousePanel'),
             loadPrefab('ui/Common/UiFeedback'),
         ]);
         const node = instantiate(prefab as Prefab);
@@ -74,6 +79,11 @@ export class MainApp extends Component {
             throw new Error('MainUI 预制体缺少 MainUIPrefab');
         }
         this.mainUi = mainUi;
+        const warehouseNode = instantiate(warehousePrefab as Prefab);
+        warehouseNode.parent = this.node;
+        warehouseNode.setPosition(0, 0, 0);
+        this.warehouse = warehouseNode.getComponent(WarehousePanel)
+            ?? warehouseNode.addComponent(WarehousePanel);
         const feedbackNode = instantiate(feedbackPrefab as Prefab);
         feedbackNode.parent = this.node;
         feedbackNode.setPosition(0, 0, 0);
@@ -106,6 +116,7 @@ export class MainApp extends Component {
             upgrade: () => {
                 void this.confirmProgressAction('upgrade');
             },
+            openWarehouse: () => this.openWarehouse(),
         });
         await this.refresh();
     }
@@ -352,7 +363,13 @@ export class MainApp extends Component {
         );
         const selected = states.find((state) => state.selected) ?? null;
         this.selectedChapterStageId = selected?.id ?? null;
-        this.mainUi?.render(nickname, this.wallet, this.progress, states);
+        this.mainUi?.render(
+            nickname,
+            this.wallet,
+            this.progress,
+            states,
+            this.itemInventory,
+        );
     }
 
     private applyServerState(state: ServerPlayerState): void {
@@ -364,7 +381,45 @@ export class MainApp extends Component {
                 stages: { ...(state.progress.stages ?? {}) },
             }
             : { ...DEFAULT_PROGRESS };
+        this.itemInventory = { ...(state.itemInventory ?? {}) };
         this.renderHome(state.nickname);
+        this.updateWarehouseAlert();
+    }
+
+    private openWarehouse(): void {
+        if (!this.warehouse) {
+            this.notify('仓库面板尚未加载', 'error');
+            return;
+        }
+        this.warehouse.open(this.wallet, this.itemInventory);
+        sys.localStorage.setItem(
+            WAREHOUSE_SEEN_KEY,
+            JSON.stringify(this.itemInventory),
+        );
+        this.mainUi?.setWarehouseAlert(false);
+    }
+
+    private updateWarehouseAlert(): void {
+        let seen: Record<string, number> = {};
+        const raw = sys.localStorage.getItem(WAREHOUSE_SEEN_KEY);
+        if (raw) {
+            try {
+                const parsed = JSON.parse(raw) as Record<string, number>;
+                if (parsed && typeof parsed === 'object') {
+                    seen = parsed;
+                }
+            } catch {
+                seen = {};
+            }
+        }
+        let hasNew = false;
+        for (const itemId of Object.keys(this.itemInventory)) {
+            if ((this.itemInventory[itemId] ?? 0) > (seen[itemId] ?? 0)) {
+                hasNew = true;
+                break;
+            }
+        }
+        this.mainUi?.setWarehouseAlert(hasNew);
     }
 
     private notify(message: string, tone: UiToastTone = 'info'): void {

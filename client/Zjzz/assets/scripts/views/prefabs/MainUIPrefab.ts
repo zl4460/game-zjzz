@@ -34,6 +34,7 @@ export interface MainUiActions {
     repair(): void;
     claimSupply(): void;
     upgrade(): void;
+    openWarehouse(): void;
 }
 
 @ccclass('MainUIPrefab')
@@ -116,6 +117,9 @@ export class MainUIPrefab extends Component {
     private topMetalValueLabel: Label | null = null;
     private topCrystalValueLabel: Label | null = null;
     private topHullValueLabel: Label | null = null;
+    private warehouseButton: Node | null = null;
+    private warehouseStateLabel: Label | null = null;
+    private warehouseDot: Node | null = null;
     private missionProgressValueLabel: Label | null = null;
     private missionRewardValueLabel: Label | null = null;
     private deployGlowSprite: Sprite | null = null;
@@ -153,6 +157,7 @@ export class MainUIPrefab extends Component {
         this.repairButton?.on(Node.EventType.TOUCH_END, actions.repair);
         this.supplyButton?.on(Node.EventType.TOUCH_END, actions.claimSupply);
         this.upgradeButton?.on(Node.EventType.TOUCH_END, actions.upgrade);
+        this.warehouseButton?.on(Node.EventType.TOUCH_END, actions.openWarehouse);
         this.bindOpponent(this.opponent1Button, 0);
         this.bindOpponent(this.opponent2Button, 1);
         this.bindOpponent(this.opponent3Button, 2);
@@ -190,6 +195,7 @@ export class MainUIPrefab extends Component {
         wallet: ServerWallet,
         progress: ServerProgress,
         chapterStages: readonly ChapterStageState[] = [],
+        itemInventory: Readonly<Record<string, number>> = {},
     ): void {
         this.fitToViewport();
         this.setLabel(this.playerNameLabel, nickname);
@@ -202,6 +208,16 @@ export class MainUIPrefab extends Component {
         this.progressSnapshot = { ...progress };
         this.serviceRefreshElapsed = 0;
         this.renderServiceStates();
+        let itemKinds = 0;
+        for (const itemId of Object.keys(itemInventory)) {
+            if ((itemInventory[itemId] ?? 0) > 0) {
+                itemKinds += 1;
+            }
+        }
+        this.setLabel(
+            this.warehouseStateLabel,
+            itemKinds > 0 ? `${itemKinds}项` : '物资',
+        );
         this.renderMission(chapterStages);
     }
 
@@ -221,6 +237,12 @@ export class MainUIPrefab extends Component {
             this.statusLabel.node.active = true;
             this.unschedule(this.hideStatus);
             this.scheduleOnce(this.hideStatus, 3);
+        }
+    }
+
+    setWarehouseAlert(visible: boolean): void {
+        if (this.warehouseDot) {
+            this.warehouseDot.active = visible;
         }
     }
 
@@ -284,6 +306,12 @@ export class MainUIPrefab extends Component {
         this.serviceStateLabels.upgrade = this.upgradeButton
             ?.getChildByName('UpgradeStateLabel')
             ?.getComponent(Label) ?? null;
+        this.warehouseButton = this.node.getChildByName('WarehouseButton');
+        this.warehouseStateLabel = this.warehouseButton
+            ?.getChildByName('WarehouseStateLabel')
+            ?.getComponent(Label) ?? null;
+        this.warehouseDot = this.warehouseButton
+            ?.getChildByName('WarehouseDot') ?? null;
     }
 
     private renderServiceStates(): void {

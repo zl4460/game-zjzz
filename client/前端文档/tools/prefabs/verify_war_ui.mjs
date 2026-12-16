@@ -480,6 +480,10 @@ for (const nodeName of [
     'MissionTaskRow1',
     'MissionTaskRow2',
     'MissionTaskRow3',
+    'WarehouseButton',
+    'WarehouseLabel',
+    'WarehouseStateLabel',
+    'WarehouseDot',
     'SupplyStateLabel',
     'RepairStateLabel',
     'UpgradeStateLabel',
@@ -544,6 +548,12 @@ for (const nodeName of ['SupplyButton', 'RepairButton', 'UpgradeButton']) {
         `${nodeName} 应直接挂载在主城根节点`,
     );
 }
+assert.equal(
+    mainNode('WarehouseButton')?._parent?.__id__,
+    mainUi.indexOf(mainNode('MainUI')),
+    '仓库按钮应直接挂载在主城根节点',
+);
+assert.equal(mainNode('WarehouseDot')?._active, false, '仓库红点默认隐藏');
 for (const [nodeName, assetName] of [
     ['SupplyButton', 'icon_button_supply_48'],
     ['RepairButton', 'icon_button_repair_48'],
@@ -653,6 +663,9 @@ assert.match(mainUiCode, /formatAmount/);
 assert.match(mainUiCode, /evaluateServiceStates/);
 assert.match(mainUiCode, /renderServiceStates/);
 assert.match(mainUiCode, /SupplyStateLabel/);
+assert.match(mainUiCode, /openWarehouse/);
+assert.match(mainUiCode, /WarehouseStateLabel/);
+assert.match(mainUiCode, /setWarehouseAlert/);
 assert.doesNotMatch(mainUiCode, /装甲战争/);
 assert.match(mainUiCode, /width \/ 1334/);
 assert.doesNotMatch(mainUiCode, /showTaskProgress|ChapterStageManager/);
@@ -662,6 +675,9 @@ const mainAppCode = await readFile(
     'utf8',
 );
 assert.doesNotMatch(mainAppCode, /BattleCommander|MechAnchor/, '主城不应再实例化大型机甲');
+assert.match(mainAppCode, /ui\/WarehouseUI\/WarehousePanel/);
+assert.match(mainAppCode, /openWarehouse/);
+assert.match(mainAppCode, /WAREHOUSE_SEEN_KEY/);
 
 const projectileCode = await readFile(
     path.join(clientRoot, 'assets/scripts/views/ProjectileView.ts'),

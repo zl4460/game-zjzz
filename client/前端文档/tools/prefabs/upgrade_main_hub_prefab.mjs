@@ -8,6 +8,7 @@ const projectRoot = path.join(clientRoot, 'Zjzz');
 const prefabPath = path.join(projectRoot, 'assets/resources/ui/MainUI/MainUI.prefab');
 const uiRoot = path.join(projectRoot, 'assets/resources/ui/MainHubV2');
 const mainUiRoot = path.join(projectRoot, 'assets/resources/ui/MainUI');
+const publicRoot = path.join(projectRoot, 'assets/resources/ui/public');
 const groundMeta = path.join(
     projectRoot,
     'assets/resources/maps/p0-highway-checkpoint-2d/ground.jpg.meta',
@@ -28,6 +29,7 @@ function spriteFrameUuid(metaPath) {
 const assets = {
     background: spriteFrameUuid(path.join(mainUiRoot, 'main_hub_background_v2.jpg.meta')),
     ground: spriteFrameUuid(groundMeta),
+    warehouseDot: spriteFrameUuid(path.join(publicRoot, 'bar_white.png.meta')),
 };
 for (const name of [
     'panel_frame_9slice',
@@ -49,6 +51,7 @@ for (const name of [
     'glow_cyan_9slice',
     'glow_orange_9slice',
     'icon_close_x_32',
+    'icon_button_warehouse_48',
     'icon_button_supply_48',
     'icon_button_repair_48',
     'icon_button_upgrade_48',
@@ -531,9 +534,9 @@ data[statusLabelNode]._active = false;
 data[serviceHint]._active = false;
 
 for (const [buttonName, labelName, frame, x, text, stateText] of [
-    ['SupplyButton', 'SupplyLabel', assets.icon_button_supply_48, 181, '补给', '40金+1晶'],
-    ['RepairButton', 'RepairLabel', assets.icon_button_repair_48, 254, '维修', '已完好'],
-    ['UpgradeButton', 'UpgradeLabel', assets.icon_button_upgrade_48, 328, '升级', '缺100金2晶'],
+    ['SupplyButton', 'SupplyLabel', assets.icon_button_supply_48, 208, '补给', '40金+1晶'],
+    ['RepairButton', 'RepairLabel', assets.icon_button_repair_48, 281, '维修', '已完好'],
+    ['UpgradeButton', 'UpgradeLabel', assets.icon_button_upgrade_48, 354, '升级', '缺100金2晶'],
 ]) {
     const button = nodeByName(buttonName);
     setSprite(button, frame, {
@@ -559,6 +562,36 @@ for (const [buttonName, labelName, frame, x, text, stateText] of [
     });
     attachNode(button, root);
 }
+
+const warehouseButton = addSpriteNode(root, 'WarehouseButton', {
+    frameUuid: assets.icon_button_warehouse_48,
+    size: [48, 48],
+    position: [135, -299],
+});
+addLabelNode(warehouseButton, 'WarehouseLabel', {
+    text: '仓库',
+    fontSize: 12,
+    color: color(165, 190, 207),
+    align: 1,
+    size: [72, 20],
+    position: [0, -40],
+});
+addLabelNode(warehouseButton, 'WarehouseStateLabel', {
+    text: '物资',
+    fontSize: 10,
+    color: color(155, 180, 198),
+    align: 1,
+    size: [116, 16],
+    position: [0, -57],
+    overflow: 1,
+});
+addSpriteNode(warehouseButton, 'WarehouseDot', {
+    frameUuid: assets.warehouseDot,
+    size: [10, 10],
+    position: [20, 20],
+    color: color(255, 106, 106, 255),
+    active: false,
+});
 
 // MissionStrip becomes the task list inside the right panel.
 attachNode(missionStrip, servicePanel);
@@ -750,6 +783,7 @@ data[root]._children = [
     topBar,
     leftNav,
     servicePanel,
+    warehouseButton,
     supplyButton,
     repairButton,
     upgradeButton,

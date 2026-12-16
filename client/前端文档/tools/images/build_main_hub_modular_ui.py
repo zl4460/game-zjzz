@@ -516,6 +516,19 @@ def make_icon_buttons() -> None:
     draw.rectangle(scaled_box((20, 25, 28, 29)), fill=ORANGE)
     downsample(image, (size, size)).save(OUTPUT_ROOT / "icon_button_supply_48.png")
 
+    # Warehouse rack: six inventory cells, one highlighted.
+    image, draw = base_plate()
+    for row in range(2):
+        for column in range(3):
+            x0 = 13 + column * 8
+            y0 = 15 + row * 10
+            box = scaled_box((x0, y0, x0 + 6, y0 + 7))
+            if row == 0 and column == 1:
+                draw.rectangle(box, fill=ORANGE)
+            else:
+                draw.rectangle(box, outline=CYAN_BRIGHT, width=2 * SCALE)
+    downsample(image, (size, size)).save(OUTPUT_ROOT / "icon_button_warehouse_48.png")
+
     # Repair wrench: clean diagonal tool silhouette.
     image, draw = base_plate()
     draw.line([(14 * SCALE, 35 * SCALE), (31 * SCALE, 18 * SCALE)], fill=CYAN_BRIGHT, width=6 * SCALE)
@@ -823,9 +836,10 @@ def compose_preview() -> None:
 
     # Bottom icon buttons.
     for x, asset_name, label, state_text, state_color in (
-        (828, "icon_button_supply_48.png", "补给", "40金+1晶", CYAN_BRIGHT),
-        (902, "icon_button_repair_48.png", "维修", "已完好", TEXT_DIM),
-        (976, "icon_button_upgrade_48.png", "升级", "缺100金2晶", ORANGE_BRIGHT),
+        (782, "icon_button_warehouse_48.png", "仓库", "5项", TEXT_DIM),
+        (856, "icon_button_supply_48.png", "补给", "40金+1晶", CYAN_BRIGHT),
+        (929, "icon_button_repair_48.png", "维修", "已完好", TEXT_DIM),
+        (1003, "icon_button_upgrade_48.png", "升级", "缺100金2晶", ORANGE_BRIGHT),
     ):
         icon = load(asset_name).resize((52, 52), Image.Resampling.LANCZOS)
         canvas.alpha_composite(icon, (x, 664))
@@ -876,6 +890,7 @@ def build_contact_sheet() -> None:
         "icon_warning_32.png",
         "icon_error_32.png",
         "icon_button_supply_48.png",
+        "icon_button_warehouse_48.png",
         "icon_button_repair_48.png",
         "icon_button_upgrade_48.png",
         "progress_track_9slice.png",
