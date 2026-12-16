@@ -30,6 +30,7 @@ import {
     playerFromServerState,
     ServerPlayerState,
 } from './models/ServerModel';
+import { UiFeedback } from './views/UiFeedback';
 
 const { ccclass } = _decorator;
 
@@ -52,6 +53,7 @@ export class HangarApp extends Component {
     private remoteState: ServerPlayerState | null = null;
     private catalog: CatalogManager | null = null;
     private syncingBlueprint = false;
+    private feedback: UiFeedback | null = null;
 
     onLoad(): void {
         view.setDesignResolutionSize(1334, 750, ResolutionPolicy.FIXED_HEIGHT);
@@ -69,10 +71,12 @@ export class HangarApp extends Component {
             catalogAsset,
             screenPrefab,
             commanderPrefab,
+            feedbackPrefab,
         ] = await Promise.all([
             this.loadJson('config/parts.p0'),
             loadPrefab('ui/HangarUI/HangarUI'),
             loadPrefab('ui/BattleCommander/BattleCommander'),
+            loadPrefab('ui/Common/UiFeedback'),
         ]);
 
         const catalog = new CatalogManager();
@@ -114,6 +118,11 @@ export class HangarApp extends Component {
             throw new Error('HangarUI 预制体缺少 HangarScreenPrefab');
         }
         this.screen = screen;
+        const feedbackNode = instantiate(feedbackPrefab);
+        feedbackNode.parent = this.node;
+        feedbackNode.setPosition(0, 0, 0);
+        this.feedback = feedbackNode.getComponent(UiFeedback)
+            ?? feedbackNode.addComponent(UiFeedback);
         screen.setPreviewRenderer((selection) => {
             this.syncPreview(selection);
         });
@@ -204,12 +213,18 @@ export class HangarApp extends Component {
             blueprint.authoritativeStats = { ...result.stats };
             new BlueprintStore(sys.localStorage).save(blueprint);
             this.screen?.showSaveStatus('蓝图已同步到服务端');
+            this.feedback?.toast('蓝图已同步到服务端', 'success');
             return true;
         } catch (error: unknown) {
             const message = formatError(error);
             console.warn('[Hangar] 服务端蓝图保存失败', error);
             this.screen?.showSaveStatus(
                 `服务端保存失败：${message}；本地草稿已保留`,
+            );
+            this.feedback?.toast(
+                `服务端保存失败：${message}；本地草稿已保留`,
+                'warning',
+                3.2,
             );
             return true;
         } finally {

@@ -477,6 +477,12 @@ def make_simple_icons() -> None:
     downsample(image, (size, size)).save(OUTPUT_ROOT / "icon_warning_32.png")
 
     image, draw = canvas()
+    draw.ellipse(scaled_box((4, 4, 28, 28)), outline=(255, 106, 106, 255), width=2 * SCALE)
+    draw.line(scaled_box((10, 10, 22, 22)), fill=(255, 106, 106, 255), width=3 * SCALE)
+    draw.line(scaled_box((22, 10, 10, 22)), fill=(255, 106, 106, 255), width=3 * SCALE)
+    downsample(image, (size, size)).save(OUTPUT_ROOT / "icon_error_32.png")
+
+    image, draw = canvas()
     draw.line([(20 * SCALE, 7 * SCALE), (10 * SCALE, 16 * SCALE), (20 * SCALE, 25 * SCALE)], fill=CYAN_BRIGHT, width=3 * SCALE, joint="curve")
     downsample(image, (size, size)).save(OUTPUT_ROOT / "icon_back_32.png")
 
@@ -868,6 +874,7 @@ def build_contact_sheet() -> None:
         "icon_lock_32.png",
         "icon_info_32.png",
         "icon_warning_32.png",
+        "icon_error_32.png",
         "icon_button_supply_48.png",
         "icon_button_repair_48.png",
         "icon_button_upgrade_48.png",

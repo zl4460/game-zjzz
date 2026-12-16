@@ -25,6 +25,7 @@ import type { ArenaOpponent } from './models/P1Model';
 import type { ServerProgress } from './models/P1Model';
 import type { ServerPlayerState, ServerWallet } from './models/ServerModel';
 import { MainUIPrefab } from './views/prefabs/MainUIPrefab';
+import { UiFeedback, UiToastTone } from './views/UiFeedback';
 
 const { ccclass } = _decorator;
 
@@ -41,6 +42,7 @@ export class MainApp extends Component {
     private wallet: ServerWallet = { metal: 0, crystal: 0, version: 0 };
     private progress: ServerProgress = { ...DEFAULT_PROGRESS };
     private selectedChapterStageId: string | null = null;
+    private feedback: UiFeedback | null = null;
 
     onLoad(): void {
         view.setDesignResolutionSize(1334, 750, ResolutionPolicy.FIXED_HEIGHT);
@@ -54,7 +56,10 @@ export class MainApp extends Component {
 
     private async initialize(): Promise<void> {
         await AnimationCatalogManager.loadAll();
-        const prefab = await loadPrefab('ui/MainUI/MainUI');
+        const [prefab, feedbackPrefab] = await Promise.all([
+            loadPrefab('ui/MainUI/MainUI'),
+            loadPrefab('ui/Common/UiFeedback'),
+        ]);
         const node = instantiate(prefab as Prefab);
         node.parent = this.node;
         node.setPosition(0, 0, 0);
@@ -63,6 +68,11 @@ export class MainApp extends Component {
             throw new Error('MainUI 预制体缺少 MainUIPrefab');
         }
         this.mainUi = mainUi;
+        const feedbackNode = instantiate(feedbackPrefab as Prefab);
+        feedbackNode.parent = this.node;
+        feedbackNode.setPosition(0, 0, 0);
+        this.feedback = feedbackNode.getComponent(UiFeedback)
+            ?? feedbackNode.addComponent(UiFeedback);
         this.network = new NetworkManager(sys.localStorage);
         mainUi.bindActions({
             openHangar: () => director.loadScene('Hangar'),
@@ -82,13 +92,13 @@ export class MainApp extends Component {
                 mode: 'ARENA',
             }),
             repair: () => {
-                void this.runProgressAction('repair');
+                void this.confirmProgressAction('repair');
             },
             claimSupply: () => {
-                void this.runProgressAction('supply');
+                void this.confirmProgressAction('supply');
             },
             upgrade: () => {
-                void this.runProgressAction('upgrade');
+                void this.confirmProgressAction('upgrade');
             },
         });
         await this.refresh();
@@ -101,10 +111,10 @@ export class MainApp extends Component {
         try {
             const state = await this.network.loadPlayerState();
             this.applyServerState(state);
-            this.mainUi?.showStatus('基地在线，等待新的作战指令');
         } catch (error: unknown) {
-            this.mainUi?.showStatus(
-                `服务端离线：${formatError(error)}；可使用本地演示数据`,
+            this.notify(
+                `服务端离线：${formatError(error)}；已使用本地演示数据`,
+                'warning',
             );
             this.renderHome('离线机师');
         }
@@ -115,14 +125,46 @@ export class MainApp extends Component {
             return;
         }
         try {
-            this.mainUi?.showStatus('正在连接异步竞技场...');
+            this.notify('正在连接异步竞技场...', 'info');
             const board = await this.network.loadArenaOpponents();
             this.progress.arenaRating = board.arenaRating;
             this.renderHome();
             this.mainUi?.showArena(board);
         } catch (error: unknown) {
-            this.mainUi?.showStatus(`竞技场不可用：${formatError(error)}`);
+            this.notify(`竞技场不可用：${formatError(error)}`, 'error');
         }
+    }
+
+    private async confirmProgressAction(
+        action: 'repair' | 'supply' | 'upgrade',
+    ): Promise<void> {
+        const copy = action === 'repair'
+            ? {
+                title: '维修主机甲',
+                message: '确认维修主机甲并恢复完整度？',
+                confirmText: '确认维修',
+            }
+            : action === 'supply'
+                ? {
+                    title: '领取补给',
+                    message: '确认领取今日资源补给？',
+                    confirmText: '领取',
+                }
+                : {
+                    title: '升级指挥核心',
+                    message: '确认消耗资源升级指挥核心？',
+                    confirmText: '升级',
+                };
+        const confirmed = this.feedback
+            ? await this.feedback.showConfirm({
+                ...copy,
+                cancelText: '取消',
+            })
+            : true;
+        if (!confirmed) {
+            return;
+        }
+        await this.runProgressAction(action);
     }
 
     private async runProgressAction(
@@ -132,12 +174,13 @@ export class MainApp extends Component {
             return;
         }
         try {
-            this.mainUi?.showStatus(
+            this.notify(
                 action === 'repair'
                     ? '正在维修主机甲...'
                     : action === 'supply'
                         ? '正在领取资源补给...'
                         : '正在升级指挥核心...',
+                'info',
             );
             const result = action === 'repair'
                 ? await this.network.repairCommander()
@@ -147,34 +190,36 @@ export class MainApp extends Component {
             this.wallet = result.wallet;
             this.progress = result.progress;
             this.renderHome();
-            this.mainUi?.showStatus(result.message);
+            this.notify(result.message, 'success');
         } catch (error: unknown) {
-            this.mainUi?.showStatus(formatError(error));
+            this.notify(formatError(error), 'error');
         }
     }
 
     private selectChapterStage(stage: ChapterStageState): void {
         const state = ChapterStageManager.state(this.progress, stage.id);
         if (!state?.unlocked) {
-            this.mainUi?.showStatus(
+            this.notify(
                 state?.lockedBy
                     ? `关卡尚未解锁：请先通关 ${state.lockedBy}`
                     : '关卡尚未解锁',
+                'warning',
             );
             return;
         }
         this.selectedChapterStageId = state.id;
         this.saveChapterSelection(state);
         this.renderHome();
-        this.mainUi?.showStatus(
+        this.notify(
             `已选择 1-${state.stageNumber} ${state.displayName}：${state.objective}`,
+            'success',
         );
     }
 
     private launchSelectedChapterStage(): void {
         const state = this.currentChapterState();
         if (!state?.unlocked) {
-            this.mainUi?.showStatus('当前章节关卡尚未解锁');
+            this.notify('当前章节关卡尚未解锁', 'warning');
             return;
         }
         this.launchStage({
@@ -191,10 +236,11 @@ export class MainApp extends Component {
     ): void {
         const state = ChapterStageManager.state(this.progress, stageId);
         if (!state?.unlocked) {
-            this.mainUi?.showStatus(
+            this.notify(
                 state?.lockedBy
                     ? `关卡尚未解锁：请先通关 ${state.lockedBy}`
                     : '关卡尚未解锁',
+                'warning',
             );
             return;
         }
@@ -251,6 +297,14 @@ export class MainApp extends Component {
             }
             : { ...DEFAULT_PROGRESS };
         this.renderHome(state.nickname);
+    }
+
+    private notify(message: string, tone: UiToastTone = 'info'): void {
+        if (this.feedback) {
+            this.feedback.toast(message, tone);
+            return;
+        }
+        this.mainUi?.showStatus(message);
     }
 }
 
