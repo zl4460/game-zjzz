@@ -410,24 +410,50 @@ const mainProgress = mainUi.find(
     (object) => object.__type__ === 'cc.ProgressBar',
 );
 assert.ok(mainProgress?._barSprite, 'MainUI 主进度条未绑定 barSprite');
-assert.equal(mainProgress._totalLength, 420, 'MainUI 主进度条长度错误');
+assert.equal(mainProgress._totalLength, 190, 'MainUI 当前任务进度条长度错误');
 const mainNode = (name) => mainUi.find((object) => (
     object.__type__ === 'cc.Node' && object._name === name
 ));
 for (const nodeName of [
     'TopBarFrame',
     'MissionPanelFrame',
+    'MissionPreviewBorder',
     'MissionPreview',
     'DeployGlow',
     'NavGlow',
-    'ProgressPanelFrame',
-    'TaskProgressClose',
-    'TaskProgressText',
+    'MissionProgressPlate',
+    'MissionProgressTitle',
+    'MissionProgressValue',
+    'MissionRewardTitle',
+    'MissionRewardValue',
+    'MissionTaskRow1',
+    'MissionTaskRow2',
+    'MissionTaskRow3',
 ]) {
     assert.ok(mainNode(nodeName), `MainUI 缺少主城 v2 节点：${nodeName}`);
 }
 assert.equal(mainNode('MechAnchor')?._active, false, '主城不应显示旧大型机甲');
-assert.equal(mainNode('TaskProgressClose')?._parent?.__id__, mainNode('ProgressPanel') ? mainUi.indexOf(mainNode('ProgressPanel')) : -1);
+assert.equal(mainNode('StatusLabel')?._active, false, '基地状态文字默认应隐藏');
+assert.equal(
+    mainNode('MissionStrip')?._parent?.__id__,
+    mainUi.indexOf(mainNode('ServicePanel')),
+    '任务列表必须位于右侧当前任务面板内',
+);
+for (const rowName of ['MissionTaskRow1', 'MissionTaskRow2', 'MissionTaskRow3']) {
+    assert.equal(
+        mainNode(rowName)?._parent?.__id__,
+        mainUi.indexOf(mainNode('MissionStrip')),
+        `${rowName} 必须属于任务列表`,
+    );
+}
+assert.equal(mainNode('MissionTaskRow3')?._active, false, '第三个任务行默认隐藏');
+for (const nodeName of ['SupplyButton', 'RepairButton', 'UpgradeButton']) {
+    assert.equal(
+        mainNode(nodeName)?._parent?.__id__,
+        mainUi.indexOf(mainNode('MainUI')),
+        `${nodeName} 应直接挂载在主城根节点`,
+    );
+}
 for (const [nodeName, assetName] of [
     ['SupplyButton', 'icon_button_supply_48'],
     ['RepairButton', 'icon_button_repair_48'],
@@ -528,9 +554,12 @@ const mainUiCode = await readFile(
     path.join(clientRoot, 'assets/scripts/views/prefabs/MainUIPrefab.ts'),
     'utf8',
 );
-assert.match(mainUiCode, /task_row_normal_9slice/);
-assert.match(mainUiCode, /task_row_selected_9slice/);
-assert.doesNotMatch(mainUiCode, /button_workshop/);
+assert.match(mainUiCode, /renderMissionRows/);
+assert.match(mainUiCode, /MissionProgressValue/);
+assert.match(mainUiCode, /MissionRewardValue/);
+assert.match(mainUiCode, /width \/ 1334/);
+assert.doesNotMatch(mainUiCode, /showTaskProgress|ChapterStageManager/);
+assert.doesNotMatch(mainUiCode, /width \/ 1400/);
 const mainAppCode = await readFile(
     path.join(clientRoot, 'assets/scripts/MainApp.ts'),
     'utf8',

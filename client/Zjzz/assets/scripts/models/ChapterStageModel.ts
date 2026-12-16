@@ -7,6 +7,11 @@ export interface ChapterStageDefinition {
     battleStageId: string;
     displayName: string;
     objective: string;
+    objectives: readonly string[];
+    rewards: {
+        metal: number;
+        crystal: number;
+    } | null;
 }
 
 export interface ChapterStageState extends ChapterStageDefinition {

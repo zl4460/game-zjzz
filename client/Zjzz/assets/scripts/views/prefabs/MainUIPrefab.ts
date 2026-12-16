@@ -5,9 +5,7 @@ import {
     Label,
     Node,
     ProgressBar,
-    resources,
     Sprite,
-    SpriteFrame,
     UITransform,
     view,
 } from 'cc';
@@ -18,7 +16,6 @@ import {
     ServerProgress,
 } from '../../models/P1Model';
 import { ServerWallet } from '../../models/ServerModel';
-import { ChapterStageManager } from '../../managers/ChapterStageManager';
 
 const { ccclass, property } = _decorator;
 
@@ -104,21 +101,24 @@ export class MainUIPrefab extends Component {
 
     private actions: MainUiActions | null = null;
     private opponents: ArenaOpponent[] = [];
-    private chapterStages: ChapterStageState[] = [];
-    private readonly chapterButtons: Array<{
+    private readonly missionRows: Array<{
         node: Node;
         label: Label;
-        sprite: Sprite;
     }> = [];
-    private taskRowNormalFrame: SpriteFrame | null = null;
-    private taskRowSelectedFrame: SpriteFrame | null = null;
+    private missionProgressValueLabel: Label | null = null;
+    private missionRewardValueLabel: Label | null = null;
     private deployGlowSprite: Sprite | null = null;
     private glowElapsed = 0;
+    private readonly hideStatus = (): void => {
+        if (this.statusLabel) {
+            this.statusLabel.node.active = false;
+        }
+    };
 
     bindActions(actions: MainUiActions): void {
         this.fitToViewport();
         this.actions = actions;
-        this.ensureChapterSelector();
+        this.cacheMissionNodes();
         this.hangarButton?.on(Node.EventType.TOUCH_END, actions.openHangar);
         this.campaignButton?.on(Node.EventType.TOUCH_END, actions.launchCampaign);
         this.expeditionButton?.on(Node.EventType.TOUCH_END, actions.launchExpedition);
@@ -133,17 +133,12 @@ export class MainUIPrefab extends Component {
         if (this.arenaPanel) {
             this.arenaPanel.active = false;
         }
-        const progressPanel = this.mainProgressBar?.node.parent;
-        if (progressPanel) {
-            progressPanel.active = false;
-            progressPanel
-                .getChildByName('TaskProgressClose')
-                ?.on(Node.EventType.TOUCH_END, () => {
-                    progressPanel.active = false;
-                });
+        const legacyProgressPanel = this.node.getChildByName('ProgressPanel');
+        if (legacyProgressPanel) {
+            legacyProgressPanel.active = false;
         }
-        this.deployGlowSprite = this.deployButton
-            ?.getChildByName('DeployGlow')
+        this.deployGlowSprite = this.node
+            .getChildByName('DeployGlow')
             ?.getComponent(Sprite) ?? null;
     }
 
@@ -181,20 +176,7 @@ export class MainUIPrefab extends Component {
             this.progressLabel,
             `主进度 ${progress.mainProgress}%   XP ${progress.xp}/${progress.xpToNext}`,
         );
-        if (this.mainProgressBar) {
-            this.mainProgressBar.progress = Math.max(
-                0,
-                Math.min(1, progress.mainProgress / 100),
-            );
-        }
-        this.renderChapterSelector(chapterStages);
-        const selected = chapterStages.find((stage) => stage.selected);
-        this.setLabel(
-            this.missionLabel,
-            selected
-                ? `${selected.chapterNumber}-${selected.stageNumber} ${selected.displayName}`
-                : '正在读取章节进度',
-        );
+        this.renderMission(chapterStages);
     }
 
     showArena(board: ArenaBoard): void {
@@ -210,12 +192,22 @@ export class MainUIPrefab extends Component {
 
     showStatus(message: string): void {
         this.setLabel(this.statusLabel, message);
+        if (this.statusLabel) {
+            this.statusLabel.node.active = true;
+            this.unschedule(this.hideStatus);
+            this.scheduleOnce(this.hideStatus, 3);
+        }
     }
 
-    private ensureChapterSelector(): void {
-        if (this.chapterButtons.length > 0) {
-            return;
-        }
+    private cacheMissionNodes(): void {
+        this.missionRows.length = 0;
+        const servicePanel = this.node.getChildByName('ServicePanel');
+        this.missionProgressValueLabel = servicePanel
+            ?.getChildByName('MissionProgressValue')
+            ?.getComponent(Label) ?? null;
+        this.missionRewardValueLabel = servicePanel
+            ?.getChildByName('MissionRewardValue')
+            ?.getComponent(Label) ?? null;
         const strip = this.missionLabel?.node.parent;
         if (!strip) {
             return;
@@ -224,131 +216,98 @@ export class MainUIPrefab extends Component {
         if (pathLabel) {
             pathLabel.active = false;
         }
-        if (this.missionLabel) {
-            this.missionLabel.node.setPosition(0, 31, 0);
-            this.missionLabel.node.getComponent(UITransform)
-                ?.setContentSize(206, 32);
+        for (let index = 1; index <= 3; index += 1) {
+            const node = strip.getChildByName(`MissionTaskRow${index}`);
+            const label = node
+                ?.getChildByName(`MissionTaskRow${index}Label`)
+                ?.getComponent(Label) ?? null;
+            if (node && label) {
+                this.missionRows.push({ node, label });
+            }
         }
-
-        const stages = ChapterStageManager.stages('chapter-1');
-        const spacing = 44;
-        for (let index = 0; index < stages.length; index += 1) {
-            const button = new Node(`ChapterStageButton${index + 1}`);
-            button.layer = strip.layer;
-            button.parent = strip;
-            button.setPosition(0, -20 - index * spacing, 0);
-            const transform = button.addComponent(UITransform);
-            transform.setContentSize(198, 38);
-            const sprite = button.addComponent(Sprite);
-            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-            sprite.type = Sprite.Type.SLICED;
-
-            const labelNode = new Node('Label');
-            labelNode.layer = strip.layer;
-            labelNode.parent = button;
-            labelNode.setPosition(5, 0, 0);
-            labelNode.addComponent(UITransform).setContentSize(174, 34);
-            const label = labelNode.addComponent(Label);
-            label.fontSize = 13;
-            label.lineHeight = 16;
-            label.horizontalAlign = Label.HorizontalAlign.LEFT;
-            label.verticalAlign = Label.VerticalAlign.CENTER;
-            label.overflow = Label.Overflow.SHRINK;
-            label.enableWrapText = false;
-
-            button.on(Node.EventType.TOUCH_END, () => {
-                const stage = this.chapterStages[index];
-                if (stage) {
-                    this.actions?.selectChapterStage(stage);
-                    this.showTaskProgress(stage);
-                }
-            });
-            this.chapterButtons.push({ node: button, label, sprite });
-        }
-        this.loadChapterButtonFrame();
     }
 
-    private renderChapterSelector(
+    private renderMission(
         stages: readonly ChapterStageState[],
     ): void {
-        this.chapterStages = [...stages];
-        this.chapterButtons.forEach((button, index) => {
-            const stage = this.chapterStages[index];
-            if (!stage) {
-                button.node.active = false;
-                return;
-            }
-            button.node.active = true;
-            button.label.string = stage.completed
-                ? `1-${stage.stageNumber} ${stage.displayName} (1/1)`
-                : stage.unlocked
-                    ? `1-${stage.stageNumber} ${stage.displayName} (0/1)`
-                    : `1-${stage.stageNumber} ${stage.displayName} · 未解锁`;
-            button.label.color = stage.selected
-                ? new Color(236, 247, 252, 255)
-                : stage.unlocked
-                    ? new Color(205, 228, 232, 255)
-                    : new Color(112, 122, 126, 255);
-            if (stage.selected && this.taskRowSelectedFrame) {
-                button.sprite.spriteFrame = this.taskRowSelectedFrame;
-            } else if (!stage.selected && this.taskRowNormalFrame) {
-                button.sprite.spriteFrame = this.taskRowNormalFrame;
-            }
-        });
-    }
-
-    private loadChapterButtonFrame(): void {
-        resources.load('ui/MainHubV2/task_row_normal_9slice/spriteFrame', SpriteFrame, (
-            normalError,
-            normalFrame,
-        ) => {
-            if (!normalError && normalFrame) {
-                this.taskRowNormalFrame = normalFrame;
-            }
-            this.applyChapterButtonFrames();
-        });
-        resources.load('ui/MainHubV2/task_row_selected_9slice/spriteFrame', SpriteFrame, (
-            selectedError,
-            selectedFrame,
-        ) => {
-            if (!selectedError && selectedFrame) {
-                this.taskRowSelectedFrame = selectedFrame;
-            }
-            this.applyChapterButtonFrames();
-        });
-    }
-
-    private applyChapterButtonFrames(): void {
-        this.renderChapterSelector(this.chapterStages);
-        this.chapterButtons.forEach((button, index) => {
-            const stage = this.chapterStages[index];
-            if (!stage) {
-                return;
-            }
-            button.sprite.spriteFrame = stage.selected
-                ? this.taskRowSelectedFrame ?? this.taskRowNormalFrame
-                : this.taskRowNormalFrame ?? this.taskRowSelectedFrame;
-            button.sprite.type = Sprite.Type.SLICED;
-        });
-    }
-
-    private showTaskProgress(stage: ChapterStageState): void {
-        const panel = this.mainProgressBar?.node.parent;
-        if (!panel) {
-            return;
-        }
-        panel.active = true;
-        if (this.mainProgressBar) {
-            this.mainProgressBar.progress = stage.completed ? 1 : 0;
-        }
-        const taskText = panel
-            .getChildByName('TaskProgressText')
-            ?.getComponent(Label) ?? null;
+        const selected = stages.find((stage) => stage.selected) ?? null;
         this.setLabel(
-            taskText,
-            `${stage.chapterNumber}-${stage.stageNumber} ${stage.displayName}\n`
-            + `任务进度 ${stage.completed ? 1 : 0}/1\n${stage.objective}`,
+            this.missionLabel,
+            selected
+                ? `${selected.chapterNumber}-${selected.stageNumber} ${selected.displayName}`
+                : '正在读取当前任务',
         );
+        const objectives = selected?.objectives?.length
+            ? selected.objectives
+            : selected?.objective
+                ? [selected.objective]
+                : [];
+        const total = objectives.length;
+        const completedCount = selected?.completed ? total : 0;
+        if (this.mainProgressBar) {
+            this.mainProgressBar.progress = total > 0
+                ? completedCount / total
+                : 0;
+        }
+        this.setLabel(
+            this.missionProgressValueLabel,
+            `${completedCount} / ${total}`,
+        );
+        this.setLabel(
+            this.missionRewardValueLabel,
+            selected?.rewards
+                ? `金属 +${selected.rewards.metal}   晶体 +${selected.rewards.crystal}`
+                : '待配置',
+        );
+        this.renderMissionRows(objectives, completedCount);
+    }
+
+    private renderMissionRows(
+        objectives: readonly string[],
+        completedCount: number,
+    ): void {
+        const entries = objectives.map((text, index) => ({
+            text: `${text} (${index < completedCount ? '1/1' : '0/1'})`,
+            dim: false,
+        }));
+        const displayed = entries.length > 3
+            ? [
+                ...entries.slice(0, 2),
+                {
+                    text: `另有 ${entries.length - 2} 项目标`,
+                    dim: true,
+                },
+            ]
+            : entries;
+        const visibleCount = Math.min(displayed.length, this.missionRows.length);
+        const rowHeight = visibleCount <= 2 ? 38 : 29;
+        const gap = visibleCount <= 2 ? 8 : 4;
+        const top = 15;
+        this.missionRows.forEach((row, index) => {
+            const entry = displayed[index];
+            const visible = index < visibleCount && Boolean(entry);
+            row.node.active = visible;
+            if (!visible || !entry) {
+                return;
+            }
+            row.node.setPosition(
+                0,
+                top - index * (rowHeight + gap) - rowHeight / 2,
+                0,
+            );
+            row.node.getComponent(UITransform)
+                ?.setContentSize(198, rowHeight);
+            row.label.node.getComponent(UITransform)
+                ?.setContentSize(174, Math.max(22, rowHeight - 6));
+            row.label.fontSize = rowHeight >= 36 ? 13 : 12;
+            row.label.lineHeight = rowHeight >= 36 ? 16 : 14;
+            row.label.string = entry.text;
+            row.label.color = entry.dim
+                ? new Color(150, 174, 188, 255)
+                : index === 0
+                    ? new Color(236, 247, 252, 255)
+                    : new Color(205, 228, 232, 255);
+        });
     }
 
     private bindOpponent(node: Node | null, index: number): void {
@@ -380,7 +339,7 @@ export class MainUIPrefab extends Component {
 
     private fitToViewport(): void {
         const width = view.getVisibleSize().width;
-        const scale = Math.max(0.52, Math.min(1, width / 1400));
+        const scale = Math.max(0.52, Math.min(1, width / 1334));
         this.node.setScale(scale, scale, 1);
     }
 }

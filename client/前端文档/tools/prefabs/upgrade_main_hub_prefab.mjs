@@ -85,6 +85,12 @@ function setNodeSize(nodeId, width, height) {
     transform._contentSize.height = height;
 }
 
+function setNodeAnchor(nodeId, x, y) {
+    const transform = data[componentIndex(nodeId, 'cc.UITransform')];
+    transform._anchorPoint.x = x;
+    transform._anchorPoint.y = y;
+}
+
 function color(r, g, b, a = 255) {
     return {
         __type__: 'cc.Color',
@@ -135,6 +141,14 @@ function setLabel(nodeId, options) {
     }
     if (options.wrap !== undefined) {
         label._enableWrapText = options.wrap;
+    }
+    if (options.overflow !== undefined) {
+        label._overflow = options.overflow;
+    }
+    if (options.outline !== false) {
+        label._enableOutline = true;
+        label._outlineColor = color(3, 9, 15, 230);
+        label._outlineWidth = 1;
     }
     if (options.size) {
         setNodeSize(nodeId, options.size[0], options.size[1]);
@@ -258,6 +272,7 @@ function addLabelNode(parentId, name, options) {
     nodeTemplate._children = [];
     nodeTemplate._components = [{ __id__: transformId }, { __id__: labelId }];
     nodeTemplate._prefab = { __id__: prefabInfoId };
+    nodeTemplate._active = options.active !== false;
     nodeTemplate._lpos = {
         __type__: 'cc.Vec3',
         x: options.position?.[0] ?? 0,
@@ -287,7 +302,10 @@ function addLabelNode(parentId, name, options) {
     labelTemplate._horizontalAlign = options.align ?? 1;
     labelTemplate._verticalAlign = 1;
     labelTemplate._enableWrapText = options.wrap === true;
-    labelTemplate._overflow = options.wrap ? 1 : 0;
+    labelTemplate._overflow = options.overflow ?? (options.wrap ? 1 : 0);
+    labelTemplate._enableOutline = options.outline !== false;
+    labelTemplate._outlineColor = color(3, 9, 15, 230);
+    labelTemplate._outlineWidth = 1;
 
     const labelPrefab = structuredClone(compPrefabTemplate);
     labelPrefab.fileId = stableFileId(`${name}:label`);
@@ -435,9 +453,10 @@ for (const [buttonName, labelName, frame, y, text, labelColor] of navItems) {
     });
 }
 const campaignButton = nodeByName('CampaignButton');
-addSpriteNode(campaignButton, 'NavGlow', {
+addSpriteNode(leftNav, 'NavGlow', {
     frameUuid: assets.glow_cyan_9slice,
     size: [190, 68],
+    position: [-562, 206],
     sliced: true,
     color: color(255, 255, 255, 190),
     insertAt: 0,
@@ -449,17 +468,24 @@ setSprite(servicePanel, assets.panel_fill_9slice, {
     size: [244, 454],
     position: [524, 44],
 });
-addSpriteNode(servicePanel, 'MissionPanelFrame', {
+const missionPanelFrame = addSpriteNode(servicePanel, 'MissionPanelFrame', {
     frameUuid: assets.mission_panel_frame_9slice,
     size: [244, 454],
     sliced: true,
     insertAt: 0,
 });
-addSpriteNode(servicePanel, 'MissionPreview', {
+const missionPreviewBorder = addSpriteNode(servicePanel, 'MissionPreviewBorder', {
+    frameUuid: assets.progress_fill_cyan_9slice,
+    size: [202, 112],
+    position: [0, 125],
+    sliced: true,
+    insertAt: 1,
+});
+const missionPreview = addSpriteNode(servicePanel, 'MissionPreview', {
     frameUuid: assets.ground,
     size: [198, 108],
-    position: [0, 112],
-    insertAt: 1,
+    position: [0, 125],
+    insertAt: 2,
 });
 setLabel(serviceTitle, {
     text: '当前任务',
@@ -467,7 +493,8 @@ setLabel(serviceTitle, {
     color: color(112, 220, 247),
     align: 0,
     size: [140, 30],
-    position: [-90, 188],
+    position: [-30, 201],
+    overflow: 1,
 });
 attachNode(statusLabelNode, root);
 setLabel(statusLabelNode, {
@@ -479,17 +506,18 @@ setLabel(statusLabelNode, {
     size: [700, 28],
     position: [-180, -342],
 });
+data[statusLabelNode]._active = false;
 data[serviceHint]._active = false;
 
 for (const [buttonName, labelName, frame, x, text] of [
-    ['SupplyButton', 'SupplyLabel', assets.icon_button_supply_48, -340, '补给'],
-    ['RepairButton', 'RepairLabel', assets.icon_button_repair_48, -266, '维修'],
-    ['UpgradeButton', 'UpgradeLabel', assets.icon_button_upgrade_48, -193, '升级'],
+    ['SupplyButton', 'SupplyLabel', assets.icon_button_supply_48, 181, '补给'],
+    ['RepairButton', 'RepairLabel', assets.icon_button_repair_48, 254, '维修'],
+    ['UpgradeButton', 'UpgradeLabel', assets.icon_button_upgrade_48, 328, '升级'],
 ]) {
     const button = nodeByName(buttonName);
     setSprite(button, frame, {
         size: [48, 48],
-        position: [x, -346],
+        position: [x, -299],
     });
     setLabel(nodeByName(labelName), {
         text,
@@ -497,23 +525,152 @@ for (const [buttonName, labelName, frame, x, text] of [
         color: color(165, 190, 207),
         align: 1,
         size: [72, 20],
-        position: [0, -34],
+        position: [0, -40],
     });
+    attachNode(button, root);
 }
 
 // MissionStrip becomes the task list inside the right panel.
 attachNode(missionStrip, servicePanel);
+setSprite(missionStrip, assets.panel_fill_9slice, { enabled: false });
 setNodePosition(missionStrip, 0, 0);
 setNodeSize(missionStrip, 220, 210);
 setLabel(missionLabel, {
-    text: '第一章 · 1-1 公路检查站',
-    fontSize: 18,
+    text: '1-1 公路检查站',
+    fontSize: 20,
     color: color(238, 245, 251),
     align: 0,
-    size: [206, 32],
-    position: [0, 31],
+    size: [198, 28],
+    position: [0, 43],
+    overflow: 1,
 });
 data[pathLabel]._active = false;
+
+const missionTaskRow1 = addSpriteNode(missionStrip, 'MissionTaskRow1', {
+    frameUuid: assets.task_row_selected_9slice,
+    size: [198, 38],
+    position: [0, -4],
+    sliced: true,
+});
+addLabelNode(missionTaskRow1, 'MissionTaskRow1Label', {
+    text: '消灭检查站驻军 (0/1)',
+    fontSize: 13,
+    color: color(236, 247, 252),
+    align: 0,
+    size: [174, 32],
+    position: [5, 0],
+    overflow: 2,
+});
+const missionTaskRow2 = addSpriteNode(missionStrip, 'MissionTaskRow2', {
+    frameUuid: assets.task_row_normal_9slice,
+    size: [198, 38],
+    position: [0, -50],
+    sliced: true,
+});
+addLabelNode(missionTaskRow2, 'MissionTaskRow2Label', {
+    text: '可选：消灭侧翼巡逻队 (0/1)',
+    fontSize: 13,
+    color: color(205, 228, 232),
+    align: 0,
+    size: [174, 32],
+    position: [5, 0],
+    overflow: 2,
+});
+const missionTaskRow3 = addSpriteNode(missionStrip, 'MissionTaskRow3', {
+    frameUuid: assets.task_row_normal_9slice,
+    size: [198, 29],
+    position: [0, -32],
+    sliced: true,
+    active: false,
+});
+addLabelNode(missionTaskRow3, 'MissionTaskRow3Label', {
+    text: '另有任务目标',
+    fontSize: 12,
+    color: color(185, 210, 220),
+    align: 0,
+    size: [174, 25],
+    position: [5, 0],
+    overflow: 2,
+});
+data[missionStrip]._children = [
+    missionLabel,
+    missionTaskRow1,
+    missionTaskRow2,
+    missionTaskRow3,
+    pathLabel,
+].map((id) => ({ __id__: id }));
+
+const missionProgressPlate = addSpriteNode(servicePanel, 'MissionProgressPlate', {
+    frameUuid: assets.progress_label_plate_9slice,
+    size: [104, 26],
+    position: [-46, -104],
+    sliced: true,
+});
+const missionProgressTitle = addLabelNode(servicePanel, 'MissionProgressTitle', {
+    text: '当前进度',
+    fontSize: 13,
+    color: color(155, 180, 198),
+    align: 1,
+    size: [104, 26],
+    position: [-46, -104],
+    overflow: 1,
+});
+attachNode(mainProgressTrack, servicePanel);
+setSprite(mainProgressTrack, assets.progress_track_9slice, {
+    sliced: true,
+    size: [198, 20],
+    position: [0, -139],
+});
+setSprite(mainProgressFill, assets.progress_fill_cyan_9slice, {
+    sliced: true,
+    size: [190, 12],
+    position: [-95, 0],
+});
+setNodeAnchor(mainProgressFill, 0, 0.5);
+const progressComponent = data[componentIndex(mainProgressTrack, 'cc.ProgressBar')];
+progressComponent._totalLength = 190;
+progressComponent._progress = 0;
+const missionProgressValue = addLabelNode(servicePanel, 'MissionProgressValue', {
+    text: '0 / 2',
+    fontSize: 13,
+    color: color(234, 243, 249),
+    align: 1,
+    size: [120, 20],
+    position: [0, -139],
+    overflow: 1,
+});
+const missionRewardTitle = addLabelNode(servicePanel, 'MissionRewardTitle', {
+    text: '首次通关奖励',
+    fontSize: 12,
+    color: color(155, 180, 198),
+    align: 0,
+    size: [198, 20],
+    position: [0, -171],
+    overflow: 1,
+});
+const missionRewardValue = addLabelNode(servicePanel, 'MissionRewardValue', {
+    text: '金属 +80   晶体 +2',
+    fontSize: 14,
+    color: color(255, 206, 105),
+    align: 0,
+    size: [198, 20],
+    position: [0, -193],
+    overflow: 1,
+});
+data[servicePanel]._children = [
+    missionPanelFrame,
+    missionPreviewBorder,
+    missionPreview,
+    serviceTitle,
+    missionStrip,
+    missionProgressPlate,
+    missionProgressTitle,
+    mainProgressTrack,
+    missionProgressValue,
+    missionRewardTitle,
+    missionRewardValue,
+    serviceHint,
+].map((id) => ({ __id__: id }));
 
 // Bottom action button and separate glow.
 setSprite(deployButton, assets.button_primary, {
@@ -529,55 +686,18 @@ setLabel(deployLabel, {
     size: [190, 48],
     position: [0, 0],
 });
-addSpriteNode(deployButton, 'DeployGlow', {
+const deployGlow = addSpriteNode(root, 'DeployGlow', {
     frameUuid: assets.glow_orange_9slice,
     size: [224, 70],
+    position: [514, -322],
     sliced: true,
     color: color(255, 255, 255, 185),
-    insertAt: 0,
 });
 
-// Progress panel becomes an on-demand task progress modal.
+// The legacy progress overlay remains hidden; current mission progress now
+// lives directly inside the right-hand mission panel.
 data[progressPanel]._active = false;
-setSprite(progressPanel, assets.panel_fill_9slice, {
-    sliced: true,
-    size: [560, 220],
-    position: [0, -20],
-});
-addSpriteNode(progressPanel, 'ProgressPanelFrame', {
-    frameUuid: assets.mission_panel_frame_9slice,
-    size: [560, 220],
-    sliced: true,
-    insertAt: 0,
-});
-addSpriteNode(progressPanel, 'TaskProgressClose', {
-    frameUuid: assets.icon_close_x_32,
-    size: [30, 30],
-    position: [250, 82],
-});
-addLabelNode(progressPanel, 'TaskProgressText', {
-    text: '任务进度',
-    fontSize: 17,
-    lineHeight: 24,
-    color: color(208, 227, 238),
-    align: 1,
-    wrap: true,
-    size: [480, 74],
-    position: [0, -56],
-});
-
-setSprite(mainProgressTrack, assets.progress_track_9slice, {
-    sliced: true,
-    size: [420, 20],
-    position: [0, 10],
-});
-setSprite(mainProgressFill, assets.progress_fill_cyan_9slice, {
-    sliced: true,
-    size: [416, 12],
-});
-const progressComponent = data[componentIndex(mainProgressTrack, 'cc.ProgressBar')];
-progressComponent._totalLength = 420;
-progressComponent._progress = 0;
+setSprite(progressPanel, assets.panel_fill_9slice, { enabled: false });
 
 // The arena panel remains an overlay but shares the same frame language.
 setSprite(arenaPanel, assets.panel_fill_9slice, {
@@ -605,6 +725,10 @@ data[root]._children = [
     progressLabel,
     leftNav,
     servicePanel,
+    supplyButton,
+    repairButton,
+    upgradeButton,
+    deployGlow,
     deployButton,
     progressPanel,
     arenaPanel,

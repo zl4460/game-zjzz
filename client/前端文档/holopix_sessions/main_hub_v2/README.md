@@ -41,6 +41,10 @@
   progress text instead of the earlier circular node/route decoration.
 - `main_hub_layout_preview_v3.jpg`: button bases no longer contain the dark
   label recess and task rows no longer contain a colored vertical accent.
+  It is the current target for the persistent right-hand mission panel:
+  mission name, objective rows, progress and first-clear reward stay visible
+  there. The mock's close icon is intentionally not used in Cocos because this
+  panel is always available rather than a dismissible modal.
 - `modular_components_preview.png`: contact sheet for the modular kit.
 
 ## Reproduce

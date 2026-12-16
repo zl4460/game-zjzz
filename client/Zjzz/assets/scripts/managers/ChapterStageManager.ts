@@ -14,6 +14,14 @@ const CHAPTER_ONE: readonly ChapterStageDefinition[] = [
         battleStageId: 'p0-01-highway-checkpoint',
         displayName: '公路检查站',
         objective: '消灭检查站驻军',
+        objectives: [
+            '消灭检查站驻军',
+            '可选：消灭侧翼巡逻队',
+        ],
+        rewards: {
+            metal: 80,
+            crystal: 2,
+        },
     },
     {
         id: 'chapter-1-02-wasteland-relay',
@@ -24,6 +32,15 @@ const CHAPTER_ONE: readonly ChapterStageDefinition[] = [
         battleStageId: 'p1-01-wasteland-relay',
         displayName: '废土中继站',
         objective: '抵达中继站并激活终端',
+        objectives: [
+            '到达废土中继站',
+            '消灭中继站守军',
+            '激活中继终端',
+        ],
+        rewards: {
+            metal: 80,
+            crystal: 5,
+        },
     },
     {
         id: 'chapter-1-03-supply-recovery',
@@ -34,6 +51,15 @@ const CHAPTER_ONE: readonly ChapterStageDefinition[] = [
         battleStageId: 'p1-02-supply-recovery',
         displayName: '物资回收',
         objective: '搜集三处物资并清除守卫',
+        objectives: [
+            '搜集废弃车库物资',
+            '搜集山道检查点物资',
+            '搜集仓库物资',
+            '消灭车库守卫',
+            '消灭山道守卫',
+            '消灭仓库守卫',
+        ],
+        rewards: null,
     },
 ];
 
