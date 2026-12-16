@@ -187,8 +187,8 @@ def make_panel_frame(
             (inner_x1, inner_y1),
             (inner_x0, inner_y1),
         ],
-        (3, 11, 20, 230),
-        2 * SCALE,
+        (66, 139, 168, 235),
+        3 * SCALE,
     )
 
     draw = ImageDraw.Draw(canvas)

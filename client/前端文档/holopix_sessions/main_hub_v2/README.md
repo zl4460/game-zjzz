@@ -26,8 +26,9 @@
   task rows, button states, independent cyan/orange glow overlays, tabs,
   stage-card states, toast background and basic system icons.
 - Nine-slice sources trim only the stretchable center. Original corner cuts,
-  double strokes, highlights and the 6 px glow blur stay at their design pixel
-  sizes; re-scaling the whole finished image is not allowed. Sources are now
+  button strokes, highlights and the 6 px glow blur stay at their design
+  pixel sizes; panel inner borders use a legible 3 px steel-cyan stroke.
+  Re-scaling the whole finished image is not allowed. Sources are now
   compact while preserving that rendering: buttons 48x24, task rows 48x20,
   tabs 40x20, stage cards 48x24, panel frames 48x48, progress fills 16x12,
   glows 56x56 with 24 px borders, and solid panel fill 16x16.
