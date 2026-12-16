@@ -58,6 +58,7 @@ public class PlayerRepository {
         }
         ensureWallet(id.longValue());
         seedInventory(id.longValue());
+        seedStarterItems(id.longValue());
         return findById(id.longValue());
     }
 
@@ -159,6 +160,40 @@ public class PlayerRepository {
                 );
             } catch (org.springframework.dao.DuplicateKeyException ignored) {
                 // 并发首次登录时另一方已经补齐该部件。
+            }
+        }
+    }
+
+    private void seedStarterItems(long playerId) {
+        String[] ids = {
+                "calibration_chip",
+                "chip-firepower-common",
+                "chip-armor-common",
+                "chip-energy-common",
+                "chip-regen-common",
+        };
+        int[] quantities = {12, 2, 2, 2, 1};
+        for (int index = 0; index < ids.length; index += 1) {
+            Integer count = jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM player_item_inventory "
+                            + "WHERE player_id = ? AND item_id = ?",
+                    Integer.class,
+                    playerId,
+                    ids[index]
+            );
+            if (count != null && count > 0) {
+                continue;
+            }
+            try {
+                jdbc.update(
+                        "INSERT INTO player_item_inventory "
+                                + "(player_id, item_id, quantity) VALUES (?, ?, ?)",
+                        playerId,
+                        ids[index],
+                        quantities[index]
+                );
+            } catch (org.springframework.dao.DuplicateKeyException ignored) {
+                // 并发首次登录时另一方已经补齐 starter item。
             }
         }
     }

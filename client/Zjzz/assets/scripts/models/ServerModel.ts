@@ -13,6 +13,8 @@ export interface ServerBlueprint {
     version: number;
     selection: BlueprintSelection;
     stats: AssemblyStats;
+    partLevels?: Record<string, number>;
+    partSockets?: Record<string, Record<string, string>>;
     updatedAt: string;
 }
 
@@ -28,6 +30,9 @@ export interface ServerPlayerState {
     configVersion: string;
     wallet: ServerWallet;
     inventory: Record<string, number>;
+    itemInventory?: Record<string, number>;
+    partLevels?: Record<string, number>;
+    partSockets?: Record<string, Record<string, string>>;
     blueprint: ServerBlueprint | null;
     progress: ServerProgress;
 }
@@ -47,6 +52,14 @@ export interface ServerBattleStart {
     configVersion: string;
     rulesVersion: string;
     expiresAt: string;
+}
+
+export interface ServerPartAction {
+    wallet: ServerWallet;
+    itemInventory: Record<string, number>;
+    partLevels: Record<string, number>;
+    partSockets: Record<string, Record<string, string>>;
+    message: string;
 }
 
 export interface BattleSettlementRequest {
@@ -89,6 +102,11 @@ export function playerFromServerState(state: ServerPlayerState): PlayerModel {
         },
     );
     player.replaceInventory(state.inventory);
+    player.replaceItemInventory(state.itemInventory ?? {});
+    player.replacePartGrowth(
+        state.partLevels ?? {},
+        state.partSockets ?? {},
+    );
     player.currentBlueprint = state.blueprint
         ? blueprintFromServer(state.blueprint)
         : null;

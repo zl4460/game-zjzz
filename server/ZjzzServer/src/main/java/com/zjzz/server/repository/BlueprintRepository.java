@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zjzz.server.model.AssemblyStats;
 import com.zjzz.server.model.BlueprintSelection;
+import com.zjzz.server.model.PartGrowthSnapshot;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
@@ -28,7 +29,7 @@ public class BlueprintRepository {
     public StoredBlueprint findById(long playerId, long blueprintId) {
         List<StoredBlueprint> rows = jdbc.query(
                 "SELECT id, player_id, name, blueprint_json, computed_json, "
-                        + "config_version, version, updated_at "
+                        + "growth_json, config_version, version, updated_at "
                         + "FROM mech_blueprint WHERE id = ? AND player_id = ?",
                 (result, index) -> map(result),
                 blueprintId,
@@ -40,7 +41,7 @@ public class BlueprintRepository {
     public StoredBlueprint findLatest(long playerId) {
         List<StoredBlueprint> rows = jdbc.query(
                 "SELECT id, player_id, name, blueprint_json, computed_json, "
-                        + "config_version, version, updated_at "
+                        + "growth_json, config_version, version, updated_at "
                         + "FROM mech_blueprint WHERE player_id = ? "
                         + "ORDER BY updated_at DESC, id DESC LIMIT 1",
                 (result, index) -> map(result),
@@ -54,7 +55,8 @@ public class BlueprintRepository {
             String name,
             String configVersion,
             BlueprintSelection selection,
-            AssemblyStats stats
+            AssemblyStats stats,
+            PartGrowthSnapshot growth
     ) {
         Instant now = Instant.now();
         KeyHolder keys = new GeneratedKeyHolder();
@@ -62,17 +64,18 @@ public class BlueprintRepository {
             PreparedStatement statement = connection.prepareStatement(
                     "INSERT INTO mech_blueprint "
                             + "(player_id, name, blueprint_json, computed_json, "
-                            + "config_version, version, created_at, updated_at) "
-                            + "VALUES (?, ?, ?, ?, ?, 0, ?, ?)",
+                            + "growth_json, config_version, version, created_at, updated_at) "
+                            + "VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)",
                     new String[]{"id"}
             );
             statement.setLong(1, playerId);
             statement.setString(2, name);
             statement.setString(3, json(selection));
             statement.setString(4, json(stats));
-            statement.setString(5, configVersion);
-            statement.setTimestamp(6, Timestamp.from(now));
+            statement.setString(5, json(growth));
+            statement.setString(6, configVersion);
             statement.setTimestamp(7, Timestamp.from(now));
+            statement.setTimestamp(8, Timestamp.from(now));
             return statement;
         }, keys);
         Number id = keys.getKey();
@@ -89,16 +92,18 @@ public class BlueprintRepository {
             String name,
             String configVersion,
             BlueprintSelection selection,
-            AssemblyStats stats
+            AssemblyStats stats,
+            PartGrowthSnapshot growth
     ) {
         int updated = jdbc.update(
                 "UPDATE mech_blueprint SET name = ?, blueprint_json = ?, "
-                        + "computed_json = ?, config_version = ?, "
+                        + "computed_json = ?, growth_json = ?, config_version = ?, "
                         + "version = version + 1, updated_at = CURRENT_TIMESTAMP(3) "
                         + "WHERE id = ? AND player_id = ? AND version = ?",
                 name,
                 json(selection),
                 json(stats),
+                json(growth),
                 configVersion,
                 blueprintId,
                 playerId,
@@ -121,6 +126,7 @@ public class BlueprintRepository {
                             result.getString("computed_json"),
                             AssemblyStats.class
                     ),
+                    readGrowth(result.getString("growth_json")),
                     result.getString("config_version"),
                     result.getLong("version"),
                     result.getTimestamp("updated_at").toInstant()
@@ -138,12 +144,24 @@ public class BlueprintRepository {
         }
     }
 
+    private PartGrowthSnapshot readGrowth(String json) {
+        if (json == null || json.trim().isEmpty()) {
+            return new PartGrowthSnapshot();
+        }
+        try {
+            return objectMapper.readValue(json, PartGrowthSnapshot.class);
+        } catch (JsonProcessingException error) {
+            throw new IllegalStateException("数据库中的部件成长快照已损坏", error);
+        }
+    }
+
     public static class StoredBlueprint {
         private final long id;
         private final long playerId;
         private final String name;
         private final BlueprintSelection selection;
         private final AssemblyStats stats;
+        private final PartGrowthSnapshot growth;
         private final String configVersion;
         private final long version;
         private final Instant updatedAt;
@@ -154,6 +172,7 @@ public class BlueprintRepository {
                 String name,
                 BlueprintSelection selection,
                 AssemblyStats stats,
+                PartGrowthSnapshot growth,
                 String configVersion,
                 long version,
                 Instant updatedAt
@@ -163,6 +182,7 @@ public class BlueprintRepository {
             this.name = name;
             this.selection = selection;
             this.stats = stats;
+            this.growth = growth == null ? new PartGrowthSnapshot() : growth;
             this.configVersion = configVersion;
             this.version = version;
             this.updatedAt = updatedAt;
@@ -186,6 +206,10 @@ public class BlueprintRepository {
 
         public AssemblyStats getStats() {
             return stats;
+        }
+
+        public PartGrowthSnapshot getGrowth() {
+            return growth;
         }
 
         public String getConfigVersion() {

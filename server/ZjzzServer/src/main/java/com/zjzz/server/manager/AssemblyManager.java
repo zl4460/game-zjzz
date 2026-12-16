@@ -3,12 +3,15 @@ package com.zjzz.server.manager;
 import com.zjzz.server.model.AssemblyStats;
 import com.zjzz.server.model.AssemblyValidationResult;
 import com.zjzz.server.model.BlueprintSelection;
+import com.zjzz.server.model.ChipDefinition;
 import com.zjzz.server.model.PartDefinition;
+import com.zjzz.server.model.PartGrowthSnapshot;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -25,13 +28,24 @@ public class AssemblyManager {
     }
 
     public AssemblyValidationResult validate(BlueprintSelection selection) {
-        return validate(selection, null);
+        return validate(selection, null, null);
     }
 
     public AssemblyValidationResult validate(
             BlueprintSelection selection,
             Set<String> ownedPartIds
     ) {
+        return validate(selection, ownedPartIds, null);
+    }
+
+    public AssemblyValidationResult validate(
+            BlueprintSelection selection,
+            Set<String> ownedPartIds,
+            PartGrowthSnapshot growth
+    ) {
+        PartGrowthSnapshot effectiveGrowth = growth == null
+                ? new PartGrowthSnapshot()
+                : growth;
         List<String> errors = new ArrayList<>();
         List<PartDefinition> chosen = new ArrayList<>();
 
@@ -57,13 +71,19 @@ public class AssemblyManager {
             }
         }
 
-        AssemblyStats stats = resolveStats(chosen);
+        AssemblyStats stats = resolveStats(chosen, effectiveGrowth);
         PartDefinition lower = findCategory(chosen, "LOWER");
         PartDefinition core = findCategory(chosen, "CORE");
         PartDefinition upper = findCategory(chosen, "UPPER");
 
-        if (lower != null && stats.getMass() > lower.getCarryCapacity()) {
-            errors.add("超载：" + stats.getMass() + " / " + lower.getCarryCapacity());
+        int carryCapacity = lower == null
+                ? 0
+                : PartGrowthRules.effectiveCarryCapacity(
+                        lower,
+                        effectiveGrowth.levelOf(lower.getId())
+                );
+        if (lower != null && stats.getMass() > carryCapacity) {
+            errors.add("超载：" + stats.getMass() + " / " + carryCapacity);
         }
         if (core != null && stats.getEnergyDemand() > stats.getEnergyCapacity()) {
             errors.add("能源不足：" + stats.getEnergyDemand() + " / " + stats.getEnergyCapacity());
@@ -110,12 +130,76 @@ public class AssemblyManager {
         chosen.add(part);
     }
 
-    private AssemblyStats resolveStats(List<PartDefinition> parts) {
+    private AssemblyStats resolveStats(
+            List<PartDefinition> parts,
+            PartGrowthSnapshot growth
+    ) {
         AssemblyStats stats = new AssemblyStats();
         for (PartDefinition part : parts) {
-            stats.add(part);
+            int level = growth.levelOf(part.getId());
+            stats.setHp(stats.getHp() + PartGrowthRules.effectiveHp(part, level));
+            stats.setArmor(stats.getArmor() + PartGrowthRules.effectiveArmor(part, level));
+            stats.setMass(stats.getMass() + part.getMass());
+            stats.setFirepower(
+                    stats.getFirepower() + PartGrowthRules.effectiveFirepower(part, level)
+            );
+            stats.setEnergyCapacity(
+                    stats.getEnergyCapacity()
+                            + PartGrowthRules.effectiveEnergyCapacity(part, level)
+            );
+            stats.setEnergyRegen(
+                    stats.getEnergyRegen()
+                            + PartGrowthRules.effectiveEnergyRegen(part, level)
+            );
+            stats.setEnergyDemand(stats.getEnergyDemand() + part.getEnergyDemand());
+            if ("LOWER".equals(part.getCategory())) {
+                stats.setSpeed(part.getSpeed());
+            }
+        }
+        for (PartDefinition part : parts) {
+            Map<Integer, String> sockets = growth.getPartSockets().get(part.getId());
+            if (sockets == null) {
+                continue;
+            }
+            for (String chipId : sockets.values()) {
+                ChipDefinition chip = PartGrowthRules.chip(chipId);
+                if (chip != null) {
+                    applyChip(stats, chip);
+                }
+            }
         }
         return stats;
+    }
+
+    private void applyChip(AssemblyStats stats, ChipDefinition chip) {
+        switch (chip.getStat()) {
+            case "firepower":
+                stats.setFirepower(
+                        stats.getFirepower() + (int) Math.round(chip.getValue())
+                );
+                break;
+            case "armor":
+                stats.setArmor(stats.getArmor() + (int) Math.round(chip.getValue()));
+                break;
+            case "hp":
+                stats.setHp(stats.getHp() + (int) Math.round(chip.getValue()));
+                break;
+            case "energyCapacity":
+                stats.setEnergyCapacity(
+                        stats.getEnergyCapacity() + (int) Math.round(chip.getValue())
+                );
+                break;
+            case "energyRegen":
+                stats.setEnergyRegen(
+                        stats.getEnergyRegen() + (int) Math.round(chip.getValue())
+                );
+                break;
+            case "speed":
+                stats.setSpeed(stats.getSpeed() + chip.getValue());
+                break;
+            default:
+                break;
+        }
     }
 
     private PartDefinition findCategory(List<PartDefinition> parts, String category) {

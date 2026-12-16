@@ -4,11 +4,13 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zjzz.server.api.ApiException;
 import com.zjzz.server.model.AssemblyValidationResult;
+import com.zjzz.server.model.AssemblyStats;
 import com.zjzz.server.model.BattleSettleRequest;
 import com.zjzz.server.model.BattleSettleResponse;
 import com.zjzz.server.model.BattleStartRequest;
 import com.zjzz.server.model.BattleStartResponse;
 import com.zjzz.server.model.RewardResponse;
+import com.zjzz.server.model.PartGrowthSnapshot;
 import com.zjzz.server.repository.BattleRepository;
 import com.zjzz.server.repository.BlueprintRepository;
 import com.zjzz.server.repository.PlayerRepository;
@@ -39,6 +41,7 @@ public class BattleManager {
     private final AssemblyManager assembly;
     private final PlayerStateManager playerState;
     private final ProgressManager progress;
+    private final PartGrowthManager growthManager;
     private final ObjectMapper objectMapper;
     private final SecureRandom random = new SecureRandom();
     private final long settlementWindowSeconds;
@@ -51,6 +54,7 @@ public class BattleManager {
             AssemblyManager assembly,
             PlayerStateManager playerState,
             ProgressManager progress,
+            PartGrowthManager growthManager,
             ObjectMapper objectMapper,
             @Value("${app.battle.settlement-window-seconds}") long settlementWindowSeconds
     ) {
@@ -64,6 +68,7 @@ public class BattleManager {
         this.assembly = assembly;
         this.playerState = playerState;
         this.progress = progress;
+        this.growthManager = growthManager;
         this.objectMapper = objectMapper;
         this.settlementWindowSeconds = settlementWindowSeconds;
     }
@@ -93,9 +98,11 @@ public class BattleManager {
                     "蓝图不存在或不属于当前玩家"
             );
         }
+        PartGrowthSnapshot growth = growthManager.loadSnapshot(playerId);
         AssemblyValidationResult validation = assembly.validate(
                 blueprint.getSelection(),
-                players.loadOwnedPartIds(playerId)
+                players.loadOwnedPartIds(playerId),
+                growth
         );
         if (!validation.isValid()) {
             throw new ApiException(
@@ -114,7 +121,7 @@ public class BattleManager {
                 seed,
                 blueprint.getConfigVersion(),
                 RULES_VERSION,
-                snapshot(blueprint),
+                snapshot(blueprint, validation.getStats(), growth),
                 now
         );
         return new BattleStartResponse(
@@ -238,12 +245,17 @@ public class BattleManager {
         return VICTORY_CRYSTAL;
     }
 
-    private String snapshot(BlueprintRepository.StoredBlueprint blueprint) {
+    private String snapshot(
+            BlueprintRepository.StoredBlueprint blueprint,
+            AssemblyStats stats,
+            PartGrowthSnapshot growth
+    ) {
         Map<String, Object> snapshot = new LinkedHashMap<>();
         snapshot.put("blueprintId", blueprint.getId());
         snapshot.put("name", blueprint.getName());
         snapshot.put("selection", blueprint.getSelection());
-        snapshot.put("stats", blueprint.getStats());
+        snapshot.put("growth", growth);
+        snapshot.put("stats", stats);
         snapshot.put("configVersion", blueprint.getConfigVersion());
         return writeJson(snapshot);
     }

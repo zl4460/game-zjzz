@@ -2,6 +2,9 @@ DROP TABLE IF EXISTS resource_ledger;
 DROP TABLE IF EXISTS battle_session;
 DROP TABLE IF EXISTS player_stage_progress;
 DROP TABLE IF EXISTS player_progress;
+DROP TABLE IF EXISTS player_part_sockets;
+DROP TABLE IF EXISTS player_part_upgrade;
+DROP TABLE IF EXISTS player_item_inventory;
 DROP TABLE IF EXISTS mech_blueprint;
 DROP TABLE IF EXISTS player_part_inventory;
 DROP TABLE IF EXISTS player_wallet;
@@ -35,12 +38,41 @@ CREATE TABLE player_part_inventory (
     CONSTRAINT fk_inventory_player FOREIGN KEY (player_id) REFERENCES player (id)
 );
 
+CREATE TABLE player_item_inventory (
+    player_id BIGINT NOT NULL,
+    item_id VARCHAR(64) NOT NULL,
+    quantity INT NOT NULL DEFAULT 0,
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (player_id, item_id),
+    CONSTRAINT fk_item_inventory_player FOREIGN KEY (player_id) REFERENCES player (id)
+);
+
+CREATE TABLE player_part_upgrade (
+    player_id BIGINT NOT NULL,
+    part_def_id VARCHAR(64) NOT NULL,
+    level INT NOT NULL DEFAULT 1,
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (player_id, part_def_id),
+    CONSTRAINT fk_part_upgrade_player FOREIGN KEY (player_id) REFERENCES player (id)
+);
+
+CREATE TABLE player_part_sockets (
+    player_id BIGINT NOT NULL,
+    part_def_id VARCHAR(64) NOT NULL,
+    socket_index INT NOT NULL,
+    chip_item_id VARCHAR(64) NOT NULL,
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (player_id, part_def_id, socket_index),
+    CONSTRAINT fk_part_socket_player FOREIGN KEY (player_id) REFERENCES player (id)
+);
+
 CREATE TABLE mech_blueprint (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     player_id BIGINT NOT NULL,
     name VARCHAR(64) NOT NULL,
     blueprint_json VARCHAR(4000) NOT NULL,
     computed_json VARCHAR(4000) NOT NULL,
+    growth_json VARCHAR(4000),
     config_version VARCHAR(32) NOT NULL,
     version BIGINT NOT NULL DEFAULT 0,
     created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,

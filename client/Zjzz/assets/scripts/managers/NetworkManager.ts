@@ -6,6 +6,7 @@ import {
     ServerBlueprint,
     ServerErrorBody,
     ServerLogin,
+    ServerPartAction,
     ServerPlayerState,
     ServerSuccess,
 } from '../models/ServerModel';
@@ -134,6 +135,40 @@ export class NetworkManager {
         return this.requestAuthenticated<ProgressAction>(
             '/progress/supply',
             { method: 'POST' },
+            false,
+        );
+    }
+
+    async upgradePart(partId: string): Promise<ServerPartAction> {
+        return this.requestAuthenticated<ServerPartAction>(
+            `/parts/${encodeURIComponent(partId)}/upgrade`,
+            { method: 'POST' },
+            false,
+        );
+    }
+
+    async equipChip(
+        partId: string,
+        socketIndex: number,
+        chipId: string,
+    ): Promise<ServerPartAction> {
+        return this.requestAuthenticated<ServerPartAction>(
+            `/parts/${encodeURIComponent(partId)}/sockets/${socketIndex}`,
+            {
+                method: 'PUT',
+                body: { chipId },
+            },
+            false,
+        );
+    }
+
+    async removeChip(
+        partId: string,
+        socketIndex: number,
+    ): Promise<ServerPartAction> {
+        return this.requestAuthenticated<ServerPartAction>(
+            `/parts/${encodeURIComponent(partId)}/sockets/${socketIndex}`,
+            { method: 'DELETE' },
             false,
         );
     }
@@ -356,7 +391,7 @@ export class NetworkManager {
 }
 
 interface RequestOptions {
-    method: 'GET' | 'POST' | 'PUT';
+    method: 'DELETE' | 'GET' | 'POST' | 'PUT';
     body?: unknown;
     headers?: Record<string, string>;
 }

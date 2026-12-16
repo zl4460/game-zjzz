@@ -6,9 +6,11 @@ import com.zjzz.server.model.AssemblyValidationResult;
 import com.zjzz.server.model.BlueprintResponse;
 import com.zjzz.server.model.BlueprintSaveRequest;
 import com.zjzz.server.model.BlueprintSelection;
+import com.zjzz.server.model.PartGrowthSnapshot;
 import com.zjzz.server.model.PlayerStateResponse;
 import com.zjzz.server.model.WalletResponse;
 import com.zjzz.server.repository.BlueprintRepository;
+import com.zjzz.server.repository.ItemInventoryRepository;
 import com.zjzz.server.repository.PlayerRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -27,27 +29,47 @@ public class PlayerStateManager {
     private final CatalogManager catalog;
     private final AssemblyManager assembly;
     private final ProgressManager progress;
+    private final PartGrowthManager growth;
+    private final ItemInventoryRepository items;
 
     public PlayerStateManager(
             PlayerRepository players,
             BlueprintRepository blueprints,
             CatalogManager catalog,
             AssemblyManager assembly,
-            ProgressManager progress
+            ProgressManager progress,
+            PartGrowthManager growth,
+            ItemInventoryRepository items
     ) {
         this.players = players;
         this.blueprints = blueprints;
         this.catalog = catalog;
         this.assembly = assembly;
         this.progress = progress;
+        this.growth = growth;
+        this.items = items;
     }
 
     @Transactional
     public PlayerStateResponse load(long playerId) {
         PlayerRepository.PlayerRecord player = requirePlayer(playerId);
-        ensureDefaultBlueprint(playerId);
+        PartGrowthSnapshot growthSnapshot = growth.loadSnapshot(playerId);
+        ensureDefaultBlueprint(playerId, growthSnapshot);
         PlayerRepository.WalletSnapshot wallet = players.loadWallet(playerId);
         BlueprintRepository.StoredBlueprint blueprint = blueprints.findLatest(playerId);
+        BlueprintResponse blueprintResponse = null;
+        if (blueprint != null) {
+            AssemblyValidationResult live = assembly.validate(
+                    blueprint.getSelection(),
+                    players.loadOwnedPartIds(playerId),
+                    growthSnapshot
+            );
+            blueprintResponse = toResponse(
+                    blueprint,
+                    live.getStats(),
+                    growthSnapshot
+            );
+        }
         return new PlayerStateResponse(
                 player.getId(),
                 player.getNickname(),
@@ -58,7 +80,10 @@ public class PlayerStateManager {
                         wallet.getVersion()
                 ),
                 new LinkedHashMap<>(players.loadInventory(playerId)),
-                blueprint == null ? null : toResponse(blueprint),
+                items.load(playerId),
+                growthSnapshot.getPartLevels(),
+                growthSnapshot.getPartSockets(),
+                blueprintResponse,
                 progress.load(playerId)
         );
     }
@@ -83,6 +108,7 @@ public class PlayerStateManager {
             );
         }
         requireConfigVersion(request.getConfigVersion());
+        PartGrowthSnapshot growthSnapshot = growth.loadSnapshot(playerId);
         String name = request.getName() == null ? "" : request.getName().trim();
         if (name.isEmpty() || name.length() > 64 || request.getSelection() == null) {
             throw new ApiException(
@@ -93,7 +119,8 @@ public class PlayerStateManager {
         }
         AssemblyValidationResult validation = assembly.validate(
                 request.getSelection(),
-                players.loadOwnedPartIds(playerId)
+                players.loadOwnedPartIds(playerId),
+                growthSnapshot
         );
         if (!validation.isValid()) {
             Map<String, Object> details = new LinkedHashMap<>();
@@ -112,7 +139,8 @@ public class PlayerStateManager {
                 name,
                 request.getConfigVersion(),
                 request.getSelection(),
-                validation.getStats()
+                validation.getStats(),
+                growthSnapshot
         );
         if (!updated) {
             throw new ApiException(
@@ -121,7 +149,11 @@ public class PlayerStateManager {
                     "蓝图已被其他请求更新"
             );
         }
-        return toResponse(blueprints.findById(playerId, blueprintId));
+        return toResponse(
+                blueprints.findById(playerId, blueprintId),
+                validation.getStats(),
+                growthSnapshot
+        );
     }
 
     public void requireConfigVersion(String configVersion) {
@@ -148,13 +180,17 @@ public class PlayerStateManager {
         return player;
     }
 
-    private void ensureDefaultBlueprint(long playerId) {
+    private void ensureDefaultBlueprint(
+            long playerId,
+            PartGrowthSnapshot growthSnapshot
+    ) {
         if (blueprints.findLatest(playerId) != null) {
             return;
         }
         AssemblyValidationResult validation = assembly.validate(
                 DEFAULT_SELECTION,
-                players.loadOwnedPartIds(playerId)
+                players.loadOwnedPartIds(playerId),
+                growthSnapshot
         );
         if (!validation.isValid()) {
             throw new IllegalStateException("默认蓝图不符合当前部件配置");
@@ -164,18 +200,25 @@ public class PlayerStateManager {
                 "P0 标准主机甲",
                 catalog.catalog().getVersion(),
                 DEFAULT_SELECTION,
-                validation.getStats()
+                validation.getStats(),
+                growthSnapshot
         );
     }
 
-    private BlueprintResponse toResponse(BlueprintRepository.StoredBlueprint blueprint) {
+    private BlueprintResponse toResponse(
+            BlueprintRepository.StoredBlueprint blueprint,
+            AssemblyStats stats,
+            PartGrowthSnapshot growthSnapshot
+    ) {
         return new BlueprintResponse(
                 blueprint.getId(),
                 blueprint.getName(),
                 blueprint.getConfigVersion(),
                 blueprint.getVersion(),
                 blueprint.getSelection(),
-                blueprint.getStats(),
+                stats,
+                growthSnapshot.getPartLevels(),
+                growthSnapshot.getPartSockets(),
                 blueprint.getUpdatedAt()
         );
     }

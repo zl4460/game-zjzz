@@ -1,4 +1,5 @@
 import { MechBlueprintModel } from './BlueprintModel';
+import type { PartGrowthSnapshot } from './PartGrowthModel';
 
 export interface WalletModel {
     metal: number;
@@ -14,6 +15,9 @@ export class PlayerModel {
     nickname: string;
     wallet: WalletModel;
     readonly inventory: Map<string, number>;
+    readonly itemInventory: Map<string, number>;
+    readonly partLevels: Map<string, number>;
+    readonly partSockets: Map<string, Map<number, string>>;
     currentBlueprint: MechBlueprintModel | null;
 
     constructor(
@@ -25,6 +29,9 @@ export class PlayerModel {
         this.nickname = nickname;
         this.wallet = { ...wallet };
         this.inventory = new Map<string, number>();
+        this.itemInventory = new Map<string, number>();
+        this.partLevels = new Map<string, number>();
+        this.partSockets = new Map<string, Map<number, string>>();
         this.currentBlueprint = null;
     }
 
@@ -48,5 +55,88 @@ export class PlayerModel {
                 this.inventory.set(partId, quantity);
             }
         }
+    }
+
+    replaceItemInventory(entries: Readonly<Record<string, number>>): void {
+        this.itemInventory.clear();
+        for (const itemId of Object.keys(entries)) {
+            const quantity = entries[itemId];
+            if (quantity > 0) {
+                this.itemInventory.set(itemId, quantity);
+            }
+        }
+    }
+
+    itemQuantity(itemId: string): number {
+        return this.itemInventory.get(itemId) ?? 0;
+    }
+
+    replacePartGrowth(
+        levels: Readonly<Record<string, number>>,
+        sockets: Readonly<Record<string, Readonly<Record<string, string>>>>,
+    ): void {
+        this.partLevels.clear();
+        for (const partId of Object.keys(levels)) {
+            this.partLevels.set(partId, levels[partId]);
+        }
+        this.partSockets.clear();
+        for (const partId of Object.keys(sockets)) {
+            const partSockets = new Map<number, string>();
+            for (const socketKey of Object.keys(sockets[partId] ?? {})) {
+                const socketIndex = Number(socketKey);
+                const chipId = sockets[partId][socketKey];
+                if (Number.isInteger(socketIndex) && chipId) {
+                    partSockets.set(socketIndex, chipId);
+                }
+            }
+            if (partSockets.size > 0) {
+                this.partSockets.set(partId, partSockets);
+            }
+        }
+    }
+
+    partLevel(partId: string): number {
+        return this.partLevels.get(partId) ?? 1;
+    }
+
+    chipAt(partId: string, socketIndex: number): string | null {
+        return this.partSockets.get(partId)?.get(socketIndex) ?? null;
+    }
+
+    setPartLevel(partId: string, level: number): void {
+        this.partLevels.set(partId, level);
+    }
+
+    setSocket(partId: string, socketIndex: number, chipId: string | null): void {
+        if (!chipId) {
+            const sockets = this.partSockets.get(partId);
+            sockets?.delete(socketIndex);
+            if (sockets && sockets.size === 0) {
+                this.partSockets.delete(partId);
+            }
+            return;
+        }
+        let sockets = this.partSockets.get(partId);
+        if (!sockets) {
+            sockets = new Map<number, string>();
+            this.partSockets.set(partId, sockets);
+        }
+        sockets.set(socketIndex, chipId);
+    }
+
+    partGrowthSnapshot(): PartGrowthSnapshot {
+        const partLevels: Record<string, number> = {};
+        this.partLevels.forEach((level, partId) => {
+            partLevels[partId] = level;
+        });
+        const partSockets: Record<string, Record<string, string>> = {};
+        this.partSockets.forEach((sockets, partId) => {
+            const serialized: Record<string, string> = {};
+            sockets.forEach((chipId, socketIndex) => {
+                serialized[String(socketIndex)] = chipId;
+            });
+            partSockets[partId] = serialized;
+        });
+        return { partLevels, partSockets };
     }
 }

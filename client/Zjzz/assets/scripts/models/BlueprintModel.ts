@@ -14,6 +14,7 @@ export interface AssemblyStats {
     speed: number;
     firepower: number;
     energyCapacity: number;
+    energyRegen: number;
     energyDemand: number;
 }
 
@@ -31,6 +32,7 @@ export const EMPTY_ASSEMBLY_STATS: AssemblyStats = {
     speed: 0,
     firepower: 0,
     energyCapacity: 0,
+    energyRegen: 0,
     energyDemand: 0,
 };
 

@@ -1,6 +1,7 @@
 package com.zjzz.server.model;
 
 import java.time.Instant;
+import java.util.Map;
 
 public class BlueprintResponse {
 
@@ -10,6 +11,8 @@ public class BlueprintResponse {
     private final long version;
     private final BlueprintSelection selection;
     private final AssemblyStats stats;
+    private final Map<String, Integer> partLevels;
+    private final Map<String, Map<Integer, String>> partSockets;
     private final Instant updatedAt;
 
     public BlueprintResponse(
@@ -19,6 +22,8 @@ public class BlueprintResponse {
             long version,
             BlueprintSelection selection,
             AssemblyStats stats,
+            Map<String, Integer> partLevels,
+            Map<String, Map<Integer, String>> partSockets,
             Instant updatedAt
     ) {
         this.id = id;
@@ -27,6 +32,8 @@ public class BlueprintResponse {
         this.version = version;
         this.selection = selection;
         this.stats = stats;
+        this.partLevels = partLevels;
+        this.partSockets = partSockets;
         this.updatedAt = updatedAt;
     }
 
@@ -52,6 +59,14 @@ public class BlueprintResponse {
 
     public AssemblyStats getStats() {
         return stats;
+    }
+
+    public Map<String, Integer> getPartLevels() {
+        return partLevels;
+    }
+
+    public Map<String, Map<Integer, String>> getPartSockets() {
+        return partSockets;
     }
 
     public Instant getUpdatedAt() {

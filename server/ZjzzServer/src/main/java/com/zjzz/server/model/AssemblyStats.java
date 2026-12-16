@@ -8,6 +8,7 @@ public class AssemblyStats {
     private double speed;
     private int firepower;
     private int energyCapacity;
+    private int energyRegen;
     private int energyDemand;
 
     public int getHp() {
@@ -58,6 +59,14 @@ public class AssemblyStats {
         this.energyCapacity = energyCapacity;
     }
 
+    public int getEnergyRegen() {
+        return energyRegen;
+    }
+
+    public void setEnergyRegen(int energyRegen) {
+        this.energyRegen = energyRegen;
+    }
+
     public int getEnergyDemand() {
         return energyDemand;
     }
@@ -72,6 +81,7 @@ public class AssemblyStats {
         mass += part.getMass();
         firepower += part.getFirepower();
         energyCapacity += part.getEnergyCapacity();
+        energyRegen += part.getEnergyRegen();
         energyDemand += part.getEnergyDemand();
         if ("LOWER".equals(part.getCategory())) {
             speed = part.getSpeed();

@@ -6,7 +6,18 @@ import {
     MechBlueprintModel,
 } from '../models/BlueprintModel';
 import { PartCategory, PartModel, WeaponSlot } from '../models/PartModel';
+import { PartGrowthSnapshot } from '../models/PartGrowthModel';
 import { CatalogManager } from './CatalogManager';
+import {
+    effectivePartArmor,
+    effectivePartCarryCapacity,
+    effectivePartEnergyCapacity,
+    effectivePartEnergyRegen,
+    effectivePartFirepower,
+    effectivePartHp,
+    getChipDefinition,
+    partLevel,
+} from './PartGrowthRules';
 
 /**
  * 拼装管理类。
@@ -18,6 +29,7 @@ export class AssemblyManager {
     validate(
         blueprint: MechBlueprintModel,
         ownedPartIds?: ReadonlySet<string>,
+        growth?: PartGrowthSnapshot,
     ): AssemblyValidation {
         const selection = blueprint.selection;
         const errors: string[] = [];
@@ -42,12 +54,18 @@ export class AssemblyManager {
             }
         }
 
-        const stats = this.resolveStats(chosen);
+        const stats = this.resolveStats(chosen, growth);
         const lower = chosen.find((part) => part.category === 'LOWER');
         const core = chosen.find((part) => part.category === 'CORE');
 
-        if (lower && stats.mass > lower.carryCapacity) {
-            errors.push(`超载：${stats.mass} / ${lower.carryCapacity}`);
+        const carryCapacity = lower
+            ? effectivePartCarryCapacity(
+                lower,
+                partLevel(growth?.partLevels ?? {}, lower.id),
+            )
+            : 0;
+        if (lower && stats.mass > carryCapacity) {
+            errors.push(`超载：${stats.mass} / ${carryCapacity}`);
         }
         if (core && stats.energyDemand > stats.energyCapacity) {
             errors.push(`能源不足：${stats.energyDemand} / ${stats.energyCapacity}`);
@@ -147,19 +165,65 @@ export class AssemblyManager {
         chosen.push(part);
     }
 
-    private resolveStats(parts: readonly PartModel[]): AssemblyStats {
+    private resolveStats(
+        parts: readonly PartModel[],
+        growth?: PartGrowthSnapshot,
+    ): AssemblyStats {
         const stats: AssemblyStats = { ...EMPTY_ASSEMBLY_STATS };
         for (const part of parts) {
-            stats.hp += part.hp;
-            stats.armor += part.armor;
+            const level = partLevel(growth?.partLevels ?? {}, part.id);
+            stats.hp += effectivePartHp(part, level);
+            stats.armor += effectivePartArmor(part, level);
             stats.mass += part.mass;
-            stats.firepower += part.firepower;
-            stats.energyCapacity += part.energyCapacity;
+            stats.firepower += effectivePartFirepower(part, level);
+            stats.energyCapacity += effectivePartEnergyCapacity(part, level);
+            stats.energyRegen += effectivePartEnergyRegen(part, level);
             stats.energyDemand += part.energyDemand;
             if (part.category === 'LOWER') {
                 stats.speed = part.speed;
             }
         }
+        for (const part of parts) {
+            const sockets = growth?.partSockets[part.id];
+            if (!sockets) {
+                continue;
+            }
+            for (const socketKey of Object.keys(sockets)) {
+                const chipId = sockets[socketKey];
+                const chip = getChipDefinition(chipId);
+                if (chip) {
+                    this.applyChip(stats, chip);
+                }
+            }
+        }
         return stats;
+    }
+
+    private applyChip(
+        stats: AssemblyStats,
+        chip: NonNullable<ReturnType<typeof getChipDefinition>>,
+    ): void {
+        switch (chip.stat) {
+            case 'firepower':
+                stats.firepower += Math.round(chip.value);
+                break;
+            case 'armor':
+                stats.armor += Math.round(chip.value);
+                break;
+            case 'hp':
+                stats.hp += Math.round(chip.value);
+                break;
+            case 'energyCapacity':
+                stats.energyCapacity += Math.round(chip.value);
+                break;
+            case 'energyRegen':
+                stats.energyRegen += Math.round(chip.value);
+                break;
+            case 'speed':
+                stats.speed += chip.value;
+                break;
+            default:
+                break;
+        }
     }
 }

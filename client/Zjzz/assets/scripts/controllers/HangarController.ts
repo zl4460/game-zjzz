@@ -17,6 +17,7 @@ import {
     HangarSlot,
     HangarView,
 } from '../views/HangarView';
+import { PartGrowthSnapshot } from '../models/PartGrowthModel';
 
 const SLOT_LABELS: Record<HangarSlot, string> = {
     core: '核心',
@@ -72,9 +73,11 @@ export class HangarController {
 
     selectPart(slot: HangarSlot, partId: string | null): void {
         const ownedIds = this.players.player?.ownedPartIds;
+        const growth = this.growthSnapshot();
         const previousValidation = this.assembly.validate(
             this.blueprint,
             ownedIds,
+            growth,
         );
         const previousId = this.blueprint.selection[slot];
         this.blueprint.selection[slot] = partId;
@@ -82,6 +85,7 @@ export class HangarController {
         const nextValidation = this.assembly.validate(
             this.blueprint,
             ownedIds,
+            growth,
         );
         this.lastComparison = makeComparison(
             previousValidation.stats,
@@ -104,6 +108,7 @@ export class HangarController {
         return this.assembly.validate(
             this.blueprint,
             this.players.player?.ownedPartIds,
+            this.growthSnapshot(),
         ).valid;
     }
 
@@ -111,6 +116,7 @@ export class HangarController {
         const validation = this.assembly.validate(
             this.blueprint,
             this.players.player?.ownedPartIds,
+            this.growthSnapshot(),
         );
         if (!validation.valid) {
             this.view.showSaveStatus('蓝图不合法，无法保存');
@@ -123,9 +129,11 @@ export class HangarController {
 
     private refresh(): void {
         const player = this.players.player;
+        const growth = this.growthSnapshot();
         const validation = this.assembly.validate(
             this.blueprint,
             player?.ownedPartIds,
+            growth,
         );
         const options = this.optionsForSlot(this.activeSlot);
         const selectedId = this.blueprint.selection[this.activeSlot];
@@ -137,6 +145,7 @@ export class HangarController {
             const candidateValidation = this.assembly.validate(
                 candidateBlueprint,
                 player?.ownedPartIds,
+                growth,
             );
             const owned = !player?.ownedPartIds
                 || player.ownedPartIds.has(part.id);
@@ -154,7 +163,7 @@ export class HangarController {
                     : selected
                         ? '已装备'
                         : candidateValidation.valid
-                            ? '可装配'
+                            ? '可替换'
                             : '装配冲突',
             };
         });
@@ -175,6 +184,10 @@ export class HangarController {
             comparison: this.lastComparison,
         });
         this.view.showValidation(validation.errors);
+    }
+
+    private growthSnapshot(): PartGrowthSnapshot | undefined {
+        return this.players.player?.partGrowthSnapshot();
     }
 
     private optionsForSlot(slot: HangarSlot): PartModel[] {
@@ -207,6 +220,7 @@ const METRIC_CONFIG: Record<
     speed: { label: '速度', lowerBetter: false, decimals: 1 },
     firepower: { label: '火力', lowerBetter: false, decimals: 0 },
     energyCapacity: { label: '能源上限', lowerBetter: false, decimals: 0 },
+    energyRegen: { label: '回能', lowerBetter: false, decimals: 0 },
     energyDemand: { label: '能耗', lowerBetter: true, decimals: 0 },
 };
 

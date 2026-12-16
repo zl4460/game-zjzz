@@ -67,6 +67,9 @@ POST /api/v1/battles/{battleId}/settle
 POST /api/v1/progress/supply
 POST /api/v1/progress/repair
 POST /api/v1/progress/upgrade
+POST /api/v1/parts/{partId}/upgrade
+PUT  /api/v1/parts/{partId}/sockets/{socketIndex}
+DELETE /api/v1/parts/{partId}/sockets/{socketIndex}
 GET  /api/v1/arena/opponents
 ```
 
@@ -104,7 +107,8 @@ mvn test
 ```
 
 集成测试使用 H2 的 MySQL 兼容模式覆盖开发登录、蓝图乐观锁、开战、
-重复结算和跨玩家越权。P1 测试覆盖补给冷却、竞技结算、维修和指挥升级。
+重复结算和跨玩家越权。P1 测试覆盖补给冷却、竞技结算、维修和指挥升级；
+成长测试覆盖部件强化、芯片槽解锁、芯片类型校验、卸下返还和蓝图属性同步。
 正式运行仍使用 MySQL + Flyway。
 
 ## 当前边界
