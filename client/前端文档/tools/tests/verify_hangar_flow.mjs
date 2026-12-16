@@ -116,6 +116,7 @@ try {
     controller.selectChip('chip-energy-common');
     assert.equal(renders.at(-1).selectedChipId, 'chip-energy-common');
     assert.equal(renders.at(-1).chipDetail?.actionLabel, '嵌入');
+    assert.equal(renders.at(-1).chipDetail?.icon, 'chip-energy');
     assert.equal(renders.at(-1).chipDetail?.canConfirm, false);
     assert.match(renders.at(-1).chipDetail?.reason ?? '', /Lv\.3 解锁/);
     assert.equal(player.chipAt('core-r2', 0), null);

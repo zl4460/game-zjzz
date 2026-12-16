@@ -5,11 +5,10 @@ public class ItemDefinition {
     private String id;
     private String name;
     private String category;
-    private String glyph;
+    private String icon;
     private String description;
     private String source;
     private String usage;
-    private String accent;
     private int starterQuantity;
 
     public String getId() {
@@ -36,12 +35,12 @@ public class ItemDefinition {
         this.category = category;
     }
 
-    public String getGlyph() {
-        return glyph;
+    public String getIcon() {
+        return icon;
     }
 
-    public void setGlyph(String glyph) {
-        this.glyph = glyph;
+    public void setIcon(String icon) {
+        this.icon = icon;
     }
 
     public String getDescription() {
@@ -66,14 +65,6 @@ public class ItemDefinition {
 
     public void setUsage(String usage) {
         this.usage = usage;
-    }
-
-    public String getAccent() {
-        return accent;
-    }
-
-    public void setAccent(String accent) {
-        this.accent = accent;
     }
 
     public int getStarterQuantity() {

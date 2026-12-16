@@ -8,6 +8,7 @@ import {
 } from 'cc';
 import { BlueprintSelection } from '../../models/BlueprintModel';
 import { ChipDefinition } from '../../models/PartGrowthModel';
+import { loadItemIcon } from '../../managers/ItemIconManager';
 import {
     HangarCandidateViewModel,
     HangarComparison,
@@ -62,6 +63,7 @@ interface SocketRefs {
 interface ChipCardRefs {
     node: Node;
     background: Sprite | null;
+    icon: Sprite | null;
     name: Label | null;
     value: Label | null;
     count: Label | null;
@@ -158,6 +160,7 @@ export class HangarScreenPrefab extends Component implements HangarView {
     private confirmChipButton: Node | null = null;
     private confirmChipLabel: Label | null = null;
     private chipHintLabel: Label | null = null;
+    private chipDetailIcon: Sprite | null = null;
     private chipDetailTitle: Label | null = null;
     private chipDetailMeta: Label | null = null;
     private chipDetailCurrent: Label | null = null;
@@ -419,6 +422,9 @@ export class HangarScreenPrefab extends Component implements HangarView {
         this.chipDetailTitle = chipsTab
             ?.getChildByName('ChipDetailTitle')
             ?.getComponent(Label) ?? null;
+        this.chipDetailIcon = chipsTab
+            ?.getChildByName('ChipDetailIcon')
+            ?.getComponent(Sprite) ?? null;
         this.chipDetailMeta = chipsTab
             ?.getChildByName('ChipDetailMeta')
             ?.getComponent(Label) ?? null;
@@ -460,6 +466,8 @@ export class HangarScreenPrefab extends Component implements HangarView {
             const card: ChipCardRefs = {
                 node,
                 background: node.getComponent(Sprite),
+                icon: node.getChildByName('ChipIcon')?.getComponent(Sprite)
+                    ?? null,
                 name: node.getChildByName('ChipName')?.getComponent(Label) ?? null,
                 value: node.getChildByName('ChipValue')?.getComponent(Label) ?? null,
                 count: node.getChildByName('ChipCount')?.getComponent(Label) ?? null,
@@ -773,9 +781,21 @@ export class HangarScreenPrefab extends Component implements HangarView {
                 : new Color(255, 180, 96, 255);
         }
         if (detail) {
+            if (this.chipDetailIcon) {
+                this.chipDetailIcon.node.active = true;
+                this.chipDetailIcon.spriteFrame = null;
+                loadItemIcon(detail.icon, (frame) => {
+                    if (
+                        this.currentModel?.selectedChipId === detail.chip.id
+                        && this.chipDetailIcon
+                    ) {
+                        this.chipDetailIcon.spriteFrame = frame;
+                    }
+                });
+            }
             this.setLabel(
                 this.chipDetailTitle,
-                `[${detail.glyph}] ${detail.chip.name}`,
+                detail.chip.name,
             );
             this.setLabel(
                 this.chipDetailMeta,
@@ -816,6 +836,10 @@ export class HangarScreenPrefab extends Component implements HangarView {
                     : new Color(155, 180, 198, 255);
             }
         } else {
+            if (this.chipDetailIcon) {
+                this.chipDetailIcon.spriteFrame = null;
+                this.chipDetailIcon.node.active = false;
+            }
             this.setLabel(
                 this.chipDetailTitle,
                 model.chipOptions.length === 0
@@ -849,6 +873,18 @@ export class HangarScreenPrefab extends Component implements HangarView {
             this.setLabel(card.name, option.chip.name);
             this.setLabel(card.value, chipValueText(option.chip));
             this.setLabel(card.count, `×${option.count}`);
+            if (card.icon) {
+                card.icon.spriteFrame = null;
+                card.icon.color = new Color(255, 255, 255, 255);
+                loadItemIcon(option.chip.icon, (frame) => {
+                    if (
+                        card.chipId === option.chip.id
+                        && card.icon
+                    ) {
+                        card.icon.spriteFrame = frame;
+                    }
+                });
+            }
             if (card.background) {
                 const isSelected = option.chip.id === model.selectedChipId;
                 card.background.color = isSelected

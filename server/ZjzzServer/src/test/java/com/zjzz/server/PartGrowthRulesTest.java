@@ -47,6 +47,7 @@ class PartGrowthRulesTest {
         assertNotNull(prototype);
         assertEquals("STANDARD", standard.getQuality());
         assertEquals(10, standard.getValue());
+        assertEquals("chip-firepower", standard.getIcon());
         assertEquals("IMPROVED", improved.getQuality());
         assertEquals(13, improved.getValue());
         assertEquals("REFINED", refined.getQuality());

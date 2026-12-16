@@ -127,15 +127,17 @@ function addNode(parentId, name, options = {}) {
     data.push(node, transform, transformPrefab, prefabInfo);
     nodeIds.set(name, nodeId);
 
-    if (options.sprite) {
+    if (options.sprite !== undefined) {
         const spriteId = data.length;
         const sprite = structuredClone(spriteTemplate);
         sprite.node = { __id__: nodeId };
         sprite.__prefab = { __id__: spriteId + 1 };
-        sprite._spriteFrame = {
-            __uuid__: options.sprite.frame,
-            __expectedType__: 'cc.SpriteFrame',
-        };
+        sprite._spriteFrame = options.sprite.frame
+            ? {
+                __uuid__: options.sprite.frame,
+                __expectedType__: 'cc.SpriteFrame',
+            }
+            : null;
         sprite._type = options.sprite.sliced ? 1 : 0;
         sprite._sizeMode = 0;
         sprite._color = options.sprite.color ?? color(255, 255, 255, 255);
@@ -709,9 +711,14 @@ addNode(chipsTab, 'ChipHintLabel', {
         align: 0,
     },
 });
+addNode(chipsTab, 'ChipDetailIcon', {
+    size: [58, 58],
+    position: [-174, -68],
+    sprite: { frame: null },
+});
 addNode(chipsTab, 'ChipDetailTitle', {
-    size: [420, 18],
-    position: [0, -36],
+    size: [320, 18],
+    position: [35, -36],
     label: {
         text: '选择下方芯片查看详情',
         fontSize: 13,
@@ -721,8 +728,8 @@ addNode(chipsTab, 'ChipDetailTitle', {
     },
 });
 addNode(chipsTab, 'ChipDetailMeta', {
-    size: [420, 16],
-    position: [0, -51],
+    size: [320, 16],
+    position: [35, -51],
     label: {
         text: '',
         fontSize: 10,
@@ -731,8 +738,8 @@ addNode(chipsTab, 'ChipDetailMeta', {
     },
 });
 addNode(chipsTab, 'ChipDetailCurrent', {
-    size: [420, 16],
-    position: [0, -65],
+    size: [320, 16],
+    position: [35, -65],
     label: {
         text: '',
         fontSize: 10,
@@ -742,8 +749,8 @@ addNode(chipsTab, 'ChipDetailCurrent', {
     },
 });
 addNode(chipsTab, 'ChipDeltaPositive', {
-    size: [420, 16],
-    position: [0, -80],
+    size: [320, 16],
+    position: [35, -80],
     label: {
         text: '',
         fontSize: 10,
@@ -752,8 +759,8 @@ addNode(chipsTab, 'ChipDeltaPositive', {
     },
 });
 addNode(chipsTab, 'ChipDeltaNegative', {
-    size: [420, 16],
-    position: [0, -94],
+    size: [320, 16],
+    position: [35, -94],
     label: {
         text: '',
         fontSize: 10,
@@ -762,8 +769,8 @@ addNode(chipsTab, 'ChipDeltaNegative', {
     },
 });
 addNode(chipsTab, 'ChipActionReason', {
-    size: [420, 16],
-    position: [0, -108],
+    size: [320, 16],
+    position: [35, -108],
     label: {
         text: '',
         fontSize: 10,
@@ -779,9 +786,14 @@ for (let index = 1; index <= 4; index += 1) {
         position: [-98 + column * 196, 40 - row * 30],
         sprite: { frame: assets.taskRowNormal, sliced: true },
     });
+    addNode(card, 'ChipIcon', {
+        size: [22, 22],
+        position: [-83, 0],
+        sprite: { frame: null },
+    });
     addNode(card, 'ChipName', {
-        size: [104, 22],
-        position: [-40, 0],
+        size: [70, 22],
+        position: [-35, 0],
         label: {
             text: '芯片',
             fontSize: 11,
@@ -791,8 +803,8 @@ for (let index = 1; index <= 4; index += 1) {
         },
     });
     addNode(card, 'ChipValue', {
-        size: [52, 20],
-        position: [38, 0],
+        size: [62, 20],
+        position: [34, 0],
         label: {
             text: '+0',
             fontSize: 10,
@@ -800,8 +812,8 @@ for (let index = 1; index <= 4; index += 1) {
         },
     });
     addNode(card, 'ChipCount', {
-        size: [20, 20],
-        position: [77, 0],
+        size: [24, 20],
+        position: [78, 0],
         label: {
             text: '×0',
             fontSize: 10,

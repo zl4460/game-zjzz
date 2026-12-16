@@ -182,7 +182,9 @@ class P0FlowIntegrationTest {
         mvc.perform(get("/api/v1/catalog/items"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.version").value("p0.1"))
-                .andExpect(jsonPath("$.items.length()").value(44));
+                .andExpect(jsonPath("$.items.length()").value(44))
+                .andExpect(jsonPath("$.items[0].icon")
+                        .value("calibration_chip"));
     }
 
     private String login(String playerKey) throws Exception {

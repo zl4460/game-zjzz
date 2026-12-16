@@ -88,6 +88,7 @@ function addChip(
         baseValue,
         quality,
         value,
+        icon: `chip-${family}`,
     });
 }
 

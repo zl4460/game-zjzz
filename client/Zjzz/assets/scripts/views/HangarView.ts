@@ -40,7 +40,7 @@ export interface HangarChipOptionViewModel {
 
 export interface HangarChipDetailViewModel {
     chip: ChipDefinition;
-    glyph: string;
+    icon: string;
     qualityLabel: string;
     inventoryCount: number;
     currentChip: ChipDefinition | null;

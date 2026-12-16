@@ -34,6 +34,7 @@ export interface ChipDefinition {
     baseValue: number;
     quality: ChipQuality;
     value: number;
+    icon: string;
 }
 
 export interface PartUpgradeCost {

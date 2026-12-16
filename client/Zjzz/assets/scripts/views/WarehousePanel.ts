@@ -8,6 +8,7 @@ import {
     Sprite,
 } from 'cc';
 import { ItemCatalogManager } from '../managers/ItemCatalogManager';
+import { loadItemIcon } from '../managers/ItemIconManager';
 import { CALIBRATION_CHIP_ID } from '../managers/PartGrowthRules';
 import {
     ItemCategory,
@@ -23,11 +24,10 @@ interface WarehouseItemDefinition {
     id: string;
     name: string;
     category: ItemCategory;
-    glyph: string;
+    icon: string | null;
     description: string;
     source: string;
     usage: string;
-    accent: Color;
 }
 
 interface WarehouseItemEntry {
@@ -52,14 +52,6 @@ const CATEGORY_BY_TAB: Record<string, WarehouseCategory> = {
     TabMedal: 'medal',
 };
 
-const ACCENT_COLORS: Record<string, Color> = {
-    cyan: new Color(124, 231, 255, 255),
-    green: new Color(128, 235, 172, 255),
-    gold: new Color(255, 206, 105, 255),
-    orange: new Color(255, 180, 96, 255),
-    muted: new Color(155, 180, 198, 255),
-};
-
 @ccclass('WarehousePanel')
 export class WarehousePanel extends Component {
     private initialized = false;
@@ -70,7 +62,7 @@ export class WarehousePanel extends Component {
     private gridCountLabel: Label | null = null;
     private emptyDetailNode: Node | null = null;
     private detailSlot: Node | null = null;
-    private detailGlyph: Label | null = null;
+    private detailIcon: Sprite | null = null;
     private detailName: Label | null = null;
     private detailCount: Label | null = null;
     private detailCategory: Label | null = null;
@@ -86,7 +78,7 @@ export class WarehousePanel extends Component {
     private readonly itemCards: Array<{
         node: Node;
         glow: Node | null;
-        glyph: Label | null;
+        icon: Sprite | null;
         name: Label | null;
         count: Label | null;
         category: Label | null;
@@ -129,9 +121,9 @@ export class WarehousePanel extends Component {
         const detail = panel?.getChildByName('DetailPane');
         this.emptyDetailNode = detail?.getChildByName('EmptyDetail') ?? null;
         this.detailSlot = detail?.getChildByName('DetailSlot') ?? null;
-        this.detailGlyph = detail
-            ?.getChildByName('DetailGlyph')
-            ?.getComponent(Label) ?? null;
+        this.detailIcon = detail
+            ?.getChildByName('DetailIcon')
+            ?.getComponent(Sprite) ?? null;
         this.detailName = detail?.getChildByName('DetailName')?.getComponent(Label)
             ?? null;
         this.detailCount = detail
@@ -188,7 +180,7 @@ export class WarehousePanel extends Component {
             const card = {
                 node: cardNode,
                 glow: cardNode.getChildByName('CardGlow'),
-                glyph: cardNode.getChildByName('CardGlyph')?.getComponent(Label)
+                icon: cardNode.getChildByName('CardIcon')?.getComponent(Sprite)
                     ?? null,
                 name: cardNode.getChildByName('CardName')?.getComponent(Label)
                     ?? null,
@@ -376,9 +368,16 @@ export class WarehousePanel extends Component {
             if (card.glow) {
                 card.glow.active = selected;
             }
-            if (card.glyph) {
-                card.glyph.string = definition.glyph;
-                card.glyph.color = definition.accent;
+            if (card.icon) {
+                card.icon.spriteFrame = null;
+                card.icon.color = Color.WHITE;
+                if (definition.icon) {
+                    loadItemIcon(definition.icon, (frame) => {
+                        if (card.itemId === definition.id && card.icon) {
+                            card.icon.spriteFrame = frame;
+                        }
+                    });
+                }
             }
             if (card.name) {
                 card.name.string = definition.name;
@@ -432,8 +431,9 @@ export class WarehousePanel extends Component {
             if (this.detailSlot) {
                 this.detailSlot.active = false;
             }
-            if (this.detailGlyph) {
-                this.detailGlyph.node.active = false;
+            if (this.detailIcon) {
+                this.detailIcon.spriteFrame = null;
+                this.detailIcon.node.active = false;
             }
             this.setDetailText('', '', '', '', '', '');
             return;
@@ -445,10 +445,20 @@ export class WarehousePanel extends Component {
             this.detailSlot.active = true;
         }
         const definition = selected.definition;
-        if (this.detailGlyph) {
-            this.detailGlyph.node.active = true;
-            this.detailGlyph.string = definition.glyph;
-            this.detailGlyph.color = definition.accent;
+        if (this.detailIcon) {
+            this.detailIcon.node.active = true;
+            this.detailIcon.spriteFrame = null;
+            this.detailIcon.color = Color.WHITE;
+            if (definition.icon) {
+                loadItemIcon(definition.icon, (frame) => {
+                    if (
+                        this.selectedItemId === definition.id
+                        && this.detailIcon
+                    ) {
+                        this.detailIcon.spriteFrame = frame;
+                    }
+                });
+            }
         }
         this.setDetailText(
             definition.name,
@@ -494,11 +504,10 @@ function warehouseDefinition(item: ItemModel): WarehouseItemDefinition {
         id: item.id,
         name: item.name,
         category: item.category,
-        glyph: item.glyph,
+        icon: item.icon,
         description: item.description,
         source: item.source,
         usage: item.usage,
-        accent: ACCENT_COLORS[item.accent] ?? ACCENT_COLORS.muted,
     };
 }
 
@@ -509,11 +518,10 @@ function dynamicDefinition(itemId: string): WarehouseItemDefinition | null {
             id: itemId,
             name: `部件碎片 · ${suffix}`,
             category: 'fragment',
-            glyph: '片',
+            icon: null,
             description: '用于解锁对应部件蓝图。',
             source: '关卡首通、重复战斗、竞技宝箱（待接入）',
             usage: '在仓库中解锁部件',
-            accent: new Color(255, 206, 105, 255),
         };
     }
     if (itemId.startsWith('unit_data:')) {
@@ -522,11 +530,10 @@ function dynamicDefinition(itemId: string): WarehouseItemDefinition | null {
             id: itemId,
             name: `兵种数据 · ${suffix}`,
             category: 'material',
-            glyph: '材',
+            icon: null,
             description: '用于提升对应兵种科技等级。',
             source: '关卡首通、重复战斗（待接入）',
             usage: '兵种科技升级',
-            accent: new Color(124, 231, 255, 255),
         };
     }
     return null;

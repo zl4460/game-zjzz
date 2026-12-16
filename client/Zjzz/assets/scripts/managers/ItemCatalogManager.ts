@@ -50,11 +50,10 @@ export class ItemCatalogManager {
             for (const field of [
                 'id',
                 'name',
-                'glyph',
+                'icon',
                 'description',
                 'source',
                 'usage',
-                'accent',
             ] as const) {
                 if (typeof raw[field] !== 'string' || raw[field].trim() === '') {
                     throw new Error(`${path}.${field} 不能为空`);

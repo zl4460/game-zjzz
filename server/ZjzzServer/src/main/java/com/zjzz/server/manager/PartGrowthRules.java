@@ -372,7 +372,8 @@ public final class PartGrowthRules {
                 stat,
                 baseValue,
                 quality,
-                value
+                value,
+                "chip-" + family
         );
         target.put(id, definition);
     }

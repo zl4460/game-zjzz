@@ -60,6 +60,11 @@ public class CatalogManager {
             if (item.getId() == null || item.getId().trim().isEmpty()) {
                 throw new IllegalStateException("物品定义缺少 ID");
             }
+            if (item.getIcon() == null || item.getIcon().trim().isEmpty()) {
+                throw new IllegalStateException(
+                        "物品定义缺少图标：" + item.getId()
+                );
+            }
             ItemDefinition previous = itemsById.put(item.getId(), item);
             if (previous != null) {
                 throw new IllegalStateException("物品 ID 重复：" + item.getId());

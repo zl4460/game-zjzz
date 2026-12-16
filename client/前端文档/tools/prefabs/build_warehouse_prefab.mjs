@@ -105,15 +105,17 @@ function addNode(parentId, name, options = {}) {
     node._components.push({ __id__: nodeId + 1 });
     data.push(node, transform, transformPrefab, prefabInfo);
 
-    if (options.sprite) {
+    if (options.sprite !== undefined) {
         const spriteId = data.length;
         const sprite = structuredClone(spriteTemplate);
         sprite.node = { __id__: nodeId };
         sprite.__prefab = { __id__: spriteId + 1 };
-        sprite._spriteFrame = {
-            __uuid__: options.sprite.frame,
-            __expectedType__: 'cc.SpriteFrame',
-        };
+        sprite._spriteFrame = options.sprite.frame
+            ? {
+                __uuid__: options.sprite.frame,
+                __expectedType__: 'cc.SpriteFrame',
+            }
+            : null;
         sprite._type = options.sprite.sliced ? 1 : 0;
         sprite._sizeMode = 0;
         sprite._color = options.sprite.color ?? color(255, 255, 255, 255);
@@ -259,22 +261,18 @@ for (let index = 1; index <= 20; index += 1) {
         sprite: { frame: assets.card, sliced: true },
     });
     addNode(card, 'CardSlot', {
-        size: [32, 32],
-        position: [0, 14],
+        size: [54, 54],
+        position: [0, 15],
         sprite: { frame: assets.itemSlot },
     });
-    addNode(card, 'CardGlyph', {
-        size: [32, 32],
-        position: [0, 14],
-        label: {
-            text: '材',
-            fontSize: 17,
-            color: color(124, 231, 255),
-        },
+    addNode(card, 'CardIcon', {
+        size: [52, 52],
+        position: [0, 15],
+        sprite: { frame: null },
     });
     addNode(card, 'CardName', {
         size: [96, 18],
-        position: [0, -13],
+        position: [0, -18],
         label: {
             text: '物品名称',
             fontSize: 11,
@@ -284,7 +282,7 @@ for (let index = 1; index <= 20; index += 1) {
     });
     addNode(card, 'CardCategory', {
         size: [48, 14],
-        position: [-28, -31],
+        position: [-28, -34],
         label: {
             text: '材料',
             fontSize: 9,
@@ -294,7 +292,7 @@ for (let index = 1; index <= 20; index += 1) {
     });
     addNode(card, 'CardCount', {
         size: [40, 14],
-        position: [30, -31],
+        position: [30, -34],
         label: {
             text: '×0',
             fontSize: 10,
@@ -371,22 +369,18 @@ addNode(detail, 'DetailFrame', {
     sprite: { frame: assets.panelFrame, sliced: true },
 });
 addNode(detail, 'DetailSlot', {
-    size: [72, 72],
-    position: [0, 140],
+    size: [132, 132],
+    position: [0, 134],
     sprite: { frame: assets.itemSlot },
 });
-addNode(detail, 'DetailGlyph', {
-    size: [72, 72],
-    position: [0, 140],
-    label: {
-        text: '材',
-        fontSize: 30,
-        color: color(124, 231, 255),
-    },
+addNode(detail, 'DetailIcon', {
+    size: [128, 128],
+    position: [0, 134],
+    sprite: { frame: null },
 });
 addNode(detail, 'DetailName', {
     size: [310, 32],
-    position: [0, 80],
+    position: [0, 54],
     label: {
         text: '校准芯片',
         fontSize: 20,
@@ -396,7 +390,7 @@ addNode(detail, 'DetailName', {
 });
 addNode(detail, 'DetailCount', {
     size: [310, 22],
-    position: [0, 50],
+    position: [0, 25],
     label: {
         text: '数量：0',
         fontSize: 14,
@@ -405,7 +399,7 @@ addNode(detail, 'DetailCount', {
 });
 addNode(detail, 'DetailCategory', {
     size: [310, 20],
-    position: [0, 24],
+    position: [0, 0],
     label: {
         text: '分类：材料',
         fontSize: 12,
@@ -414,7 +408,7 @@ addNode(detail, 'DetailCategory', {
 });
 addNode(detail, 'DetailDescription', {
     size: [300, 70],
-    position: [0, -35],
+    position: [0, -52],
     label: {
         text: '物品说明',
         fontSize: 13,
@@ -426,7 +420,7 @@ addNode(detail, 'DetailDescription', {
 });
 addNode(detail, 'DetailSource', {
     size: [300, 46],
-    position: [0, -100],
+    position: [0, -116],
     label: {
         text: '来源',
         fontSize: 11,
@@ -438,7 +432,7 @@ addNode(detail, 'DetailSource', {
 });
 addNode(detail, 'DetailUsage', {
     size: [300, 32],
-    position: [0, -150],
+    position: [0, -164],
     label: {
         text: '用途',
         fontSize: 12,

@@ -9,6 +9,7 @@ public class ChipDefinition {
     private double baseValue;
     private String quality;
     private double value;
+    private String icon;
 
     public ChipDefinition() {
     }
@@ -20,7 +21,8 @@ public class ChipDefinition {
             String stat,
             double baseValue,
             String quality,
-            double value
+            double value,
+            String icon
     ) {
         this.id = id;
         this.name = name;
@@ -29,6 +31,7 @@ public class ChipDefinition {
         this.baseValue = baseValue;
         this.quality = quality;
         this.value = value;
+        this.icon = icon;
     }
 
     public String getId() {
@@ -85,5 +88,13 @@ public class ChipDefinition {
 
     public void setValue(double value) {
         this.value = value;
+    }
+
+    public String getIcon() {
+        return icon;
+    }
+
+    public void setIcon(String icon) {
+        this.icon = icon;
     }
 }

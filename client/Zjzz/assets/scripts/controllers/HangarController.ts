@@ -273,7 +273,7 @@ export class HangarController {
             }
             chipDetail = {
                 chip: selectedChipDefinition,
-                glyph: chipGlyph(selectedChipDefinition),
+                icon: selectedChipDefinition.icon,
                 qualityLabel:
                     PART_QUALITY_LABELS[selectedChipDefinition.quality],
                 inventoryCount: selectedChipOption?.count ?? 0,
@@ -443,25 +443,6 @@ export class HangarController {
             return candidates.filter((part) => part.weaponType === 'SECONDARY');
         }
         return candidates;
-    }
-}
-
-function chipGlyph(chip: NonNullable<ReturnType<typeof getChipDefinition>>): string {
-    switch (chip.stat) {
-        case 'firepower':
-            return '攻';
-        case 'armor':
-            return '防';
-        case 'hp':
-            return '耐';
-        case 'energyCapacity':
-            return '能';
-        case 'energyRegen':
-            return '回';
-        case 'speed':
-            return '机';
-        default:
-            return '芯';
     }
 }
 

@@ -51,6 +51,7 @@ for (const name of [
     'ItemGrid',
     'ItemCard1',
     'ItemCard20',
+    'CardIcon',
     'EmptyItemsLabel',
     'GridCountLabel',
     'PagePrevButton',
@@ -58,7 +59,7 @@ for (const name of [
     'PageLabel',
     'DetailPane',
     'DetailSlot',
-    'DetailGlyph',
+    'DetailIcon',
     'DetailName',
     'DetailCount',
     'DetailCategory',
@@ -73,6 +74,24 @@ const componentOf = (node, type) => node?._components
     .map((reference) => prefab[reference.__id__])
     .find((component) => component?.__type__ === type);
 assert.ok(componentOf(nodeByName.get('Mask'), 'cc.Sprite'), '仓库遮罩缺少 Sprite');
+    assert.ok(
+        componentOf(nodeByName.get('DetailIcon'), 'cc.Sprite'),
+        '仓库详情缺少正式图标 Sprite',
+    );
+    assert.ok(
+        componentOf(nodeByName.get('CardIcon'), 'cc.Sprite'),
+        '仓库物品卡缺少正式图标 Sprite',
+    );
+    assert.equal(
+        nodeByName.get('DetailGlyph'),
+        undefined,
+        '仓库详情不应继续保留汉字占位',
+    );
+    assert.equal(
+        nodeByName.get('CardGlyph'),
+        undefined,
+        '仓库物品卡不应继续保留汉字占位',
+    );
 assert.ok(componentOf(nodeByName.get('DetailPane'), 'cc.UITransform'), '详情面板缺少 UITransform');
 assert.ok(componentOf(nodeByName.get('ItemCard1'), 'cc.UITransform'), '物品卡缺少 UITransform');
 
@@ -91,6 +110,8 @@ for (const token of [
     'TabFragment',
     'TabMedal',
     'ItemCard',
+    'CardIcon',
+    'loadItemIcon',
 ]) {
     assert.ok(script.includes(token), `WarehousePanel 缺少 ${token}`);
 }

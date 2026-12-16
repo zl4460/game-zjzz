@@ -74,6 +74,10 @@ try {
     assert.equal(rules.getChipDefinitions().length, 30);
 
     assert.equal(rules.getChipDefinition('chip-firepower-common').value, 10);
+    assert.equal(
+        rules.getChipDefinition('chip-firepower-common').icon,
+        'chip-firepower',
+    );
     assert.equal(rules.getChipDefinition('chip-firepower-fine').value, 13);
     assert.equal(rules.getChipDefinition('chip-firepower-rare').value, 15);
     assert.equal(rules.getChipDefinition('chip-firepower-advanced').value, 19);

@@ -415,6 +415,7 @@ for (const nodeName of [
     'RemoveChipButton',
     'ConfirmChipButton',
     'ChipHintLabel',
+    'ChipDetailIcon',
     'ChipDetailTitle',
     'ChipDetailMeta',
     'ChipDetailCurrent',
@@ -423,6 +424,7 @@ for (const nodeName of [
     'ChipActionReason',
     'ChipCard1',
     'ChipCard4',
+    'ChipIcon',
     'ChipPreviousButton',
     'ChipPageLabel',
     'ChipNextButton',
@@ -525,6 +527,11 @@ assert.match(hangarAppCode, /persistBlueprint/);
 assert.match(hangarAppCode, /selectCandidate/);
 assert.match(hangarAppCode, /upgradeActiveSlot/);
 assert.match(hangarAppCode, /equipChip/);
+assert.match(
+    hangarUiCode,
+    /loadItemIcon/,
+    '机库芯片卡与详情必须加载正式图标资源',
+);
 assert.match(hangarAppCode, /removeChip/);
 
 const mainUi = JSON.parse(await readFile(

@@ -5,485 +5,441 @@
       "id": "calibration_chip",
       "name": "校准芯片",
       "category": "material",
-      "glyph": "校",
       "description": "用于主机甲部件 Lv.1～Lv.5 强化。",
       "source": "初始补给、关卡结算与拆解",
       "usage": "机库 → 强化",
-      "accent": "cyan",
-      "starterQuantity": 30
+      "starterQuantity": 30,
+      "icon": "calibration_chip"
     },
     {
       "id": "unit_data:ASSAULT",
       "name": "兵种数据·突击型",
       "category": "material",
-      "glyph": "突",
       "description": "记录突击型作战单位的战术与训练数据。",
       "source": "初始补给、关卡首通",
       "usage": "兵种科技升级（后续接入）",
-      "accent": "cyan",
-      "starterQuantity": 8
+      "starterQuantity": 8,
+      "icon": "unit_data_assault"
     },
     {
       "id": "unit_data:CANNON",
       "name": "兵种数据·重炮型",
       "category": "material",
-      "glyph": "炮",
       "description": "记录重炮型作战单位的火力标定数据。",
       "source": "初始补给、关卡首通",
       "usage": "兵种科技升级（后续接入）",
-      "accent": "gold",
-      "starterQuantity": 8
+      "starterQuantity": 8,
+      "icon": "unit_data_cannon"
     },
     {
       "id": "unit_data:MISSILE",
       "name": "兵种数据·导弹型",
       "category": "material",
-      "glyph": "导",
       "description": "记录导弹型作战单位的锁定与齐射数据。",
       "source": "初始补给、重复战斗",
       "usage": "兵种科技升级（后续接入）",
-      "accent": "cyan",
-      "starterQuantity": 6
+      "starterQuantity": 6,
+      "icon": "unit_data_missile"
     },
     {
       "id": "unit_data:LASER",
       "name": "兵种数据·激光型",
       "category": "material",
-      "glyph": "激",
       "description": "记录激光型作战单位的聚焦与散热数据。",
       "source": "初始补给、重复战斗",
       "usage": "兵种科技升级（后续接入）",
-      "accent": "cyan",
-      "starterQuantity": 6
+      "starterQuantity": 6,
+      "icon": "unit_data_laser"
     },
     {
       "id": "chip-firepower-common",
       "name": "火力芯片·制式",
       "category": "chip",
-      "glyph": "攻",
       "description": "制式攻击芯片，嵌入支持攻击芯片的部件槽后，火力 +10。",
       "source": "初始补给、战斗与拆解",
       "usage": "机库 → 芯片",
-      "accent": "orange",
-      "starterQuantity": 3
+      "starterQuantity": 3,
+      "icon": "chip-firepower"
     },
     {
       "id": "chip-firepower-fine",
       "name": "火力芯片·改良",
       "category": "chip",
-      "glyph": "攻",
       "description": "改良攻击芯片，嵌入支持攻击芯片的部件槽后，火力 +13。",
       "source": "战斗与拆解",
       "usage": "机库 → 芯片",
-      "accent": "orange",
-      "starterQuantity": 2
+      "starterQuantity": 2,
+      "icon": "chip-firepower"
     },
     {
       "id": "chip-firepower-rare",
       "name": "火力芯片·精工",
       "category": "chip",
-      "glyph": "攻",
       "description": "精工攻击芯片，嵌入支持攻击芯片的部件槽后，火力 +15。",
       "source": "高难战斗与竞技",
       "usage": "机库 → 芯片",
-      "accent": "orange",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-firepower"
     },
     {
       "id": "chip-firepower-advanced",
       "name": "火力芯片·尖端",
       "category": "chip",
-      "glyph": "攻",
       "description": "尖端攻击芯片，嵌入支持攻击芯片的部件槽后，火力 +19。",
       "source": "终局挑战与竞技段位奖励（奖励接入前暂由开发补给配发）",
       "usage": "机库 → 芯片",
-      "accent": "orange",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-firepower"
     },
     {
       "id": "chip-firepower-prototype",
       "name": "火力芯片·原型",
       "category": "chip",
-      "glyph": "攻",
       "description": "原型攻击芯片，嵌入支持攻击芯片的部件槽后，火力 +22。",
       "source": "原型研发与终局挑战（奖励接入前暂由开发补给配发）",
       "usage": "机库 → 芯片",
-      "accent": "orange",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-firepower"
     },
     {
       "id": "chip-armor-common",
       "name": "装甲芯片·制式",
       "category": "chip",
-      "glyph": "防",
       "description": "制式防御芯片，嵌入支持防御芯片的部件槽后，装甲 +2。",
       "source": "初始补给、战斗与拆解",
       "usage": "机库 → 芯片",
-      "accent": "green",
-      "starterQuantity": 3
+      "starterQuantity": 3,
+      "icon": "chip-armor"
     },
     {
       "id": "chip-armor-fine",
       "name": "装甲芯片·改良",
       "category": "chip",
-      "glyph": "防",
       "description": "改良防御芯片，嵌入支持防御芯片的部件槽后，装甲 +3。",
       "source": "战斗与拆解",
       "usage": "机库 → 芯片",
-      "accent": "green",
-      "starterQuantity": 2
+      "starterQuantity": 2,
+      "icon": "chip-armor"
     },
     {
       "id": "chip-armor-rare",
       "name": "装甲芯片·精工",
       "category": "chip",
-      "glyph": "防",
       "description": "精工防御芯片，嵌入支持防御芯片的部件槽后，装甲 +3。",
       "source": "高难战斗与竞技",
       "usage": "机库 → 芯片",
-      "accent": "green",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-armor"
     },
     {
       "id": "chip-armor-advanced",
       "name": "装甲芯片·尖端",
       "category": "chip",
-      "glyph": "防",
       "description": "尖端防御芯片，嵌入支持防御芯片的部件槽后，装甲 +4。",
       "source": "终局挑战与竞技段位奖励（奖励接入前暂由开发补给配发）",
       "usage": "机库 → 芯片",
-      "accent": "green",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-armor"
     },
     {
       "id": "chip-armor-prototype",
       "name": "装甲芯片·原型",
       "category": "chip",
-      "glyph": "防",
       "description": "原型防御芯片，嵌入支持防御芯片的部件槽后，装甲 +4。",
       "source": "原型研发与终局挑战（奖励接入前暂由开发补给配发）",
       "usage": "机库 → 芯片",
-      "accent": "green",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-armor"
     },
     {
       "id": "chip-hp-common",
       "name": "耐久芯片·制式",
       "category": "chip",
-      "glyph": "耐",
       "description": "制式防御芯片，嵌入支持防御芯片的部件槽后，耐久 +30。",
       "source": "初始补给、战斗与拆解",
       "usage": "机库 → 芯片",
-      "accent": "green",
-      "starterQuantity": 3
+      "starterQuantity": 3,
+      "icon": "chip-hp"
     },
     {
       "id": "chip-hp-fine",
       "name": "耐久芯片·改良",
       "category": "chip",
-      "glyph": "耐",
       "description": "改良防御芯片，嵌入支持防御芯片的部件槽后，耐久 +38。",
       "source": "战斗与拆解",
       "usage": "机库 → 芯片",
-      "accent": "green",
-      "starterQuantity": 2
+      "starterQuantity": 2,
+      "icon": "chip-hp"
     },
     {
       "id": "chip-hp-rare",
       "name": "耐久芯片·精工",
       "category": "chip",
-      "glyph": "耐",
       "description": "精工防御芯片，嵌入支持防御芯片的部件槽后，耐久 +45。",
       "source": "高难战斗与竞技",
       "usage": "机库 → 芯片",
-      "accent": "green",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-hp"
     },
     {
       "id": "chip-hp-advanced",
       "name": "耐久芯片·尖端",
       "category": "chip",
-      "glyph": "耐",
       "description": "尖端防御芯片，嵌入支持防御芯片的部件槽后，耐久 +56。",
       "source": "终局挑战与竞技段位奖励（奖励接入前暂由开发补给配发）",
       "usage": "机库 → 芯片",
-      "accent": "green",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-hp"
     },
     {
       "id": "chip-hp-prototype",
       "name": "耐久芯片·原型",
       "category": "chip",
-      "glyph": "耐",
       "description": "原型防御芯片，嵌入支持防御芯片的部件槽后，耐久 +66。",
       "source": "原型研发与终局挑战（奖励接入前暂由开发补给配发）",
       "usage": "机库 → 芯片",
-      "accent": "green",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-hp"
     },
     {
       "id": "chip-energy-common",
       "name": "能源芯片·制式",
       "category": "chip",
-      "glyph": "能",
       "description": "制式功能芯片，嵌入支持功能芯片的部件槽后，能源上限 +8。",
       "source": "初始补给、战斗与拆解",
       "usage": "机库 → 芯片",
-      "accent": "cyan",
-      "starterQuantity": 3
+      "starterQuantity": 3,
+      "icon": "chip-energy"
     },
     {
       "id": "chip-energy-fine",
       "name": "能源芯片·改良",
       "category": "chip",
-      "glyph": "能",
       "description": "改良功能芯片，嵌入支持功能芯片的部件槽后，能源上限 +10。",
       "source": "战斗与拆解",
       "usage": "机库 → 芯片",
-      "accent": "cyan",
-      "starterQuantity": 2
+      "starterQuantity": 2,
+      "icon": "chip-energy"
     },
     {
       "id": "chip-energy-rare",
       "name": "能源芯片·精工",
       "category": "chip",
-      "glyph": "能",
       "description": "精工功能芯片，嵌入支持功能芯片的部件槽后，能源上限 +12。",
       "source": "高难战斗与竞技",
       "usage": "机库 → 芯片",
-      "accent": "cyan",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-energy"
     },
     {
       "id": "chip-energy-advanced",
       "name": "能源芯片·尖端",
       "category": "chip",
-      "glyph": "能",
       "description": "尖端功能芯片，嵌入支持功能芯片的部件槽后，能源上限 +15。",
       "source": "终局挑战与竞技段位奖励（奖励接入前暂由开发补给配发）",
       "usage": "机库 → 芯片",
-      "accent": "cyan",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-energy"
     },
     {
       "id": "chip-energy-prototype",
       "name": "能源芯片·原型",
       "category": "chip",
-      "glyph": "能",
       "description": "原型功能芯片，嵌入支持功能芯片的部件槽后，能源上限 +18。",
       "source": "原型研发与终局挑战（奖励接入前暂由开发补给配发）",
       "usage": "机库 → 芯片",
-      "accent": "cyan",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-energy"
     },
     {
       "id": "chip-regen-common",
       "name": "回能芯片·制式",
       "category": "chip",
-      "glyph": "回",
       "description": "制式功能芯片，嵌入支持功能芯片的部件槽后，回能 +2。",
       "source": "初始补给、战斗与拆解",
       "usage": "机库 → 芯片",
-      "accent": "cyan",
-      "starterQuantity": 2
+      "starterQuantity": 2,
+      "icon": "chip-regen"
     },
     {
       "id": "chip-regen-fine",
       "name": "回能芯片·改良",
       "category": "chip",
-      "glyph": "回",
       "description": "改良功能芯片，嵌入支持功能芯片的部件槽后，回能 +3。",
       "source": "战斗与拆解",
       "usage": "机库 → 芯片",
-      "accent": "cyan",
-      "starterQuantity": 2
+      "starterQuantity": 2,
+      "icon": "chip-regen"
     },
     {
       "id": "chip-regen-rare",
       "name": "回能芯片·精工",
       "category": "chip",
-      "glyph": "回",
       "description": "精工功能芯片，嵌入支持功能芯片的部件槽后，回能 +3。",
       "source": "高难战斗与竞技",
       "usage": "机库 → 芯片",
-      "accent": "cyan",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-regen"
     },
     {
       "id": "chip-regen-advanced",
       "name": "回能芯片·尖端",
       "category": "chip",
-      "glyph": "回",
       "description": "尖端功能芯片，嵌入支持功能芯片的部件槽后，回能 +4。",
       "source": "终局挑战与竞技段位奖励（奖励接入前暂由开发补给配发）",
       "usage": "机库 → 芯片",
-      "accent": "cyan",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-regen"
     },
     {
       "id": "chip-regen-prototype",
       "name": "回能芯片·原型",
       "category": "chip",
-      "glyph": "回",
       "description": "原型功能芯片，嵌入支持功能芯片的部件槽后，回能 +4。",
       "source": "原型研发与终局挑战（奖励接入前暂由开发补给配发）",
       "usage": "机库 → 芯片",
-      "accent": "cyan",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-regen"
     },
     {
       "id": "chip-speed-common",
       "name": "机动芯片·制式",
       "category": "chip",
-      "glyph": "机",
       "description": "制式功能芯片，嵌入底盘或武器芯片槽后，速度 +0.30。",
       "source": "初始补给、战斗与拆解",
       "usage": "机库 → 芯片",
-      "accent": "cyan",
-      "starterQuantity": 3
+      "starterQuantity": 3,
+      "icon": "chip-speed"
     },
     {
       "id": "chip-speed-fine",
       "name": "机动芯片·改良",
       "category": "chip",
-      "glyph": "机",
       "description": "改良功能芯片，嵌入底盘或武器芯片槽后，速度 +0.38。",
       "source": "战斗与拆解",
       "usage": "机库 → 芯片",
-      "accent": "cyan",
-      "starterQuantity": 2
+      "starterQuantity": 2,
+      "icon": "chip-speed"
     },
     {
       "id": "chip-speed-rare",
       "name": "机动芯片·精工",
       "category": "chip",
-      "glyph": "机",
       "description": "精工功能芯片，嵌入底盘或武器芯片槽后，速度 +0.45。",
       "source": "高难战斗与竞技",
       "usage": "机库 → 芯片",
-      "accent": "cyan",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-speed"
     },
     {
       "id": "chip-speed-advanced",
       "name": "机动芯片·尖端",
       "category": "chip",
-      "glyph": "机",
       "description": "尖端功能芯片，嵌入底盘或武器芯片槽后，速度 +0.56。",
       "source": "终局挑战与竞技段位奖励（奖励接入前暂由开发补给配发）",
       "usage": "机库 → 芯片",
-      "accent": "cyan",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-speed"
     },
     {
       "id": "chip-speed-prototype",
       "name": "机动芯片·原型",
       "category": "chip",
-      "glyph": "机",
       "description": "原型功能芯片，嵌入底盘或武器芯片槽后，速度 +0.66。",
       "source": "原型研发与终局挑战（奖励接入前暂由开发补给配发）",
       "usage": "机库 → 芯片",
-      "accent": "cyan",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chip-speed"
     },
     {
       "id": "repair_part",
       "name": "维修零件",
       "category": "consumable",
-      "glyph": "修",
       "description": "用于战斗内应急维修的通用零件。",
       "source": "初始补给、关卡掉落",
       "usage": "战前预备（战斗效果挂起）",
-      "accent": "green",
-      "starterQuantity": 3
+      "starterQuantity": 3,
+      "icon": "repair_part"
     },
     {
       "id": "ammo_crate",
       "name": "弹药箱",
       "category": "consumable",
-      "glyph": "弹",
       "description": "用于补充武器弹药的密封补给箱。",
       "source": "初始补给、关卡掉落",
       "usage": "战前预备（战斗效果挂起）",
-      "accent": "gold",
-      "starterQuantity": 3
+      "starterQuantity": 3,
+      "icon": "ammo_crate"
     },
     {
       "id": "shield_cell",
       "name": "护盾电池",
       "category": "consumable",
-      "glyph": "盾",
       "description": "用于临时展开护盾的应急电池。",
       "source": "初始补给、竞技奖励",
       "usage": "战前预备（战斗效果挂起）",
-      "accent": "cyan",
-      "starterQuantity": 3
+      "starterQuantity": 3,
+      "icon": "shield_cell"
     },
     {
       "id": "scout_report",
       "name": "侦察报告",
       "category": "consumable",
-      "glyph": "侦",
       "description": "记录目标区域、敌群与关键节点的侦察资料。",
       "source": "初始补给、探索奖励",
       "usage": "战前侦察（战斗效果挂起）",
-      "accent": "muted",
-      "starterQuantity": 2
+      "starterQuantity": 2,
+      "icon": "scout_report"
     },
     {
       "id": "part_fragment:core-h1",
       "name": "H1 混能核心碎片",
       "category": "fragment",
-      "glyph": "核",
       "description": "用于解锁 H1 混能核心蓝图。",
       "source": "初始补给、关卡首通",
       "usage": "部件蓝图解锁（后续接入）",
-      "accent": "gold",
-      "starterQuantity": 2
+      "starterQuantity": 2,
+      "icon": "part_fragment_core_h1"
     },
     {
       "id": "part_fragment:weapon-energy",
       "name": "能量重炮碎片",
       "category": "fragment",
-      "glyph": "武",
       "description": "用于解锁能量重炮蓝图。",
       "source": "初始补给、重复战斗",
       "usage": "部件蓝图解锁（后续接入）",
-      "accent": "gold",
-      "starterQuantity": 2
+      "starterQuantity": 2,
+      "icon": "part_fragment_weapon_energy"
     },
     {
       "id": "part_fragment:lower-quad",
       "name": "四足底盘碎片",
       "category": "fragment",
-      "glyph": "底",
       "description": "用于解锁四足底盘蓝图。",
       "source": "初始补给、重复战斗",
       "usage": "部件蓝图解锁（后续接入）",
-      "accent": "gold",
-      "starterQuantity": 2
+      "starterQuantity": 2,
+      "icon": "part_fragment_lower_quad"
     },
     {
       "id": "part_fragment:aux-radar",
       "name": "战术雷达碎片",
       "category": "fragment",
-      "glyph": "辅",
       "description": "用于解锁战术雷达蓝图。",
       "source": "初始补给、竞技宝箱",
       "usage": "部件蓝图解锁（后续接入）",
-      "accent": "gold",
-      "starterQuantity": 2
+      "starterQuantity": 2,
+      "icon": "part_fragment_aux_radar"
     },
     {
       "id": "chapter_medal",
       "name": "章节勋章",
       "category": "medal",
-      "glyph": "章",
       "description": "完成章节后获得的兑换凭证。",
       "source": "初始补给、章节奖励",
       "usage": "章节兑换（后续接入）",
-      "accent": "gold",
-      "starterQuantity": 1
+      "starterQuantity": 1,
+      "icon": "chapter_medal"
     }
   ]
 }
