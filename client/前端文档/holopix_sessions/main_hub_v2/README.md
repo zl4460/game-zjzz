@@ -23,9 +23,12 @@
   background, project map, real Chinese runtime text and UI components.
 - `components_modular/`: runtime-oriented modular kit with separate nine-slice
   frames, solid panel fills, 20x20 item slot, text-free progress bar pieces,
-  task rows, button states and independent cyan/orange glow overlays.
+  task rows, button states, independent cyan/orange glow overlays, tabs,
+  stage-card states, toast background and basic system icons.
 - `main_hub_layout_preview_v2.jpg`: revised layout using task rows and runtime
   progress text instead of the earlier circular node/route decoration.
+- `main_hub_layout_preview_v3.jpg`: button bases no longer contain the dark
+  label recess and task rows no longer contain a colored vertical accent.
 - `modular_components_preview.png`: contact sheet for the modular kit.
 
 ## Reproduce

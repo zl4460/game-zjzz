@@ -16,7 +16,7 @@ OUTPUT_ROOT = WORK_ROOT / "components_modular"
 RAW_KIT = WORK_ROOT / "ui_kit_raw.jpg"
 BACKGROUND = WORK_ROOT / "main_hub_background_clean.png"
 MAP_THUMB = SOURCE_ROOT / "p0_highway_checkpoint_flat2d_v2.png"
-LAYOUT_PREVIEW = WORK_ROOT / "main_hub_layout_preview_v2.jpg"
+LAYOUT_PREVIEW = WORK_ROOT / "main_hub_layout_preview_v3.jpg"
 CONTACT_SHEET = WORK_ROOT / "modular_components_preview.png"
 
 FONT_PATH = "/System/Library/Fonts/PingFang.ttc"
@@ -202,7 +202,7 @@ def make_button(
     border: tuple[int, int, int, int],
     filename: str,
     cut: int = 7,
-    inner_plate: bool = True,
+    inner_plate: bool = False,
 ) -> None:
     width, height = size
     canvas = Image.new("RGBA", (width * SCALE, height * SCALE), (0, 0, 0, 0))
@@ -312,9 +312,151 @@ def make_task_rows() -> None:
             border,
             2 * SCALE,
         )
-        draw = ImageDraw.Draw(canvas)
-        draw.rectangle(scaled_box((5, 6, 8, height - 7)), fill=accent)
         downsample(canvas, (width, height)).save(OUTPUT_ROOT / name)
+
+
+def make_inner_plate() -> None:
+    width, height = 160, 44
+    canvas = Image.new("RGBA", (width * SCALE, height * SCALE), (0, 0, 0, 0))
+    polygon = [(x * SCALE, y * SCALE) for x, y in chamfer_polygon(width, height, 6)]
+    paste_polygon(canvas, polygon, (4, 13, 23, 165))
+    outline_polygon(
+        canvas,
+        [(x * SCALE, y * SCALE) for x, y in chamfer_polygon(width, height, 6, 1)],
+        (73, 122, 143, 150),
+        2 * SCALE,
+    )
+    downsample(canvas, (width, height)).save(
+        OUTPUT_ROOT / "button_inner_plate_9slice.png"
+    )
+
+
+def make_tabs() -> None:
+    for name, top, bottom, border in (
+        (
+            "tab_normal_9slice.png",
+            (27, 52, 69, 255),
+            (10, 24, 37, 255),
+            (73, 116, 136, 255),
+        ),
+        (
+            "tab_selected_9slice.png",
+            (29, 92, 121, 255),
+            (11, 47, 71, 255),
+            CYAN_BRIGHT,
+        ),
+    ):
+        width, height = 96, 36
+        canvas = Image.new("RGBA", (width * SCALE, height * SCALE), (0, 0, 0, 0))
+        polygon = [(x * SCALE, y * SCALE) for x, y in chamfer_polygon(width, height, 6)]
+        paste_polygon(
+            canvas,
+            polygon,
+            gradient_image(width * SCALE, height * SCALE, top, bottom),
+        )
+        outline_polygon(canvas, polygon, (2, 8, 14, 255), 3 * SCALE)
+        outline_polygon(
+            canvas,
+            [(x * SCALE, y * SCALE) for x, y in chamfer_polygon(width, height, 5, 2)],
+            border,
+            2 * SCALE,
+        )
+        downsample(canvas, (width, height)).save(OUTPUT_ROOT / name)
+
+
+def make_stage_cards() -> None:
+    variants = (
+        (
+            "stage_card_normal_9slice.png",
+            (20, 43, 61, 255),
+            (9, 23, 37, 255),
+            (72, 116, 137, 255),
+        ),
+        (
+            "stage_card_selected_9slice.png",
+            (24, 65, 88, 255),
+            (11, 37, 57, 255),
+            CYAN_BRIGHT,
+        ),
+        (
+            "stage_card_locked_9slice.png",
+            (42, 48, 54, 255),
+            (22, 27, 32, 255),
+            (84, 92, 99, 255),
+        ),
+        (
+            "stage_card_completed_9slice.png",
+            (20, 60, 57, 255),
+            (10, 35, 38, 255),
+            (118, 229, 180, 255),
+        ),
+    )
+    for name, top, bottom, border in variants:
+        width, height = 160, 72
+        canvas = Image.new("RGBA", (width * SCALE, height * SCALE), (0, 0, 0, 0))
+        polygon = [(x * SCALE, y * SCALE) for x, y in chamfer_polygon(width, height, 7)]
+        paste_polygon(
+            canvas,
+            polygon,
+            gradient_image(width * SCALE, height * SCALE, top, bottom),
+        )
+        outline_polygon(canvas, polygon, (2, 8, 14, 255), 3 * SCALE)
+        outline_polygon(
+            canvas,
+            [(x * SCALE, y * SCALE) for x, y in chamfer_polygon(width, height, 6, 2)],
+            border,
+            2 * SCALE,
+        )
+        downsample(canvas, (width, height)).save(OUTPUT_ROOT / name)
+
+
+def make_toast() -> None:
+    width, height = 128, 42
+    canvas = Image.new("RGBA", (width * SCALE, height * SCALE), (0, 0, 0, 0))
+    polygon = [(x * SCALE, y * SCALE) for x, y in chamfer_polygon(width, height, 6)]
+    paste_polygon(canvas, polygon, (4, 14, 25, 218))
+    outline_polygon(canvas, polygon, (1, 7, 12, 240), 3 * SCALE)
+    outline_polygon(
+        canvas,
+        [(x * SCALE, y * SCALE) for x, y in chamfer_polygon(width, height, 5, 2)],
+        (71, 157, 185, 230),
+        2 * SCALE,
+    )
+    downsample(canvas, (width, height)).save(OUTPUT_ROOT / "toast_bg_9slice.png")
+
+
+def make_simple_icons() -> None:
+    size = 32
+
+    def canvas() -> tuple[Image.Image, ImageDraw.ImageDraw]:
+        image = Image.new("RGBA", (size * SCALE, size * SCALE), (0, 0, 0, 0))
+        return image, ImageDraw.Draw(image)
+
+    image, draw = canvas()
+    draw.line([(6 * SCALE, 16 * SCALE), (13 * SCALE, 23 * SCALE), (26 * SCALE, 9 * SCALE)], fill=(113, 239, 182, 255), width=3 * SCALE, joint="curve")
+    downsample(image, (size, size)).save(OUTPUT_ROOT / "icon_check_32.png")
+
+    image, draw = canvas()
+    draw.rounded_rectangle(scaled_box((7, 14, 25, 27)), radius=2 * SCALE, outline=CYAN_BRIGHT, width=2 * SCALE)
+    draw.arc(scaled_box((10, 6, 22, 20)), 180, 360, fill=CYAN_BRIGHT, width=3 * SCALE)
+    draw.ellipse(scaled_box((14, 18, 18, 22)), fill=CYAN_BRIGHT)
+    downsample(image, (size, size)).save(OUTPUT_ROOT / "icon_lock_32.png")
+
+    image, draw = canvas()
+    draw.ellipse(scaled_box((4, 4, 28, 28)), outline=CYAN, width=2 * SCALE)
+    draw.ellipse(scaled_box((14, 9, 18, 13)), fill=CYAN_BRIGHT)
+    draw.line(scaled_box((16, 15, 16, 23)), fill=CYAN_BRIGHT, width=3 * SCALE)
+    downsample(image, (size, size)).save(OUTPUT_ROOT / "icon_info_32.png")
+
+    image, draw = canvas()
+    draw.polygon([(16 * SCALE, 4 * SCALE), (29 * SCALE, 27 * SCALE), (3 * SCALE, 27 * SCALE)], outline=(255, 187, 81, 255), width=2 * SCALE)
+    draw.line(scaled_box((16, 12, 16, 20)), fill=ORANGE_BRIGHT, width=3 * SCALE)
+    draw.ellipse(scaled_box((14, 22, 18, 26)), fill=ORANGE_BRIGHT)
+    downsample(image, (size, size)).save(OUTPUT_ROOT / "icon_warning_32.png")
+
+    image, draw = canvas()
+    draw.line([(20 * SCALE, 7 * SCALE), (10 * SCALE, 16 * SCALE), (20 * SCALE, 25 * SCALE)], fill=CYAN_BRIGHT, width=3 * SCALE, joint="curve")
+    downsample(image, (size, size)).save(OUTPUT_ROOT / "icon_back_32.png")
 
 
 def make_glow(size: tuple[int, int], color: tuple[int, int, int], filename: str) -> None:
@@ -410,9 +552,30 @@ def build_assets() -> None:
         "button_disabled.png",
         cut=6,
     )
+    make_button(
+        (128, 44),
+        (209, 72, 69, 255),
+        (115, 31, 34, 255),
+        (255, 143, 124, 255),
+        "button_danger.png",
+        cut=6,
+    )
+    make_button(
+        (128, 44),
+        (24, 45, 59, 150),
+        (9, 21, 32, 150),
+        (87, 144, 164, 210),
+        "button_ghost.png",
+        cut=6,
+    )
 
     make_progress_assets()
     make_task_rows()
+    make_inner_plate()
+    make_tabs()
+    make_stage_cards()
+    make_toast()
+    make_simple_icons()
     make_glow((128, 64), (255, 157, 45), "glow_orange_9slice.png")
     make_glow((128, 64), (68, 202, 244), "glow_cyan_9slice.png")
     make_close_icon()
@@ -613,6 +776,21 @@ def build_contact_sheet() -> None:
         "button_secondary.png",
         "button_secondary_selected.png",
         "button_disabled.png",
+        "button_danger.png",
+        "button_ghost.png",
+        "button_inner_plate_9slice.png",
+        "tab_normal_9slice.png",
+        "tab_selected_9slice.png",
+        "stage_card_normal_9slice.png",
+        "stage_card_selected_9slice.png",
+        "stage_card_locked_9slice.png",
+        "stage_card_completed_9slice.png",
+        "toast_bg_9slice.png",
+        "icon_back_32.png",
+        "icon_check_32.png",
+        "icon_lock_32.png",
+        "icon_info_32.png",
+        "icon_warning_32.png",
         "progress_track_9slice.png",
         "progress_fill_cyan_9slice.png",
         "progress_fill_orange_9slice.png",
