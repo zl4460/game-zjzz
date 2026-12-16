@@ -16,6 +16,11 @@ import {
     ServerProgress,
 } from '../../models/P1Model';
 import { ServerWallet } from '../../models/ServerModel';
+import {
+    evaluateServiceStates,
+    ServiceActionState,
+    ServiceTone,
+} from '../../managers/ProgressRules';
 
 const { ccclass, property } = _decorator;
 
@@ -115,6 +120,19 @@ export class MainUIPrefab extends Component {
     private missionRewardValueLabel: Label | null = null;
     private deployGlowSprite: Sprite | null = null;
     private glowElapsed = 0;
+    private walletSnapshot: ServerWallet | null = null;
+    private progressSnapshot: ServerProgress | null = null;
+    private serviceRefreshElapsed = 0;
+    private readonly serviceNameLabels: Record<'repair' | 'supply' | 'upgrade', Label | null> = {
+        repair: null,
+        supply: null,
+        upgrade: null,
+    };
+    private readonly serviceStateLabels: Record<'repair' | 'supply' | 'upgrade', Label | null> = {
+        repair: null,
+        supply: null,
+        upgrade: null,
+    };
     private readonly hideStatus = (): void => {
         if (this.statusLabel) {
             this.statusLabel.node.active = false;
@@ -126,6 +144,7 @@ export class MainUIPrefab extends Component {
         this.actions = actions;
         this.cacheTopBarNodes();
         this.cacheMissionNodes();
+        this.cacheServiceNodes();
         this.hangarButton?.on(Node.EventType.TOUCH_END, actions.openHangar);
         this.campaignButton?.on(Node.EventType.TOUCH_END, actions.launchCampaign);
         this.expeditionButton?.on(Node.EventType.TOUCH_END, actions.launchExpedition);
@@ -150,14 +169,20 @@ export class MainUIPrefab extends Component {
     }
 
     update(deltaSeconds: number): void {
-        if (!this.deployGlowSprite) {
-            return;
+        if (this.deployGlowSprite) {
+            this.glowElapsed += deltaSeconds;
+            const alpha = 130 + Math.round(
+                (Math.sin(this.glowElapsed * 2.2) + 1) * 32,
+            );
+            this.deployGlowSprite.color = new Color(255, 255, 255, alpha);
         }
-        this.glowElapsed += deltaSeconds;
-        const alpha = 130 + Math.round(
-            (Math.sin(this.glowElapsed * 2.2) + 1) * 32,
-        );
-        this.deployGlowSprite.color = new Color(255, 255, 255, alpha);
+        if (this.walletSnapshot && this.progressSnapshot) {
+            this.serviceRefreshElapsed += deltaSeconds;
+            if (this.serviceRefreshElapsed >= 0.5) {
+                this.serviceRefreshElapsed = 0;
+                this.renderServiceStates();
+            }
+        }
     }
 
     render(
@@ -173,6 +198,10 @@ export class MainUIPrefab extends Component {
         this.setLabel(this.topMetalValueLabel, formatAmount(wallet.metal));
         this.setLabel(this.topCrystalValueLabel, formatAmount(wallet.crystal));
         this.setLabel(this.topHullValueLabel, `${progress.hullCondition}%`);
+        this.walletSnapshot = { ...wallet };
+        this.progressSnapshot = { ...progress };
+        this.serviceRefreshElapsed = 0;
+        this.renderServiceStates();
         this.renderMission(chapterStages);
     }
 
@@ -184,7 +213,6 @@ export class MainUIPrefab extends Component {
         this.setOpponentLabel(this.opponent1Label, board.opponents[0]);
         this.setOpponentLabel(this.opponent2Label, board.opponents[1]);
         this.setOpponentLabel(this.opponent3Label, board.opponents[2]);
-        this.showStatus(`已匹配 3 名防守机师，当前竞技分 ${board.arenaRating}`);
     }
 
     showStatus(message: string): void {
@@ -235,6 +263,66 @@ export class MainUIPrefab extends Component {
         this.topMetalValueLabel = label('TopMetalValue');
         this.topCrystalValueLabel = label('TopCrystalValue');
         this.topHullValueLabel = label('TopHullValue');
+    }
+
+    private cacheServiceNodes(): void {
+        this.serviceNameLabels.supply = this.supplyButton
+            ?.getChildByName('SupplyLabel')
+            ?.getComponent(Label) ?? null;
+        this.serviceNameLabels.repair = this.repairButton
+            ?.getChildByName('RepairLabel')
+            ?.getComponent(Label) ?? null;
+        this.serviceNameLabels.upgrade = this.upgradeButton
+            ?.getChildByName('UpgradeLabel')
+            ?.getComponent(Label) ?? null;
+        this.serviceStateLabels.supply = this.supplyButton
+            ?.getChildByName('SupplyStateLabel')
+            ?.getComponent(Label) ?? null;
+        this.serviceStateLabels.repair = this.repairButton
+            ?.getChildByName('RepairStateLabel')
+            ?.getComponent(Label) ?? null;
+        this.serviceStateLabels.upgrade = this.upgradeButton
+            ?.getChildByName('UpgradeStateLabel')
+            ?.getComponent(Label) ?? null;
+    }
+
+    private renderServiceStates(): void {
+        if (!this.walletSnapshot || !this.progressSnapshot) {
+            return;
+        }
+        const states = evaluateServiceStates(
+            this.progressSnapshot,
+            this.walletSnapshot,
+        );
+        this.applyServiceState('supply', this.supplyButton, states.supply);
+        this.applyServiceState('repair', this.repairButton, states.repair);
+        this.applyServiceState('upgrade', this.upgradeButton, states.upgrade);
+    }
+
+    private applyServiceState(
+        key: 'repair' | 'supply' | 'upgrade',
+        button: Node | null,
+        state: ServiceActionState,
+    ): void {
+        const sprite = button?.getComponent(Sprite) ?? null;
+        if (sprite) {
+            sprite.color = state.enabled
+                ? new Color(255, 255, 255, 255)
+                : state.tone === 'info'
+                    ? new Color(165, 182, 194, 225)
+                    : new Color(130, 145, 155, 210);
+        }
+        const nameLabel = this.serviceNameLabels[key];
+        if (nameLabel) {
+            nameLabel.color = state.enabled
+                ? new Color(205, 228, 232, 255)
+                : new Color(146, 162, 174, 235);
+        }
+        const stateLabel = this.serviceStateLabels[key];
+        if (stateLabel) {
+            stateLabel.string = state.summary;
+            stateLabel.color = serviceToneColor(state.tone);
+        }
     }
 
     private renderMission(
@@ -362,4 +450,17 @@ function formatAmount(value: number): string {
     return Math.round(value)
         .toString()
         .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function serviceToneColor(tone: ServiceTone): Color {
+    switch (tone) {
+        case 'ready':
+            return new Color(124, 231, 255, 255);
+        case 'info':
+            return new Color(124, 200, 230, 255);
+        case 'warning':
+            return new Color(255, 180, 96, 255);
+        default:
+            return new Color(150, 170, 184, 255);
+    }
 }

@@ -441,6 +441,9 @@ for (const nodeName of [
     'MissionTaskRow1',
     'MissionTaskRow2',
     'MissionTaskRow3',
+    'SupplyStateLabel',
+    'RepairStateLabel',
+    'UpgradeStateLabel',
 ]) {
     assert.ok(mainNode(nodeName), `MainUI 缺少主城 v2 节点：${nodeName}`);
 }
@@ -608,6 +611,9 @@ assert.match(mainUiCode, /MissionRewardValue/);
 assert.match(mainUiCode, /cacheTopBarNodes/);
 assert.match(mainUiCode, /TopLevelValue/);
 assert.match(mainUiCode, /formatAmount/);
+assert.match(mainUiCode, /evaluateServiceStates/);
+assert.match(mainUiCode, /renderServiceStates/);
+assert.match(mainUiCode, /SupplyStateLabel/);
 assert.doesNotMatch(mainUiCode, /装甲战争/);
 assert.match(mainUiCode, /width \/ 1334/);
 assert.doesNotMatch(mainUiCode, /showTaskProgress|ChapterStageManager/);

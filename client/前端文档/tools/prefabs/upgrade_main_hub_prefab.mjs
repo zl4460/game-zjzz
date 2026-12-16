@@ -530,10 +530,10 @@ setLabel(statusLabelNode, {
 data[statusLabelNode]._active = false;
 data[serviceHint]._active = false;
 
-for (const [buttonName, labelName, frame, x, text] of [
-    ['SupplyButton', 'SupplyLabel', assets.icon_button_supply_48, 181, '补给'],
-    ['RepairButton', 'RepairLabel', assets.icon_button_repair_48, 254, '维修'],
-    ['UpgradeButton', 'UpgradeLabel', assets.icon_button_upgrade_48, 328, '升级'],
+for (const [buttonName, labelName, frame, x, text, stateText] of [
+    ['SupplyButton', 'SupplyLabel', assets.icon_button_supply_48, 181, '补给', '40金+1晶'],
+    ['RepairButton', 'RepairLabel', assets.icon_button_repair_48, 254, '维修', '已完好'],
+    ['UpgradeButton', 'UpgradeLabel', assets.icon_button_upgrade_48, 328, '升级', '缺100金2晶'],
 ]) {
     const button = nodeByName(buttonName);
     setSprite(button, frame, {
@@ -547,6 +547,15 @@ for (const [buttonName, labelName, frame, x, text] of [
         align: 1,
         size: [72, 20],
         position: [0, -40],
+    });
+    addLabelNode(button, `${buttonName.replace(/Button$/, '')}StateLabel`, {
+        text: stateText,
+        fontSize: 10,
+        color: color(155, 180, 198),
+        align: 1,
+        size: [116, 16],
+        position: [0, -57],
+        overflow: 1,
     });
     attachNode(button, root);
 }

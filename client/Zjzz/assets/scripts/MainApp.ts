@@ -14,6 +14,12 @@ import { AnimationCatalogManager } from './managers/AnimationCatalogManager';
 import { ChapterStageManager } from './managers/ChapterStageManager';
 import { NetworkManager, NetworkRequestError } from './managers/NetworkManager';
 import {
+    evaluateServiceStates,
+    formatCountdown,
+    MAX_COMMANDER_LEVEL,
+    SUPPLY_COOLDOWN_SECONDS,
+} from './managers/ProgressRules';
+import {
     StageSelectionStore,
 } from './managers/StageSelectionStore';
 import type { StageSelection } from './managers/StageSelectionStore';
@@ -134,6 +140,11 @@ export class MainApp extends Component {
             this.progress.arenaRating = board.arenaRating;
             this.renderHome();
             this.mainUi?.showArena(board);
+            this.notify(
+                `已匹配 ${board.opponents.length} 名防守机师，`
+                + `当前竞技分 ${board.arenaRating}`,
+                'success',
+            );
         } catch (error: unknown) {
             this.feedback?.hideLoading();
             this.notify(`竞技场不可用：${formatError(error)}`, 'error');
@@ -143,21 +154,34 @@ export class MainApp extends Component {
     private async confirmProgressAction(
         action: 'repair' | 'supply' | 'upgrade',
     ): Promise<void> {
+        const state = evaluateServiceStates(this.progress, this.wallet)[action];
+        if (!state.enabled) {
+            this.notify(
+                state.reason,
+                state.tone === 'info' ? 'info' : 'warning',
+            );
+            return;
+        }
         const copy = action === 'repair'
             ? {
                 title: '维修主机甲',
-                message: '确认维修主机甲并恢复完整度？',
+                message: `当前完整度 ${this.progress.hullCondition}%，`
+                    + `维修后将恢复至 100%，消耗 ${state.metalCost} 金属。`,
                 confirmText: '确认维修',
             }
             : action === 'supply'
                 ? {
                     title: '领取补给',
-                    message: '确认领取今日资源补给？',
+                    message: `可领取 ${state.metalReward} 金属和 `
+                        + `${state.crystalReward} 晶体，`
+                        + `领取后进入 ${formatCountdown(SUPPLY_COOLDOWN_SECONDS)} 冷却。`,
                     confirmText: '领取',
                 }
                 : {
                     title: '升级指挥核心',
-                    message: '确认消耗资源升级指挥核心？',
+                    message: `Lv.${this.progress.level} → `
+                        + `Lv.${Math.min(MAX_COMMANDER_LEVEL, this.progress.level + 1)}，`
+                        + `消耗 ${state.metalCost} 金属和 ${state.crystalCost} 晶体。`,
                     confirmText: '升级',
                 };
         const confirmed = this.feedback
@@ -178,6 +202,10 @@ export class MainApp extends Component {
         if (!this.network) {
             return;
         }
+        const actionState = evaluateServiceStates(
+            this.progress,
+            this.wallet,
+        )[action];
         this.feedback?.showLoading(
             '正在处理',
             action === 'repair'
@@ -196,10 +224,43 @@ export class MainApp extends Component {
             this.wallet = result.wallet;
             this.progress = result.progress;
             this.renderHome();
-            this.notify(result.message, 'success');
+            if (action === 'supply' && this.feedback) {
+                await this.feedback.showRewards({
+                    title: '补给已入库',
+                    rewards: [
+                        {
+                            name: '金属',
+                            amount: `+${actionState.metalReward}`,
+                            tone: 'metal',
+                        },
+                        {
+                            name: '晶体',
+                            amount: `+${actionState.crystalReward}`,
+                            tone: 'crystal',
+                        },
+                    ],
+                    confirmText: '收下',
+                });
+            } else {
+                this.notify(result.message, 'success');
+            }
         } catch (error: unknown) {
             this.feedback?.hideLoading();
-            this.notify(formatError(error), 'error');
+            const feedback = serviceErrorFeedback(error);
+            if (
+                error instanceof NetworkRequestError
+                && error.status === 409
+                && this.network
+            ) {
+                try {
+                    this.applyServerState(
+                        await this.network.loadPlayerState(),
+                    );
+                } catch {
+                    // Keep the current local snapshot when refresh also fails.
+                }
+            }
+            this.notify(feedback.message, feedback.tone);
         }
     }
 
@@ -320,4 +381,35 @@ function formatError(error: unknown): string {
         return error.message;
     }
     return error instanceof Error ? error.message : '未知错误';
+}
+
+function serviceErrorFeedback(
+    error: unknown,
+): { message: string; tone: UiToastTone } {
+    if (error instanceof NetworkRequestError) {
+        switch (error.code) {
+            case 'RESOURCE_INSUFFICIENT':
+                return { message: error.message, tone: 'warning' };
+            case 'SUPPLY_NOT_READY':
+                return {
+                    message: '补给仍在生产中，请等待冷却结束后再领取',
+                    tone: 'warning',
+                };
+            case 'COMMANDER_MAX_LEVEL':
+                return { message: '指挥等级已达到上限', tone: 'warning' };
+            case 'NETWORK_TIMEOUT':
+                return {
+                    message: '请求超时，请检查网络后重试',
+                    tone: 'error',
+                };
+            case 'NETWORK_ERROR':
+                return {
+                    message: '网络连接失败，请检查网络后重试',
+                    tone: 'error',
+                };
+            default:
+                return { message: error.message, tone: 'error' };
+        }
+    }
+    return { message: formatError(error), tone: 'error' };
 }

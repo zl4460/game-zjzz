@@ -733,7 +733,7 @@ def compose_preview() -> None:
     frame = nine_slice(load("panel_frame_9slice.png"), (1320, 68), margin=14)
     canvas.alpha_composite(fill, (12, 10))
     canvas.alpha_composite(frame, (12, 10))
-    text(draw, (34, 24), "装甲战争", 32, TEXT, stroke=1)
+    text(draw, (34, 24), "开发机师", 32, TEXT, stroke=1)
     text(draw, (224, 34), "主城 / 作战指挥中心", 17, CYAN_BRIGHT, stroke=1)
     for x, label, value, color in (
         (520, "指挥等级", "Lv.01", CYAN_BRIGHT),
@@ -781,7 +781,6 @@ def compose_preview() -> None:
         (1076, 106),
     )
     text(draw, (1098, 117), "当前任务", 19, CYAN_BRIGHT, stroke=1)
-    canvas.alpha_composite(load("icon_close_x_32.png").resize((26, 26)), (1278, 112))
 
     thumb = Image.open(MAP_THUMB).convert("RGB").resize((198, 108), Image.Resampling.LANCZOS).convert("RGBA")
     canvas.alpha_composite(thumb, (1100, 154))
@@ -823,14 +822,15 @@ def compose_preview() -> None:
     text(draw, (1100, 516), "金属 +80   晶体 +2", 14, ORANGE_BRIGHT, stroke=1)
 
     # Bottom icon buttons.
-    for x, asset_name, label in (
-        (828, "icon_button_supply_48.png", "补给"),
-        (902, "icon_button_repair_48.png", "维修"),
-        (976, "icon_button_upgrade_48.png", "升级"),
+    for x, asset_name, label, state_text, state_color in (
+        (828, "icon_button_supply_48.png", "补给", "40金+1晶", CYAN_BRIGHT),
+        (902, "icon_button_repair_48.png", "维修", "已完好", TEXT_DIM),
+        (976, "icon_button_upgrade_48.png", "升级", "缺100金2晶", ORANGE_BRIGHT),
     ):
         icon = load(asset_name).resize((52, 52), Image.Resampling.LANCZOS)
         canvas.alpha_composite(icon, (x, 664))
         text(draw, (x + 29, 731), label, 12, TEXT_DIM, anchor="mm", stroke=1)
+        text(draw, (x + 29, 747), state_text, 10, state_color, anchor="mm", stroke=1)
 
     # Primary action: clean button and separate glow overlay.
     canvas.alpha_composite(
