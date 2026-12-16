@@ -34,6 +34,7 @@ TEXT = (234, 243, 249, 255)
 TEXT_DIM = (155, 180, 198, 255)
 
 SCALE = 4
+PANEL_SLICE_MARGIN = 14
 
 
 def scaled_box(box: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
@@ -79,6 +80,27 @@ def gradient_image(
         t = np.linspace(0.0, 1.0, height, dtype=np.float32)[:, None, None]
         values = start[None, None, :] * (1.0 - t) + end[None, None, :] * t
         values = np.repeat(values, width, axis=1)
+    return Image.fromarray(np.clip(values, 0, 255).astype(np.uint8), "RGBA")
+
+
+def sliced_panel_gradient(
+    width: int,
+    height: int,
+    top: tuple[int, int, int, int],
+    bottom: tuple[int, int, int, int],
+    edge_fraction: float = 0.10,
+) -> Image.Image:
+    """Keep the preserved panel rim bright while stretching the middle ramp."""
+    margin = PANEL_SLICE_MARGIN * SCALE
+    t = np.interp(
+        np.arange(height),
+        [0, margin - 1, height - margin, height - 1],
+        [0.0, edge_fraction, 1.0 - edge_fraction, 1.0],
+    ).astype(np.float32)[:, None, None]
+    start = np.array(top, dtype=np.float32)
+    end = np.array(bottom, dtype=np.float32)
+    values = start * (1.0 - t) + end * t
+    values = np.repeat(values, width, axis=1)
     return Image.fromarray(np.clip(values, 0, 255).astype(np.uint8), "RGBA")
 
 
@@ -143,7 +165,7 @@ def make_panel_frame(
         ).astype(np.uint8),
         "L",
     )
-    gradient = gradient_image(
+    gradient = sliced_panel_gradient(
         width * SCALE,
         height * SCALE,
         STEEL_LIGHT,
