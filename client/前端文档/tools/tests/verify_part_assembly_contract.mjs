@@ -296,6 +296,18 @@ try {
         /partAssemblyView\.resolve/,
         '机库与战斗共用的 BattlerCommander 必须使用装配视图计划',
     );
+    execFileSync('python3', [
+        path.join(import.meta.dirname, 'verify_part_assembly_sprites.py'),
+    ], {
+        input: JSON.stringify(entries.map((entry) => ({
+            partId: entry.partId,
+            slot: entry.slot,
+            sizeClass: entry.sizeClass,
+            mount: entry.mount,
+            allowedBounds: entry.allowedBounds,
+        }))),
+        stdio: ['pipe', 'pipe', 'inherit'],
+    });
     console.log('26 部件装配契约、512 共画布、挂点层级和共享视图回退校验通过');
 } finally {
     rmSync(output, { recursive: true, force: true });
