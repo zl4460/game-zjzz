@@ -133,6 +133,12 @@ export class HangarApp extends Component {
         screen.bindActions({
             selectSlot: (slot) => this.controller?.selectSlot(slot),
             selectCandidate: (partId) => this.controller?.selectCandidate(partId),
+            confirmPart: () => {
+                this.controller?.confirmCandidate();
+            },
+            cancelPartPreview: () => {
+                this.controller?.cancelCandidate();
+            },
             cyclePart: (direction) => this.controller?.cyclePart(direction),
             upgradeSlot: () => {
                 void this.upgradeActiveSlot();

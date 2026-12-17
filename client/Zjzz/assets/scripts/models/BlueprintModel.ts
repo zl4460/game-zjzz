@@ -83,4 +83,14 @@ export class MechBlueprintModel {
             this.authoritativeStats,
         );
     }
+
+    cloneWithSelection(selection: BlueprintSelection): MechBlueprintModel {
+        return new MechBlueprintModel(
+            this.name,
+            { ...selection },
+            this.id,
+            this.version,
+            this.authoritativeStats,
+        );
+    }
 }

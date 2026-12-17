@@ -466,22 +466,18 @@ for (let index = 1; index <= 3; index += 1) {
         sprite: { frame: assets.cardNormal, sliced: true },
     });
     addNode(card, 'CardSlot', {
-        size: [28, 28],
-        position: [0, 28],
+        size: [52, 52],
+        position: [0, 24],
         sprite: { frame: assets.itemSlot },
     });
-    addNode(card, 'CardGlyph', {
-        size: [28, 28],
-        position: [0, 28],
-        label: {
-            text: '核',
-            fontSize: 14,
-            color: color(124, 231, 255),
-        },
+    addNode(card, 'CardIcon', {
+        size: [50, 50],
+        position: [0, 24],
+        sprite: { frame: null },
     });
     addNode(card, 'CardName', {
         size: [122, 18],
-        position: [0, 2],
+        position: [0, -8],
         label: {
             text: '部件',
             fontSize: 12,
@@ -490,18 +486,17 @@ for (let index = 1; index <= 3; index += 1) {
         },
     });
     addNode(card, 'CardMeta', {
-    size: [122, 28],
-    position: [0, -13],
+        size: [122, 16],
+        position: [0, -21],
         label: {
-        text: '制式 I阶\n接口 1 · 可替换',
+            text: '制式 I阶 · 接口1 · 可替换',
             fontSize: 9,
-        lineHeight: 11,
             color: color(155, 180, 198),
         },
     });
     addNode(card, 'CardStats', {
         size: [122, 14],
-    position: [0, -40],
+        position: [0, -39],
         label: {
             text: '耐久 0 · 装甲 0',
             fontSize: 9,
@@ -511,11 +506,85 @@ for (let index = 1; index <= 3; index += 1) {
     });
     addNode(card, 'LockIcon', {
         size: [18, 18],
-        position: [52, 38],
+        position: [52, 40],
         active: false,
         sprite: { frame: assets.lock },
     });
 }
+const partDetail = addNode(partsTab, 'PartDetailPanel', {
+    size: [400, 116],
+    position: [0, -42],
+    active: false,
+    sprite: { frame: assets.panelFill, sliced: true },
+});
+addNode(partDetail, 'Title', {
+    size: [360, 18],
+    position: [0, 36],
+    label: {
+        text: '候选部件',
+        fontSize: 12,
+        color: color(238, 245, 251),
+        align: 0,
+    },
+});
+addNode(partDetail, 'Meta', {
+    size: [360, 16],
+    position: [0, 20],
+    label: {
+        text: 'M 型 · TURRET',
+        fontSize: 9,
+        color: color(124, 231, 255),
+        align: 0,
+    },
+});
+addNode(partDetail, 'Stats', {
+    size: [360, 16],
+    position: [0, 4],
+    label: {
+        text: '耐久 0 · 装甲 0',
+        fontSize: 9,
+        color: color(205, 228, 232),
+        align: 0,
+    },
+});
+addNode(partDetail, 'Reason', {
+    size: [360, 16],
+    position: [0, -12],
+    label: {
+        text: '',
+        fontSize: 9,
+        color: color(155, 180, 198),
+        align: 0,
+        overflow: 2,
+    },
+});
+const confirmPartButton = addNode(partDetail, 'ConfirmButton', {
+    size: [150, 26],
+    position: [-96, -36],
+    sprite: { frame: assets.buttonPrimary, sliced: true },
+});
+addNode(confirmPartButton, 'Label', {
+    size: [136, 20],
+    label: {
+        text: '替换当前部件',
+        fontSize: 11,
+        color: color(35, 24, 13),
+        outline: false,
+    },
+});
+const cancelPartButton = addNode(partDetail, 'CancelButton', {
+    size: [110, 26],
+    position: [70, -36],
+    sprite: { frame: assets.buttonSecondary, sliced: true },
+});
+addNode(cancelPartButton, 'Label', {
+    size: [96, 20],
+    label: {
+        text: '取消',
+        fontSize: 11,
+        color: color(205, 228, 232),
+    },
+});
 addNode(partsTab, 'DeltaPositiveLabel', {
     size: [420, 22],
     position: [0, -12],
@@ -538,9 +607,9 @@ addNode(partsTab, 'DeltaNegativeLabel', {
 });
 addNode(partsTab, 'PartsHint', {
     size: [420, 20],
-    position: [0, -76],
+    position: [0, -132],
     label: {
-        text: '点击卡片替换当前部件',
+        text: '点击图标查看详情，确认后替换当前部件',
         fontSize: 11,
         color: color(155, 180, 198),
     },

@@ -9,6 +9,7 @@ import {
 import { BlueprintSelection } from '../../models/BlueprintModel';
 import { ChipDefinition } from '../../models/PartGrowthModel';
 import { loadItemIcon } from '../../managers/ItemIconManager';
+import { loadPartIcon } from '../../managers/PartIconManager';
 import {
     HangarCandidateViewModel,
     HangarComparison,
@@ -22,6 +23,8 @@ const { ccclass, property } = _decorator;
 export interface HangarScreenActions {
     selectSlot(slot: HangarSlot): void;
     selectCandidate(partId: string): void;
+    confirmPart(): void;
+    cancelPartPreview(): void;
     cyclePart(direction: 1 | -1): void;
     upgradeSlot(): void;
     selectChipSocket(socketIndex: number): void;
@@ -38,7 +41,7 @@ interface CandidateCardRefs {
     node: Node;
     glow: Node | null;
     background: Sprite | null;
-    glyph: Label | null;
+    icon: Sprite | null;
     name: Label | null;
     meta: Label | null;
     stats: Label | null;
@@ -146,6 +149,13 @@ export class HangarScreenPrefab extends Component implements HangarView {
 
     private deltaPositiveLabel: Label | null = null;
     private deltaNegativeLabel: Label | null = null;
+    private partDetailPanel: Node | null = null;
+    private partDetailTitle: Label | null = null;
+    private partDetailMeta: Label | null = null;
+    private partDetailStats: Label | null = null;
+    private partDetailReason: Label | null = null;
+    private confirmPartButton: Node | null = null;
+    private confirmPartLabel: Label | null = null;
     private upgradeLevelLabel: Label | null = null;
     private upgradePipsLabel: Label | null = null;
     private upgradeNextLabel: Label | null = null;
@@ -223,6 +233,7 @@ export class HangarScreenPrefab extends Component implements HangarView {
         this.renderSlots(model);
         this.renderCandidates(model);
         this.renderComparison(model.comparison);
+        this.renderPartPreview(model);
         this.renderUpgrade(model);
         this.renderChips(model);
     }
@@ -311,6 +322,28 @@ export class HangarScreenPrefab extends Component implements HangarView {
         this.deltaNegativeLabel = partsTab
             ?.getChildByName('DeltaNegativeLabel')
             ?.getComponent(Label) ?? null;
+        this.partDetailPanel = partsTab?.getChildByName('PartDetailPanel')
+            ?? null;
+        this.partDetailTitle = this.partDetailPanel
+            ?.getChildByName('Title')?.getComponent(Label) ?? null;
+        this.partDetailMeta = this.partDetailPanel
+            ?.getChildByName('Meta')?.getComponent(Label) ?? null;
+        this.partDetailStats = this.partDetailPanel
+            ?.getChildByName('Stats')?.getComponent(Label) ?? null;
+        this.partDetailReason = this.partDetailPanel
+            ?.getChildByName('Reason')?.getComponent(Label) ?? null;
+        this.confirmPartButton = this.partDetailPanel
+            ?.getChildByName('ConfirmButton') ?? null;
+        this.confirmPartLabel = this.confirmPartButton
+            ?.getChildByName('Label')?.getComponent(Label) ?? null;
+        this.confirmPartButton?.on(Node.EventType.TOUCH_END, () => {
+            if (this.currentModel?.partPreview?.canConfirm) {
+                actions.confirmPart();
+            }
+        });
+        this.partDetailPanel
+            ?.getChildByName('CancelButton')
+            ?.on(Node.EventType.TOUCH_END, () => actions.cancelPartPreview());
         const candidateRow = partsTab?.getChildByName('CandidateRow');
         this.candidateCards.length = 0;
         for (let index = 1; index <= 3; index += 1) {
@@ -324,7 +357,7 @@ export class HangarScreenPrefab extends Component implements HangarView {
                 glow: node.getChildByName('CandidateGlow'),
                 background: node.getChildByName('CardBg')?.getComponent(Sprite)
                     ?? null,
-                glyph: node.getChildByName('CardGlyph')?.getComponent(Label)
+                icon: node.getChildByName('CardIcon')?.getComponent(Sprite)
                     ?? null,
                 name: node.getChildByName('CardName')?.getComponent(Label)
                     ?? null,
@@ -565,7 +598,6 @@ export class HangarScreenPrefab extends Component implements HangarView {
         const visibleCount = Math.min(pageCandidates.length, cardCount);
         const spacing = visibleCount >= 3 ? 136 : 142;
         const startX = -((visibleCount - 1) * spacing) / 2;
-        const glyph = slotGlyph(model.activeSlot);
         this.candidateCards.forEach((card, index) => {
             const candidate = pageCandidates[index];
             const visible = index < visibleCount && Boolean(candidate);
@@ -576,20 +608,25 @@ export class HangarScreenPrefab extends Component implements HangarView {
             }
             card.node.setPosition(startX + index * spacing, 0, 0);
             if (card.glow) {
-                card.glow.active = candidate.selected;
+                card.glow.active = candidate.selected || candidate.previewed;
             }
             if (card.background) {
                 card.background.color = !candidate.owned
                     ? new Color(130, 142, 152, 220)
-                    : candidate.selected
+                    : candidate.selected || candidate.previewed
                         ? new Color(255, 255, 255, 255)
                         : new Color(205, 224, 235, 255);
             }
-            if (card.glyph) {
-                card.glyph.string = glyph;
-                card.glyph.color = candidate.selected
-                    ? new Color(124, 231, 255, 255)
-                    : new Color(96, 168, 196, 255);
+            if (card.icon) {
+                card.icon.spriteFrame = null;
+                card.icon.color = candidate.owned
+                    ? new Color(255, 255, 255, 255)
+                    : new Color(130, 140, 148, 220);
+                loadPartIcon(candidate.id, (frame) => {
+                    if (card.partId === candidate.id && card.icon) {
+                        card.icon.spriteFrame = frame;
+                    }
+                });
             }
             if (card.lock) {
                 card.lock.active = !candidate.owned;
@@ -597,8 +634,8 @@ export class HangarScreenPrefab extends Component implements HangarView {
             this.setLabel(card.name, candidate.name);
             this.setLabel(
                 card.meta,
-                `${candidate.qualityLabel} ${candidate.tier}阶\n`
-                + `接口 ${candidate.interfaceLevel} · ${candidate.stateLabel}`,
+                `${candidate.qualityLabel} ${candidate.tier}阶 · `
+                + `接口${candidate.interfaceLevel} · ${candidate.stateLabel}`,
             );
             this.setLabel(card.stats, candidate.statsSummary);
             if (card.meta) {
@@ -611,6 +648,59 @@ export class HangarScreenPrefab extends Component implements HangarView {
                             : new Color(255, 180, 96, 255);
             }
         });
+    }
+
+    private renderPartPreview(model: HangarViewModel): void {
+        const preview = model.partPreview;
+        if (!preview) {
+            if (this.partDetailPanel) {
+                this.partDetailPanel.active = false;
+            }
+            if (this.deltaPositiveLabel) {
+                this.deltaPositiveLabel.node.active = true;
+            }
+            return;
+        }
+        if (this.partDetailPanel) {
+            this.partDetailPanel.active = true;
+        }
+        if (this.deltaPositiveLabel) {
+            this.deltaPositiveLabel.node.active = false;
+        }
+        if (this.deltaNegativeLabel) {
+            this.deltaNegativeLabel.node.active = false;
+        }
+        this.setLabel(
+            this.partDetailTitle,
+            `${preview.name} · ${preview.qualityLabel} ${preview.tier}阶`,
+        );
+        this.setLabel(
+            this.partDetailMeta,
+            `${preview.sizeClass} 型 · ${preview.mountClass}`,
+        );
+        this.setLabel(this.partDetailStats, preview.statsSummary);
+        const positive = preview.comparison?.positive.join('  ') ?? '';
+        const negative = preview.comparison?.negative.join('  ') ?? '';
+        const delta = [
+            positive ? `提升：${positive}` : '',
+            negative ? `代价：${negative}` : '',
+        ].filter(Boolean).join(' · ');
+        this.setLabel(
+            this.partDetailReason,
+            preview.canConfirm ? delta || '属性无变化' : preview.reason,
+        );
+        if (this.partDetailReason) {
+            this.partDetailReason.color = preview.canConfirm
+                ? new Color(155, 180, 198, 255)
+                : new Color(255, 180, 96, 255);
+        }
+        this.setLabel(this.confirmPartLabel, preview.actionLabel);
+        this.tintButton(this.confirmPartButton, preview.canConfirm);
+        if (this.confirmPartLabel) {
+            this.confirmPartLabel.color = preview.canConfirm
+                ? new Color(35, 24, 13, 255)
+                : new Color(110, 116, 120, 255);
+        }
     }
 
     private renderComparison(comparison: HangarComparison | null): void {

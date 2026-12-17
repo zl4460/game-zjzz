@@ -405,6 +405,14 @@ for (const nodeName of [
     'CandidateCard1',
     'CandidateCard2',
     'CandidateCard3',
+    'CardIcon',
+    'PartDetailPanel',
+    'Title',
+    'Meta',
+    'Stats',
+    'Reason',
+    'ConfirmButton',
+    'CancelButton',
     'DeltaPositiveLabel',
     'DeltaNegativeLabel',
     'UpgradeLevelLabel',
@@ -505,6 +513,8 @@ const hangarAppCode = await readFile(
     'utf8',
 );
 assert.match(hangarUiCode, /renderCandidates/);
+assert.match(hangarUiCode, /renderPartPreview/);
+assert.match(hangarUiCode, /loadPartIcon/);
 assert.match(hangarUiCode, /renderComparison/);
 assert.match(hangarUiCode, /selectCandidate/);
 assert.match(hangarUiCode, /updateActionAvailability/);

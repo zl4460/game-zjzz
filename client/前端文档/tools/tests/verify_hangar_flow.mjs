@@ -132,19 +132,32 @@ try {
 
     controller.selectSlot('lower');
     controller.cyclePart(1);
-    assert.equal(controller.currentBlueprint.selection.lower, 'lower-hover');
-    assert.ok(renders.at(-1).errors.some((error) => error.includes('超载')));
+    assert.equal(controller.currentBlueprint.selection.lower, 'lower-track');
+    assert.equal(controller.previewedPart, 'lower-hover');
     assert.equal(
         renders.at(-1).candidates.find((candidate) => candidate.selected)?.id,
-        'lower-hover',
+        'lower-track',
     );
-    assert.ok(renders.at(-1).comparison.positive.length > 0);
-    assert.ok(renders.at(-1).comparison.negative.length > 0);
-    assert.equal(controller.save(), false);
-    controller.cyclePart(1);
-    assert.equal(controller.currentBlueprint.selection.lower, 'lower-wheel');
+    assert.equal(renders.at(-1).partPreview?.canConfirm, false);
+    assert.match(renders.at(-1).partPreview?.reason ?? '', /超载/);
+    assert.ok(renders.at(-1).partPreview.comparison.positive.length > 0);
+    assert.ok(renders.at(-1).partPreview.comparison.negative.length > 0);
+    assert.equal(controller.confirmCandidate(), false);
+    assert.equal(controller.currentBlueprint.selection.lower, 'lower-track');
+    controller.cancelCandidate();
+    assert.equal(controller.previewedPart, null);
+    assert.equal(controller.save(), true);
+    controller.selectCandidate('lower-wheel');
+    assert.equal(controller.currentBlueprint.selection.lower, 'lower-track');
+    assert.equal(controller.confirmCandidate(), false);
+    assert.match(
+        renders.at(-1).partPreview?.reason ?? '',
+        /lower-track|lower-quad/,
+    );
+    controller.cancelCandidate();
     controller.selectCandidate('lower-track');
     assert.equal(controller.currentBlueprint.selection.lower, 'lower-track');
+    controller.cancelCandidate();
     assert.equal(controller.save(), true);
 
     const restored = store.load();
@@ -156,9 +169,15 @@ try {
 
     controller.selectSlot('core');
     controller.selectCandidate('core-r1');
+    assert.equal(controller.currentBlueprint.selection.core, 'core-r2');
+    assert.equal(renders.at(-1).partPreview?.actionLabel, '替换当前部件');
+    assert.equal(renders.at(-1).partPreview?.canConfirm, true);
+    assert.equal(controller.confirmCandidate(), true);
     assert.equal(controller.currentBlueprint.selection.core, 'core-r1');
     assert.equal(controller.isValid(), true);
     controller.selectCandidate('core-r2');
+    assert.equal(controller.currentBlueprint.selection.core, 'core-r1');
+    assert.equal(controller.confirmCandidate(), true);
     assert.equal(controller.currentBlueprint.selection.core, 'core-r2');
     assert.equal(controller.isValid(), true);
 

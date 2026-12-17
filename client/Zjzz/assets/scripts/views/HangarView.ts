@@ -13,10 +13,25 @@ export interface HangarCandidateViewModel {
     tier: string;
     owned: boolean;
     selected: boolean;
+    previewed: boolean;
     valid: boolean;
     interfaceLevel: number;
     statsSummary: string;
     stateLabel: string;
+}
+
+export interface HangarPartPreviewViewModel {
+    id: string;
+    name: string;
+    qualityLabel: string;
+    tier: string;
+    sizeClass: string;
+    mountClass: string;
+    statsSummary: string;
+    actionLabel: '替换当前部件' | '安装部件';
+    canConfirm: boolean;
+    reason: string;
+    comparison: HangarComparison | null;
 }
 
 export interface HangarComparison {
@@ -72,6 +87,7 @@ export interface HangarViewModel {
     slotSummaries: readonly HangarSlotSummaryViewModel[];
     candidates: readonly HangarCandidateViewModel[];
     comparison: HangarComparison | null;
+    partPreview: HangarPartPreviewViewModel | null;
     slotLevel: number;
     sockets: readonly HangarSocketViewModel[];
     chipSocketIndex: number;

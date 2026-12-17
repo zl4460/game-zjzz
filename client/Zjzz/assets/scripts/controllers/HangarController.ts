@@ -15,10 +15,15 @@ import {
     HangarCandidateViewModel,
     HangarChipDetailViewModel,
     HangarComparison,
+    HangarPartPreviewViewModel,
     HangarSlot,
     HangarView,
 } from '../views/HangarView';
 import { PartGrowthSnapshot } from '../models/PartGrowthModel';
+import {
+    getPartAssemblyEntry,
+    validatePartAssemblyCompatibility,
+} from '../managers/PartAssemblyCatalog';
 import {
     acceptsChip,
     CALIBRATION_CHIP_ID,
@@ -55,6 +60,7 @@ export class HangarController {
     private activeSlot: HangarSlot = 'core';
     private chipSocketIndex = 0;
     private selectedChipId: string | null = null;
+    private previewPartId: string | null = null;
     private lastComparison: HangarComparison | null = null;
 
     constructor(
@@ -86,6 +92,10 @@ export class HangarController {
         return this.chipSocketIndex;
     }
 
+    get previewedPart(): string | null {
+        return this.previewPartId;
+    }
+
     initialize(): void {
         this.refresh();
     }
@@ -101,6 +111,7 @@ export class HangarController {
         this.activeSlot = slot;
         this.chipSocketIndex = 0;
         this.selectedChipId = null;
+        this.previewPartId = null;
         this.lastComparison = null;
         this.refresh();
     }
@@ -128,12 +139,13 @@ export class HangarController {
         if (options.length === 0) {
             return;
         }
-        const currentId = this.blueprint.selection[this.activeSlot];
+        const currentId = this.previewPartId
+            ?? this.blueprint.selection[this.activeSlot];
         const currentIndex = options.findIndex((part) => part.id === currentId);
         const nextIndex = currentIndex < 0
             ? (direction > 0 ? 0 : options.length - 1)
             : (currentIndex + direction + options.length) % options.length;
-        this.selectPart(this.activeSlot, options[nextIndex].id);
+        this.selectCandidate(options[nextIndex].id);
     }
 
     selectPart(slot: HangarSlot, partId: string | null): void {
@@ -153,6 +165,7 @@ export class HangarController {
             growth,
         );
         this.selectedChipId = null;
+        this.previewPartId = null;
         this.lastComparison = makeComparison(
             previousValidation.stats,
             nextValidation.stats,
@@ -167,23 +180,61 @@ export class HangarController {
             this.view.showSaveStatus('该部件尚未拥有，无法装配');
             return;
         }
-        this.selectPart(this.activeSlot, partId);
+        if (!this.catalog.get(partId)) {
+            return;
+        }
+        const previousValidation = this.validateCurrent();
+        const previewSelection = {
+            ...this.blueprint.selection,
+            [this.activeSlot]: partId,
+        };
+        const previewValidation = this.assembly.validate(
+            this.blueprint.cloneWithSelection(previewSelection),
+            ownedIds,
+            this.growthSnapshot(),
+        );
+        this.previewPartId = partId;
+        this.selectedChipId = null;
+        this.lastComparison = makeComparison(
+            previousValidation.stats,
+            previewValidation.stats,
+            this.catalog.get(
+                this.blueprint.selection[this.activeSlot] ?? '',
+            )?.name ?? '原配置',
+        );
+        this.refresh();
+    }
+
+    confirmCandidate(): boolean {
+        const previewId = this.previewPartId;
+        if (!previewId) {
+            return false;
+        }
+        const selection = {
+            ...this.blueprint.selection,
+            [this.activeSlot]: previewId,
+        };
+        const errors = this.validateSelection(selection);
+        if (errors.length > 0) {
+            this.view.showSaveStatus(errors[0]);
+            return false;
+        }
+        this.selectPart(this.activeSlot, previewId);
+        return true;
+    }
+
+    cancelCandidate(): void {
+        this.previewPartId = null;
+        this.lastComparison = null;
+        this.refresh();
     }
 
     isValid(): boolean {
-        return this.assembly.validate(
-            this.blueprint,
-            this.players.player?.ownedPartIds,
-            this.growthSnapshot(),
-        ).valid;
+        return this.validateCurrent().valid;
     }
 
     save(): boolean {
-        const validation = this.assembly.validate(
-            this.blueprint,
-            this.players.player?.ownedPartIds,
-            this.growthSnapshot(),
-        );
+        const validation = this.validateCurrent();
         if (!validation.valid) {
             this.view.showSaveStatus('蓝图不合法，无法保存');
             return false;
@@ -196,11 +247,7 @@ export class HangarController {
     private refresh(): void {
         const player = this.players.player;
         const growth = this.growthSnapshot();
-        const validation = this.assembly.validate(
-            this.blueprint,
-            player?.ownedPartIds,
-            growth,
-        );
+        const validation = this.validateCurrent();
         const options = this.optionsForSlot(this.activeSlot);
         const selectedId = this.blueprint.selection[this.activeSlot];
         const currentStats = this.blueprint.authoritativeStats ?? validation.stats;
@@ -359,14 +406,14 @@ export class HangarController {
             const candidateBlueprint = this.blueprint.clone();
             candidateBlueprint.selection[this.activeSlot] = part.id;
             candidateBlueprint.authoritativeStats = null;
-            const candidateValidation = this.assembly.validate(
+            const candidateErrors = this.validateSelection(
+                candidateBlueprint.selection,
                 candidateBlueprint,
-                player?.ownedPartIds,
-                growth,
             );
             const owned = !player?.ownedPartIds
                 || player.ownedPartIds.has(part.id);
             const selected = part.id === selectedId;
+            const previewed = part.id === this.previewPartId;
             return {
                 id: part.id,
                 name: part.name,
@@ -374,18 +421,45 @@ export class HangarController {
                 tier: part.tier,
                 owned,
                 selected,
-                valid: owned && candidateValidation.valid,
+                previewed,
+                valid: owned && candidateErrors.length === 0,
                 interfaceLevel: part.interfaceLevel,
                 statsSummary: summarizePart(part),
                 stateLabel: !owned
                     ? '未拥有'
                     : selected
                         ? '已装备'
-                        : candidateValidation.valid
+                        : candidateErrors.length === 0
                             ? '可替换'
                             : '装配冲突',
             };
         });
+        const previewPart = this.catalog.get(this.previewPartId ?? '');
+        let partPreview: HangarPartPreviewViewModel | null = null;
+        if (this.previewPartId && previewPart) {
+            const previewSelection = {
+                ...this.blueprint.selection,
+                [this.activeSlot]: previewPart.id,
+            };
+            const previewErrors = this.validateSelection(previewSelection);
+            if (previewPart.id === selectedId) {
+                previewErrors.unshift('当前槽位已装备该部件');
+            }
+            const assemblyEntry = getPartAssemblyEntry(previewPart.id);
+            partPreview = {
+                id: previewPart.id,
+                name: previewPart.name,
+                qualityLabel: partQualityLabel(previewPart),
+                tier: previewPart.tier,
+                sizeClass: assemblyEntry?.sizeClass ?? 'M',
+                mountClass: assemblyEntry?.mountClass ?? '',
+                statsSummary: summarizePart(previewPart),
+                actionLabel: selectedId ? '替换当前部件' : '安装部件',
+                canConfirm: previewErrors.length === 0,
+                reason: previewErrors.join('；'),
+                comparison: this.lastComparison,
+            };
+        }
         this.view.render({
             blueprintName: this.blueprint.name,
             activeSlot: this.activeSlot,
@@ -405,6 +479,7 @@ export class HangarController {
             slotSummaries,
             candidates,
             comparison: this.lastComparison,
+            partPreview,
             slotLevel: currentSlotLevel,
             sockets,
             chipSocketIndex: this.chipSocketIndex,
@@ -424,6 +499,36 @@ export class HangarController {
 
     private growthSnapshot(): PartGrowthSnapshot | undefined {
         return this.players.player?.partGrowthSnapshot();
+    }
+
+    private validateCurrent() {
+        const validation = this.assembly.validate(
+            this.blueprint,
+            this.players.player?.ownedPartIds,
+            this.growthSnapshot(),
+        );
+        const compatibilityErrors = validatePartAssemblyCompatibility(
+            this.blueprint.selection,
+        ).map((issue) => `${issue.message}；建议：${issue.suggestion}`);
+        return {
+            ...validation,
+            valid: validation.valid && compatibilityErrors.length === 0,
+            errors: [...validation.errors, ...compatibilityErrors],
+        };
+    }
+
+    private validateSelection(
+        selection: BlueprintSelection,
+        blueprint = this.blueprint.cloneWithSelection(selection),
+    ): string[] {
+        const validation = this.assembly.validate(
+            blueprint,
+            this.players.player?.ownedPartIds,
+            this.growthSnapshot(),
+        );
+        const assemblyIssues = validatePartAssemblyCompatibility(selection)
+            .map((issue) => `${issue.message}；建议：${issue.suggestion}`);
+        return [...validation.errors, ...assemblyIssues];
     }
 
     private optionsForSlot(slot: HangarSlot): PartModel[] {
