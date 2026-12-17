@@ -16,6 +16,8 @@ import {
 import { BlueprintSelection } from '../../models/BlueprintModel';
 import { GrowthSlot } from '../../models/PartGrowthModel';
 import { PartAssemblyView } from '../PartAssemblyView';
+import { PartAssemblyRenderModule } from '../PartAssemblyView';
+import { loadPartSprite } from '../../managers/PartSpriteManager';
 import { TrimmedSpriteLayout } from './TrimmedSpriteLayout';
 
 const { ccclass, property } = _decorator;
@@ -91,6 +93,8 @@ export class BattleCommanderPrefab extends Component {
     healthBar: ProgressBar | null = null;
 
     private facing = 1;
+    private currentFaction: BattleFaction = 'PLAYER';
+    private appearanceRevision = 0;
     private fallbackVariant: 'enemy0' | 'enemy1' = 'enemy0';
     private upperAppearanceScale = 1;
     private lowerAppearanceScale = 1;
@@ -129,6 +133,8 @@ export class BattleCommanderPrefab extends Component {
 
     setFaction(faction: BattleFaction): void {
         const player = faction === 'PLAYER';
+        this.currentFaction = faction;
+        this.appearanceRevision++;
         this.fallbackVariant = player ? 'enemy0' : 'enemy1';
         this.setModuleFrames(player
             ? {
@@ -188,7 +194,14 @@ export class BattleCommanderPrefab extends Component {
     }
 
     applyPartAppearance(selection: BlueprintSelection): void {
-        this.applyPartAssemblyOrder(selection);
+        this.appearanceRevision++;
+        const plan = this.partAssemblyView.resolve(
+            selection,
+            this.facing < 0 ? -1 : 1,
+            this.fallbackVariant,
+        );
+        this.applyPartAssemblyOrder(plan.modules);
+        const allReady = plan.modules.every((module) => !module.usesFallback);
         this.lowerSprite && (this.lowerSprite.color = selection.lower === 'lower-hover'
             ? new Color(105, 218, 240, 255)
             : new Color(174, 190, 201, 255));
@@ -205,17 +218,34 @@ export class BattleCommanderPrefab extends Component {
         this.auxSprite && (this.auxSprite.color = selection.aux === 'aux-repair'
             ? new Color(130, 228, 180, 255)
             : new Color(190, 205, 214, 255));
-        this.upperAppearanceScale = selection.upper === 'upper-heavy' ? 1.06 : 0.97;
-        this.lowerAppearanceScale = selection.lower === 'lower-hover' ? 0.94 : 1;
+        this.upperAppearanceScale = allReady
+            ? 1
+            : selection.upper === 'upper-heavy' ? 1.06 : 0.97;
+        this.lowerAppearanceScale = allReady
+            ? 1
+            : selection.lower === 'lower-hover' ? 0.94 : 1;
         this.applyModuleScales();
+        const revision = this.appearanceRevision;
+        const faction = this.currentFaction;
+        for (const module of plan.modules) {
+            if (module.usesFallback) {
+                continue;
+            }
+            loadPartSprite(module.partId, (frame) => {
+                if (
+                    frame
+                    && revision === this.appearanceRevision
+                    && faction === this.currentFaction
+                ) {
+                    this.applyReadyPartSprite(module, frame);
+                }
+            });
+        }
     }
 
-    private applyPartAssemblyOrder(selection: BlueprintSelection): void {
-        const plan = this.partAssemblyView.resolve(
-            selection,
-            this.facing < 0 ? -1 : 1,
-            this.fallbackVariant,
-        );
+    private applyPartAssemblyOrder(
+        modules: readonly PartAssemblyRenderModule[],
+    ): void {
         const nodes: Record<GrowthSlot, Node | null> = {
             lower: this.lowerSprite?.node ?? null,
             upper: this.upperSprite?.node ?? null,
@@ -224,8 +254,61 @@ export class BattleCommanderPrefab extends Component {
             secondaryWeapon: this.secondaryPivot,
             aux: this.auxSprite?.node ?? null,
         };
-        for (const module of plan.modules) {
+        for (const module of modules) {
             nodes[module.slot]?.setSiblingIndex(module.zIndex / 10);
+        }
+    }
+
+    private applyReadyPartSprite(
+        module: PartAssemblyRenderModule,
+        frame: SpriteFrame,
+    ): void {
+        const sprite = this.spriteForSlot(module.slot);
+        if (!sprite) {
+            return;
+        }
+        const transform = sprite.node.getComponent(UITransform);
+        if (transform) {
+            transform.setContentSize(64, 64);
+        }
+        sprite.spriteFrame = frame;
+        sprite.color = this.currentFaction === 'PLAYER'
+            ? new Color(255, 255, 255, 255)
+            : new Color(255, 226, 218, 255);
+        if (module.slot === 'primaryWeapon' || module.slot === 'secondaryWeapon') {
+            const pivot = module.slot === 'primaryWeapon'
+                ? this.primaryPivot
+                : this.secondaryPivot;
+            sprite.node.setPosition(0, 0, sprite.node.position.z);
+            if (pivot) {
+                this.weaponPivotCenters.set(pivot, {
+                    x: module.mount.x * MODULE_CANVAS_SCALE,
+                    y: module.mount.y * MODULE_CANVAS_SCALE,
+                });
+            }
+        } else {
+            this.moduleCenters.set(sprite.node, {
+                x: module.mount.x * MODULE_CANVAS_SCALE,
+                y: module.mount.y * MODULE_CANVAS_SCALE,
+            });
+        }
+        this.applyModuleScales();
+    }
+
+    private spriteForSlot(slot: GrowthSlot): Sprite | null {
+        switch (slot) {
+            case 'lower':
+                return this.lowerSprite;
+            case 'upper':
+                return this.upperSprite;
+            case 'core':
+                return this.coreSprite;
+            case 'primaryWeapon':
+                return this.primarySprite;
+            case 'secondaryWeapon':
+                return this.secondarySprite;
+            default:
+                return this.auxSprite;
         }
     }
 

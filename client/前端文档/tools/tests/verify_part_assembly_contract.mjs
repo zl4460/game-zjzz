@@ -96,7 +96,7 @@ try {
         assert.equal(meta.userData.hasAlpha, true);
     }
     for (const entry of entries) {
-        assert.equal(entry.assetState, 'PENDING');
+        assert.equal(entry.assetState, 'READY');
         assert.deepEqual(entry.anchor, { x: 0.5, y: 0.5 });
         assert.equal(
             entry.spritePath,
@@ -264,15 +264,10 @@ try {
         '模块必须按固定层级组合',
     );
     for (const module of plan.modules) {
-        assert.equal(module.usesFallback, true);
-        const spriteSlot = module.slot === 'primaryWeapon'
-            ? 'primary'
-            : module.slot === 'secondaryWeapon'
-                ? 'secondary'
-                : module.slot;
+        assert.equal(module.usesFallback, false);
         assert.equal(
             module.spritePath,
-            `ui/hero/xiongying_enemy1_${spriteSlot}_0/spriteFrame`,
+            `ui/PartAssembly/${module.partId}/spriteFrame`,
         );
         assert.equal(module.scale, 1, '不得对单个部件自动拉伸填框');
         assert.equal(module.flipX, true);

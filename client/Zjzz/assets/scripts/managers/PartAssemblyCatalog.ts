@@ -154,7 +154,7 @@ function createEntry(partId: string, slot: GrowthSlot): PartAssemblyEntry {
         allowedBounds: rule.allowedBounds,
         spritePath: `ui/PartAssembly/${partId}/spriteFrame`,
         iconPath: `ui/PartIcons/${partId}/spriteFrame`,
-        assetState: 'PENDING',
+        assetState: 'READY',
         ...compatibility,
     });
 }
