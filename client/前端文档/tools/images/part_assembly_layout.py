@@ -30,8 +30,8 @@ SLOT_MOUNTS = {
     "aux": (-90.0, 127.0),
     "upper": (-42.0, 44.0),
     "core": (-4.5, 26.5),
-    "primaryWeapon": (116.0, 53.0),
-    "secondaryWeapon": (-164.5, 54.5),
+    "primaryWeapon": (104.0, 53.0),
+    "secondaryWeapon": (40.0, 100.0),
 }
 SLOT_BOUNDS = {
     "lower": (-250, -250, 170, 150),
@@ -39,7 +39,7 @@ SLOT_BOUNDS = {
     "upper": (-235, -80, 140, 235),
     "core": (-100, -60, 100, 130),
     "primaryWeapon": (-20, -60, 250, 200),
-    "secondaryWeapon": (-250, -60, 40, 200),
+    "secondaryWeapon": (-80, -20, 160, 200),
 }
 SIZE_BOXES = {
     "core": {

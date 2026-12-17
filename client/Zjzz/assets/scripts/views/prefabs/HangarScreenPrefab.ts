@@ -1113,6 +1113,8 @@ function mountClassLabel(value: string): string {
             return '炮塔挂点';
         case 'CHASSIS':
             return '通用底盘';
+        case 'COMMAND_TURRET':
+            return '指挥炮塔座';
         case 'HUMANOID_CHASSIS':
             return '四足腰环';
         case 'HUMANOID_UPPER':

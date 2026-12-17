@@ -141,6 +141,31 @@ def main() -> None:
             assert_contact(masks, upper, aux, "上身与辅助")
         for core in ["core-r1", "core-r2", "core-c1", "core-h1"]:
             assert_contact(masks, upper, core, "上身与核心")
+    for part_id in [
+        "upper-command",
+        "lower-hover",
+        "secondary-flame",
+        "weapon-missile",
+        "weapon-cannon",
+        "weapon-energy",
+        "aux-ammo",
+    ]:
+        icon = Image.open(ICON_ROOT / f"{part_id}.png").convert("RGBA")
+        assert len(connected_components(icon)) == 1, (
+            f"{part_id} 必须只有单一实体主体，不能保留烟团、火星或粒子"
+        )
+    hover_icon = Image.open(ICON_ROOT / "lower-hover.png").convert("RGBA")
+    assert hover_icon.getchannel("A").getbbox()[3] <= 158, (
+        "lower-hover 下方不得保留推进尾焰"
+    )
+    for part_id, cx, cy in [
+        ("weapon-cannon", 208, 143),
+        ("weapon-energy", 211, 141),
+    ]:
+        icon = Image.open(ICON_ROOT / f"{part_id}.png").convert("RGBA")
+        assert muzzle_glow_pixels(icon, cx, cy, 18, 20) == 0, (
+            f"{part_id} 炮口区域不得烘焙发光效果"
+        )
     print("26 个装配 Sprite 的轮廓、边界和 S/M/L 层级校验通过")
 
 def world_mask(image: Image.Image, mount: dict[str, float]) -> np.ndarray:
@@ -171,6 +196,59 @@ def assert_contact(
 
 def product(left: list[str], right: list[str]) -> list[tuple[str, str]]:
     return [(first, second) for first in left for second in right]
+
+
+def connected_components(image: Image.Image) -> list[list[tuple[int, int]]]:
+    alpha = np.asarray(image.convert("RGBA"))[:, :, 3] > 16
+    height, width = alpha.shape
+    seen = np.zeros_like(alpha, dtype=bool)
+    components: list[list[tuple[int, int]]] = []
+    for y, x in zip(*np.nonzero(alpha)):
+        if seen[y, x]:
+            continue
+        stack = [(int(y), int(x))]
+        seen[y, x] = True
+        points: list[tuple[int, int]] = []
+        while stack:
+            current_y, current_x = stack.pop()
+            points.append((current_y, current_x))
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                next_y, next_x = current_y + dy, current_x + dx
+                if (
+                    0 <= next_y < height
+                    and 0 <= next_x < width
+                    and alpha[next_y, next_x]
+                    and not seen[next_y, next_x]
+                ):
+                    seen[next_y, next_x] = True
+                    stack.append((next_y, next_x))
+        components.append(points)
+    return components
+
+
+def muzzle_glow_pixels(
+    image: Image.Image,
+    center_x: int,
+    center_y: int,
+    radius_x: int,
+    radius_y: int,
+) -> int:
+    rgba = np.asarray(image.convert("RGBA"))
+    y, x = np.mgrid[: rgba.shape[0], : rgba.shape[1]]
+    inside = (
+        ((x - center_x) / radius_x) ** 2
+        + ((y - center_y) / radius_y) ** 2
+        <= 1
+    )
+    red = rgba[:, :, 0].astype(int)
+    blue = rgba[:, :, 2].astype(int)
+    glow = (
+        inside
+        & (rgba[:, :, 3] > 0)
+        & (red > 110)
+        & (red > blue * 1.2)
+    )
+    return int(glow.sum())
 
 
 if __name__ == "__main__":

@@ -86,7 +86,7 @@ class AssemblyManagerTest {
                         && error.contains("lower-quad")
         ));
 
-        AssemblyValidationResult humanoidOnTrack = assembly.validate(selection(
+        AssemblyValidationResult commandTurretOnTrack = assembly.validate(selection(
                 "core-r2",
                 "upper-command",
                 "lower-track",
@@ -94,9 +94,9 @@ class AssemblyManagerTest {
                 null,
                 null
         ));
-        assertFalse(humanoidOnTrack.isValid());
-        assertTrue(humanoidOnTrack.getErrors().stream().anyMatch(
-                error -> error.contains("hip-ring")
+        assertFalse(commandTurretOnTrack.isValid());
+        assertTrue(commandTurretOnTrack.getErrors().stream().anyMatch(
+                error -> error.contains("waist-ring")
                         && error.contains("lower-quad")
         ));
 
@@ -132,8 +132,8 @@ class AssemblyManagerTest {
     }
 
     @Test
-    void acceptsMatchingHumanoidAndHeavyWeaponBuilds() {
-        AssemblyValidationResult humanoid = assembly.validate(selection(
+    void acceptsMatchingCommandTurretAndHeavyWeaponBuilds() {
+        AssemblyValidationResult commandTurret = assembly.validate(selection(
                 "core-r2",
                 "upper-command",
                 "lower-quad",
@@ -150,7 +150,10 @@ class AssemblyManagerTest {
                 null
         ));
 
-        assertTrue(humanoid.isValid(), String.join("；", humanoid.getErrors()));
+        assertTrue(
+                commandTurret.isValid(),
+                String.join("；", commandTurret.getErrors())
+        );
         assertTrue(
                 heavyWeapon.isValid(),
                 String.join("；", heavyWeapon.getErrors())
@@ -159,7 +162,7 @@ class AssemblyManagerTest {
                 .getMountClass());
         assertTrue(catalog.findAssembly("lower-quad")
                 .getProvides()
-                .contains("hip-ring"));
+                .contains("waist-ring"));
     }
 
     private BlueprintSelection selection(

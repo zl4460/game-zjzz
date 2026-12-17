@@ -188,7 +188,7 @@ export class HangarApp extends Component {
             }
             node.parent = previewAnchor;
             node.setPosition(0, 8, 0);
-            node.setScale(3.4, 3.4, 1);
+            node.setScale(5.2, 5.2, 1);
             const healthBar = node.getChildByName('HealthBar');
             if (healthBar) {
                 healthBar.active = false;

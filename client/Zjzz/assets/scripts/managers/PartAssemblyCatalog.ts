@@ -83,7 +83,7 @@ export const PART_ASSEMBLY_SLOT_RULES: Readonly<
     primaryWeapon: Object.freeze({
         slot: 'primaryWeapon',
         label: '主武器',
-        mount: Object.freeze({ x: 116, y: 53 }),
+        mount: Object.freeze({ x: 104, y: 53 }),
         anchor: CENTER_ANCHOR,
         zIndex: 60,
         allowedBounds: Object.freeze({
@@ -97,13 +97,13 @@ export const PART_ASSEMBLY_SLOT_RULES: Readonly<
     secondaryWeapon: Object.freeze({
         slot: 'secondaryWeapon',
         label: '副武器',
-        mount: Object.freeze({ x: -164.5, y: 54.5 }),
+        mount: Object.freeze({ x: 40, y: 100 }),
         anchor: CENTER_ANCHOR,
         zIndex: 30,
         allowedBounds: Object.freeze({
-            minX: -250,
-            minY: -60,
-            maxX: 40,
+            minX: -80,
+            minY: -20,
+            maxX: 160,
             maxY: 200,
         }),
         usesWeaponPivot: true,
@@ -327,9 +327,9 @@ function compatibilityFor(partId: string, slot: GrowthSlot): Pick<
         mountClass = 'WEAPON';
     }
     if (partId === 'upper-command') {
-        mountClass = 'HUMANOID_UPPER';
-        provides = ['humanoid-upper'];
-        requires.push('hip-ring');
+        mountClass = 'COMMAND_TURRET';
+        provides = ['command-turret'];
+        requires.push('waist-ring');
         occupies.push('top-aux');
     }
     if (partId === 'upper-heavy') {
@@ -400,6 +400,9 @@ function mountCapacityFor(sizeClass: PartSizeClass): PartMountCapacity {
 
 function requirementSuggestion(requirement: string): string {
     if (requirement === 'hip-ring') {
+        return '请搭配 lower-quad 四足底盘，或改用普通炮塔式上身';
+    }
+    if (requirement === 'waist-ring') {
         return '请搭配 lower-quad 四足底盘，或改用普通炮塔式上身';
     }
     if (requirement === 'heavy-chassis-socket') {

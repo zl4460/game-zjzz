@@ -7,6 +7,7 @@ export type PartMountClass =
     | 'POWER_CORE'
     | 'TURRET'
     | 'CHASSIS'
+    | 'COMMAND_TURRET'
     | 'HUMANOID_CHASSIS'
     | 'HUMANOID_UPPER'
     | 'WEAPON'

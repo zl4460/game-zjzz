@@ -554,6 +554,10 @@ export class HangarController {
             return `${partName}需要髋环连接；建议：搭配四足底盘，`
                 + '或改用普通炮塔式上身';
         }
+        if (issue.message.includes('waist-ring')) {
+            return `${partName}需要稳定腰环；建议：搭配四足底盘，`
+                + '或改用普通炮塔式上身';
+        }
         if (issue.message.includes('heavy-chassis-socket')) {
             return `${partName}需要重型底盘接口；建议：`
                 + '搭配履带底盘或四足底盘';

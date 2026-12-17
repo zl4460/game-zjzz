@@ -167,14 +167,14 @@ try {
     );
     assert.equal(
         assembly.getPartAssemblyEntry('upper-command').mountClass,
-        'HUMANOID_UPPER',
+        'COMMAND_TURRET',
     );
     assert.equal(
         assembly.getPartAssemblyEntry('lower-quad').mountClass,
         'HUMANOID_CHASSIS',
     );
     assert.ok(
-        assembly.getPartAssemblyEntry('lower-quad').provides.includes('hip-ring'),
+        assembly.getPartAssemblyEntry('lower-quad').provides.includes('waist-ring'),
     );
     const universalSelection = {
         core: 'core-r2',
@@ -202,14 +202,14 @@ try {
         ),
         '大型上身必须拒绝普通轮式底盘并给出替换建议',
     );
-    const humanoidOnTrack = assembly.validatePartAssemblyCompatibility({
+    const commandTurretOnTrack = assembly.validatePartAssemblyCompatibility({
         ...universalSelection,
         upper: 'upper-command',
     });
-    assert.equal(humanoidOnTrack.length, 1);
-    assert.equal(humanoidOnTrack[0].code, 'MOUNT_REQUIREMENT');
-    assert.match(humanoidOnTrack[0].message, /hip-ring/);
-    assert.match(humanoidOnTrack[0].suggestion, /lower-quad/);
+    assert.equal(commandTurretOnTrack.length, 1);
+    assert.equal(commandTurretOnTrack[0].code, 'MOUNT_REQUIREMENT');
+    assert.match(commandTurretOnTrack[0].message, /waist-ring/);
+    assert.match(commandTurretOnTrack[0].suggestion, /lower-quad/);
     assert.deepEqual(
         [...assembly.validatePartAssemblyCompatibility({
             ...universalSelection,
@@ -217,30 +217,30 @@ try {
             lower: 'lower-quad',
         })],
         [],
-        '四足下身的腰环允许高等人形上身',
+        '四足下身的腰环允许指挥炮塔上身',
     );
-    const heavyOnHumanoid = assembly.validatePartAssemblyCompatibility({
+    const heavyOnCommand = assembly.validatePartAssemblyCompatibility({
         ...universalSelection,
         upper: 'upper-command',
         lower: 'lower-quad',
         primaryWeapon: 'weapon-energy',
     });
     assert.ok(
-        heavyOnHumanoid.some(
+        heavyOnCommand.some(
             (issue) =>
                 issue.partId === 'weapon-energy'
                 && issue.message.includes('heavy-primary-socket'),
         ),
         '重武器接口冲突必须给出具体原因',
     );
-    const radarOnHumanoid = assembly.validatePartAssemblyCompatibility({
+    const radarOnCommand = assembly.validatePartAssemblyCompatibility({
         ...universalSelection,
         upper: 'upper-command',
         lower: 'lower-quad',
         aux: 'aux-radar',
     });
     assert.ok(
-        radarOnHumanoid.some(
+        radarOnCommand.some(
             (issue) =>
                 issue.code === 'MOUNT_OCCUPIED'
                 && issue.partId === 'aux-radar'
@@ -291,7 +291,7 @@ try {
     assert.equal(
         plan.compatibilityIssues.length,
         2,
-        '高等人形组合应同时报告重武器接口不足与顶部辅助位冲突',
+        '指挥炮塔组合应同时报告重武器接口不足与顶部辅助位冲突',
     );
 
     const serverAssembly = JSON.parse(readFileSync(

@@ -102,7 +102,7 @@
     {
       "id": "upper-command",
       "category": "UPPER",
-      "name": "指挥上身",
+      "name": "指挥炮塔",
       "quality": "ADVANCED",
       "tier": "II",
       "interfaceLevel": 2,

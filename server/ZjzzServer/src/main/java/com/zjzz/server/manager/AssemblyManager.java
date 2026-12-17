@@ -166,6 +166,9 @@ public class AssemblyManager {
         if ("hip-ring".equals(requirement)) {
             return "请搭配 lower-quad 四足底盘，或改用普通炮塔式上身";
         }
+        if ("waist-ring".equals(requirement)) {
+            return "请搭配 lower-quad 四足底盘，或改用普通炮塔式上身";
+        }
         if ("heavy-chassis-socket".equals(requirement)) {
             return "请搭配 lower-track 履带底盘或 lower-quad 四足底盘";
         }

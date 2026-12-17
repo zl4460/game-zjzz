@@ -126,9 +126,9 @@
       "partId": "upper-command",
       "sizeClass": "M",
       "mountCapacity": "STANDARD",
-      "mountClass": "HUMANOID_UPPER",
-      "provides": ["humanoid-upper"],
-      "requires": ["hip-ring"],
+      "mountClass": "COMMAND_TURRET",
+      "provides": ["command-turret"],
+      "requires": ["waist-ring"],
       "occupies": ["top-aux"],
       "requiresClear": [],
       "clearanceZones": ["top-aux"]

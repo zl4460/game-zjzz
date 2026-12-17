@@ -60,7 +60,7 @@ COMBINATIONS = (
         },
     ),
     (
-        "四足人形指挥",
+        "四足指挥炮塔",
         {
             "lower": "lower-quad",
             "aux": "aux-shield",
