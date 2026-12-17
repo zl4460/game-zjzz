@@ -2,9 +2,14 @@
 
 开始任何改动前，必须先阅读：
 
+- `client/前端文档/开发会话交接-装甲战争-两槽位重建.md`
+- `client/前端文档/两槽位装甲战斗与八方向资源规范-v0.1.md`
+- `client/前端文档/UI系统完整度与缺口清单.md`
+
+仅在回看 `main` 六部位版本时，再读取：
+
 - `client/前端文档/开发会话交接-装甲战争-机库.md`
 - `client/前端文档/机库系统设计-v0.1.md`
-- `client/前端文档/UI系统完整度与缺口清单.md`
 
 ## 工作方式
 
@@ -13,8 +18,8 @@
 - 完成代码后至少运行：
   - `node "/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/app.asar.unpacked/node_modules/typescript/bin/tsc" -p client/Zjzz/tsconfig.json --noEmit --skipLibCheck`
   - `cd client/Zjzz && npm run verify`
-  - `cd server/ZjzzServer && /tmp/apache-maven-3.9.16/bin/mvn test`
-- 只暂存本次任务文件，提交后执行 `git push origin main`。
+- `cd server/ZjzzServer && /tmp/apache-maven-3.9.9/bin/mvn test`
+- 只暂存本次任务文件，提交后推送当前分支。
 
 ## 不要提交
 
@@ -23,19 +28,19 @@
 - `client/前端文档/ui_concept_exploration_v2/主城概念图1.jpg`
 - `client/前端文档/ui_concept_exploration_v2/机库概念图.jpg`
 
-## 当前阶段
+## 分支与当前阶段
 
-机库数据闭环、六槽位共享强化、品质/等阶、芯片详情确认交互、物品/芯片
-正式图标、26 个部件装配契约、共享装配视图骨架和逐件兼容设计文档已经完成。
-26 个部件 Icon、512 装配 Sprite、共享运行时加载、`READY` 状态、尺寸分级
-归一化、批量组合验收、服务端装配兼容校验和共享槽位 Lv.3/Lv.5 里程碑均已
-完成。里程碑效果只取决于共享槽位等级，副武器和辅助槽未安装部件时不激活；
-不得重新绑定到单件部件等级。机库视觉验收已完成一轮修正：全部部件统一朝右，
-预览机甲挂到 `PreviewPanel/PreviewAnchor`，主武器最前、副武器在上身之后，
-候选卡和冲突详情已调整。下一步是在刷新后的 1334×750 实机预览中做最终视觉
-复核。以下静态动态特效已清理：炮口闪光、枪口火焰、导弹烟尾、推进喷焰和
-供弹粒子不得烘焙进正式素材；`upper-command` 已改为无人指挥炮塔，旧人形胸甲
-方案废弃。副武器改为机身上后侧挂点 `(40,100)`，主武器挂点 `(104,53)`。
+- `main`：`cb2acaf`，六部位机库、26 部件、六槽位强化与芯片完整版本，
+  作为历史可玩快照保留。
+- 当前分支：`rebuild/weapon-armor-8dir`。
+- 新分支目标：只保留一个装甲和一个武器，重建数值、强化、芯片、机库与
+  八方向战斗资源。
+- 当前进度：两槽位设计 v0.1 与重建交接已经建立；尚未把旧六部位代码改造成
+  两槽位实现。
+
+新分支开始代码改动时，先实现纯规则与配置，再完成“履带测试装甲 + 标准
+重炮”垂直切片，最后批量出图。非人形武器独立旋转；人形固定武器与行走图
+后续另开阶段。
 
 ## 开发服务端
 
@@ -43,7 +48,7 @@
 
 ```bash
 cd server/ZjzzServer
-/tmp/apache-maven-3.9.16/bin/mvn spring-boot:run \
+/tmp/apache-maven-3.9.9/bin/mvn spring-boot:run \
   -Dspring-boot.run.useTestClasspath=true \
   '-Dspring-boot.run.arguments=--spring.config.location=file:src/test/resources/application-test.yml --spring.sql.init.schema-locations=file:src/test/resources/schema-h2.sql'
 ```
