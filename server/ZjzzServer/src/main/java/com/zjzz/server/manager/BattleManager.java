@@ -29,7 +29,7 @@ import java.util.UUID;
 @Service
 public class BattleManager {
 
-    private static final String RULES_VERSION = "p0-rules-1";
+    private static final String RULES_VERSION = "p0-rules-2";
     private static final long VICTORY_METAL = 100;
     private static final long VICTORY_CRYSTAL = 10;
     private static final long DEFEAT_METAL = 30;
@@ -121,7 +121,15 @@ public class BattleManager {
                 seed,
                 blueprint.getConfigVersion(),
                 RULES_VERSION,
-                snapshot(blueprint, validation.getStats(), growth),
+                snapshot(
+                        blueprint,
+                        validation.getStats(),
+                        growth,
+                        SlotMilestoneRules.resolve(
+                                blueprint.getSelection(),
+                                growth
+                        )
+                ),
                 now
         );
         return new BattleStartResponse(
@@ -248,7 +256,8 @@ public class BattleManager {
     private String snapshot(
             BlueprintRepository.StoredBlueprint blueprint,
             AssemblyStats stats,
-            PartGrowthSnapshot growth
+            PartGrowthSnapshot growth,
+            Map<String, Object> slotMilestones
     ) {
         Map<String, Object> snapshot = new LinkedHashMap<>();
         snapshot.put("blueprintId", blueprint.getId());
@@ -256,6 +265,7 @@ public class BattleManager {
         snapshot.put("selection", blueprint.getSelection());
         snapshot.put("growth", growth);
         snapshot.put("stats", stats);
+        snapshot.put("slotMilestones", slotMilestones);
         snapshot.put("configVersion", blueprint.getConfigVersion());
         return writeJson(snapshot);
     }

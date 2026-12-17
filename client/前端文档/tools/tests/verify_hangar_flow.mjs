@@ -91,6 +91,12 @@ try {
     assert.equal(renders.at(-1).candidates.length, 4);
     assert.equal(renders.at(-1).slotSummaries.length, 6);
     assert.equal(renders.at(-1).slotLevel, 1);
+    assert.deepEqual(
+        renders.at(-1).milestones.map((milestone) => milestone.unlocked),
+        [false, false],
+        'Lv.1 不得提前显示里程碑已解锁',
+    );
+    assert.equal(renders.at(-1).milestones[0].name, '循环增益');
     assert.equal(renders.at(-1).sockets.length, 2);
     assert.equal(renders.at(-1).sockets[0].unlocked, false);
     assert.equal(renders.at(-1).upgradeCost.metal, 40);
@@ -196,6 +202,11 @@ try {
     assert.equal(controller.currentBlueprint.authoritativeStats, null);
     assert.equal(renders.at(-1).stats.energyCapacity, 82);
     assert.equal(renders.at(-1).sockets[0].unlocked, true);
+    assert.deepEqual(
+        renders.at(-1).milestones.map((milestone) => milestone.unlocked),
+        [true, false],
+        '核心槽 Lv.3 只解锁第一档里程碑',
+    );
     assert.equal(renders.at(-1).chipOptions.length, 10);
     controller.selectChip('chip-energy-common');
     assert.equal(renders.at(-1).chipDetail?.canConfirm, true);

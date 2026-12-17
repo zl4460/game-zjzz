@@ -51,6 +51,7 @@ import {
 } from './prefabs/WeaponVisualFrames';
 import { WeaponAudioView } from './WeaponAudioView';
 import { MapElementView } from './MapElementView';
+import { activeSlotMilestoneCount } from '../models/SlotMilestoneModel';
 
 const PROJECTILE_POOL_CAPACITY = 256;
 const PROJECTILE_POOL_PREWARM = 96;
@@ -300,31 +301,25 @@ export class WarTestView {
             formationCommand,
         }, deltaSeconds);
         this.hud?.setResult(field.result);
+        let status = '';
         if (field.result) {
-            this.hud?.setStatus(
-                this.syncStatus ?? '战斗结束：点击“重开”重新开始',
-            );
+            status = this.syncStatus ?? '战斗结束：点击“重开”重新开始';
         } else if (field.mode === 'CAMPAIGN') {
             if (field.waveState === 'CLEARED') {
-                this.hud?.setStatus(
-                    `第 ${field.waveNumber} 波已清理 · ${field.waveCountdown.toFixed(1)} 秒后下一波`,
-                );
+                status = `第 ${field.waveNumber} 波已清理 · ${field.waveCountdown.toFixed(1)} 秒后下一波`;
             } else if (field.waveState === 'BOSS') {
-                this.hud?.setStatus('精英 Boss 出现：注意火焰弹与导弹');
+                status = '精英 Boss 出现：注意火焰弹与导弹';
             } else {
-                this.hud?.setStatus(
-                    `第 ${field.waveNumber}/${field.waveCount} 波 · 消灭全部敌人`,
-                );
+                status = `第 ${field.waveNumber}/${field.waveCount} 波 · 消灭全部敌人`;
             }
         } else if (field.mode === 'MISSION') {
-            this.hud?.setStatus(field.missionStatusText || '正在执行任务');
+            status = field.missionStatusText || '正在执行任务';
         } else {
-            this.hud?.setStatus(
-                manualControl
-                    ? '拖动左侧摇杆移动，按住右侧按钮开火'
-                    : '自动战斗中：主机甲和 61 个小兵由 AI 控制',
-            );
+            status = manualControl
+                ? '拖动左侧摇杆移动，按住右侧按钮开火'
+                : '自动战斗中：主机甲和 61 个小兵由 AI 控制';
         }
+        this.hud?.setStatus(this.statusWithCommander(field, status));
     }
 
     getMoveDirection(): { x: number; y: number } {
@@ -334,6 +329,24 @@ export class WarTestView {
 
     isFireHeld(): boolean {
         return this.hud?.isFireHeld() ?? false;
+    }
+
+    private statusWithCommander(
+        field: BattlefieldModel,
+        status: string,
+    ): string {
+        const commander = field.units.get('P-COMMANDER');
+        if (!commander) {
+            return status;
+        }
+        const shield = commander.shield > 0
+            ? `  护盾 ${Math.ceil(commander.shield)}`
+            : '';
+        const milestones = activeSlotMilestoneCount(commander.milestones);
+        const telemetry = `HP ${Math.ceil(commander.hp)}/${commander.maxHp}`
+            + `${shield}`
+            + (milestones > 0 ? `  里程碑 ${milestones}/12` : '');
+        return `${status}  |  ${telemetry}`;
     }
 
     consumeEvents(events: readonly BattleEventModel[]): void {

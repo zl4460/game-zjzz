@@ -3,12 +3,18 @@ import {
     BattleProjectileModel,
 } from '../models/BattleProjectileModel';
 import { BattlefieldModel } from '../models/BattlefieldModel';
-import { BattleUnitModel } from '../models/BattleUnitModel';
+import {
+    BattlePoint,
+    BattleUnitModel,
+} from '../models/BattleUnitModel';
 import {
     WeaponDefinition,
     WeaponKind,
 } from '../models/WeaponModel';
 import { BattleMath } from '../utils/BattleMath';
+import {
+    SLOT_MILESTONE_EFFECTS,
+} from '../models/SlotMilestoneModel';
 
 interface PendingDamage {
     target: BattleUnitModel;
@@ -22,6 +28,7 @@ interface PendingDamage {
  */
 export class CombatManager {
     private projectileSequence = 0;
+    private readonly previousPositions = new Map<string, BattlePoint>();
 
     update(field: BattlefieldModel, deltaSeconds: number): BattleEventModel[] {
         const events: BattleEventModel[] = [];
@@ -30,6 +37,11 @@ export class CombatManager {
             if (!unit.alive) {
                 continue;
             }
+            const previous = this.previousPositions.get(unit.id);
+            this.updateLowerCharge(unit, previous, deltaSeconds);
+            this.previousPositions.set(unit.id, { ...unit.position });
+            this.updateShieldState(unit, deltaSeconds);
+            this.updateSupportEffects(unit, deltaSeconds, events);
             unit.cooldown = Math.max(0, unit.cooldown - deltaSeconds);
             unit.hitFlashSeconds = Math.max(0, unit.hitFlashSeconds - deltaSeconds);
             unit.actionLockSeconds = Math.max(
@@ -59,8 +71,29 @@ export class CombatManager {
                     || unit.distanceTo(target) > weapon.definition.attackRange + target.radius) {
                     continue;
                 }
-                weapon.fire();
-                this.spawnProjectile(field, unit, target, weapon.definition);
+                weapon.fire(this.weaponCooldownScale(unit, weapon.mountSlot));
+                const shot = this.resolveShot(unit, weapon.mountSlot);
+                this.spawnProjectile(
+                    field,
+                    unit,
+                    target,
+                    weapon.definition,
+                    shot.damageMultiplier,
+                );
+                if (
+                    weapon.mountSlot === 'secondaryWeapon'
+                    && unit.milestones.secondaryWeapon >= 5
+                ) {
+                    this.spawnProjectile(
+                        field,
+                        unit,
+                        target,
+                        weapon.definition,
+                        shot.damageMultiplier
+                            * SLOT_MILESTONE_EFFECTS.secondaryExtraShotScale,
+                        7,
+                    );
+                }
                 if (weapon.definition.kind === 'LASER') {
                     unit.actionLockSeconds = Math.max(
                         unit.actionLockSeconds,
@@ -106,10 +139,16 @@ export class CombatManager {
         owner: BattleUnitModel,
         target: BattleUnitModel,
         weapon: WeaponDefinition,
+        damageMultiplier: number,
+        laneOffset = 0,
     ): void {
         this.projectileSequence += 1;
-        const muzzle = owner.muzzlePoint(weapon.kind);
         const hitPoint = target.hitPoint();
+        const muzzle = this.offsetMuzzle(
+            owner.muzzlePoint(weapon.kind),
+            hitPoint,
+            laneOffset,
+        );
         field.projectiles.push(new BattleProjectileModel({
             id: `PROJECTILE-${this.projectileSequence}`,
             ownerId: owner.id,
@@ -122,7 +161,7 @@ export class CombatManager {
             speed: weapon.projectileSpeed,
             maxSpeed: weapon.projectileMaxSpeed,
             acceleration: weapon.projectileAcceleration,
-            damage: owner.attack * weapon.damageScale,
+            damage: owner.attack * weapon.damageScale * damageMultiplier,
             radius: weapon.projectileRadius,
             maxAge: weapon.maxAge,
             kind: weapon.kind,
@@ -349,7 +388,22 @@ export class CombatManager {
         if (!target.alive) {
             return;
         }
-        const damage = Math.max(1, rawDamage - target.armor);
+        let damage = Math.max(1, rawDamage - target.armor);
+        if (target.milestones.upper >= 3) {
+            damage = Math.max(
+                1,
+                damage * SLOT_MILESTONE_EFFECTS.upperDamageScale,
+            );
+        }
+        if (target.shield > 0 && damage > 0) {
+            const absorbed = Math.min(target.shield, damage);
+            target.shield -= absorbed;
+            damage -= absorbed;
+            if (target.shield <= 0) {
+                target.shield = 0;
+                target.shieldSeconds = 0;
+            }
+        }
         target.hp = Math.max(0, target.hp - damage);
         target.hitFlashSeconds = 0.12;
         const hitPoint = target.hitPoint();
@@ -361,11 +415,21 @@ export class CombatManager {
             weaponKind,
         });
         if (target.hp > 0) {
+            this.tryEmergencyShield(target, events);
             return;
         }
         target.state = 'DEAD';
         target.targetId = null;
         source.kills += 1;
+        if (source.milestones.core >= 5) {
+            for (const weapon of source.weapons) {
+                weapon.cooldown = Math.max(
+                    0,
+                    weapon.cooldown
+                        - SLOT_MILESTONE_EFFECTS.coreKillRefundSeconds,
+                );
+            }
+        }
         events.push({
             type: 'DEATH',
             faction: source.faction,
@@ -373,5 +437,204 @@ export class CombatManager {
             strength: target.isCommander ? 2.8 : 1,
             weaponKind,
         });
+    }
+
+    private weaponCooldownScale(
+        unit: BattleUnitModel,
+        mountSlot: 'primaryWeapon' | 'secondaryWeapon' | null,
+    ): number {
+        let scale = 1;
+        if (unit.milestones.core >= 3) {
+            scale *= SLOT_MILESTONE_EFFECTS.coreCooldownScale;
+        }
+        if (
+            mountSlot === 'secondaryWeapon'
+            && unit.milestones.secondaryWeapon >= 3
+        ) {
+            scale *= SLOT_MILESTONE_EFFECTS.secondaryCooldownScale;
+        }
+        return scale;
+    }
+
+    private resolveShot(
+        unit: BattleUnitModel,
+        mountSlot: 'primaryWeapon' | 'secondaryWeapon' | null,
+    ): { damageMultiplier: number } {
+        let multiplier = 1;
+        if (
+            mountSlot === 'primaryWeapon'
+            && unit.milestones.primaryWeapon >= 3
+        ) {
+            multiplier *= SLOT_MILESTONE_EFFECTS.primaryDamageScale;
+            if (unit.milestones.primaryWeapon >= 5) {
+                unit.primaryShotCount += 1;
+                if (unit.primaryShotCount % 4 === 0) {
+                    multiplier *= SLOT_MILESTONE_EFFECTS.primaryFourthShotScale;
+                }
+            }
+        }
+        if (
+            mountSlot === 'secondaryWeapon'
+            && unit.milestones.secondaryWeapon >= 3
+        ) {
+            unit.secondaryShotCount += 1;
+        }
+        if (unit.milestones.lower >= 5 && unit.lowerChargedShotReady) {
+            multiplier *= SLOT_MILESTONE_EFFECTS.lowerChargedShotScale;
+            unit.lowerChargedShotReady = false;
+            unit.lowerMoveChargeSeconds = 0;
+        }
+        return { damageMultiplier: multiplier };
+    }
+
+    private offsetMuzzle(
+        muzzle: BattlePoint,
+        target: BattlePoint,
+        laneOffset: number,
+    ): BattlePoint {
+        if (laneOffset === 0) {
+            return muzzle;
+        }
+        const dx = target.x - muzzle.x;
+        const dy = target.y - muzzle.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance <= 0.0001) {
+            return muzzle;
+        }
+        return {
+            x: muzzle.x - dy / distance * laneOffset,
+            y: muzzle.y + dx / distance * laneOffset,
+        };
+    }
+
+    private updateLowerCharge(
+        unit: BattleUnitModel,
+        previous: BattlePoint | undefined,
+        deltaSeconds: number,
+    ): void {
+        if (unit.milestones.lower < 5) {
+            return;
+        }
+        const moved = Boolean(
+            previous
+            && Math.hypot(
+                unit.position.x - previous.x,
+                unit.position.y - previous.y,
+            ) > 0.001,
+        );
+        if (moved) {
+            unit.lowerMoveChargeSeconds = Math.min(
+                SLOT_MILESTONE_EFFECTS.lowerChargeSeconds,
+                unit.lowerMoveChargeSeconds + deltaSeconds,
+            );
+        } else {
+            unit.lowerMoveChargeSeconds = Math.max(
+                0,
+                unit.lowerMoveChargeSeconds - deltaSeconds * 0.5,
+            );
+        }
+        if (
+            unit.lowerMoveChargeSeconds
+            >= SLOT_MILESTONE_EFFECTS.lowerChargeSeconds
+        ) {
+            unit.lowerChargedShotReady = true;
+        }
+    }
+
+    private updateShieldState(
+        unit: BattleUnitModel,
+        deltaSeconds: number,
+    ): void {
+        if (unit.shieldSeconds <= 0) {
+            return;
+        }
+        unit.shieldSeconds = Math.max(0, unit.shieldSeconds - deltaSeconds);
+        if (unit.shieldSeconds <= 0) {
+            unit.shield = 0;
+        }
+    }
+
+    private tryEmergencyShield(
+        target: BattleUnitModel,
+        events: BattleEventModel[],
+    ): void {
+        if (
+            target.milestones.upper < 5
+            || target.emergencyShieldUsed
+            || target.maxHp <= 0
+            || target.hp / target.maxHp
+                >= SLOT_MILESTONE_EFFECTS.upperEmergencyHpRatio
+        ) {
+            return;
+        }
+        target.emergencyShieldUsed = true;
+        target.shield = Math.max(
+            target.shield,
+            target.maxHp * SLOT_MILESTONE_EFFECTS.upperEmergencyShieldRatio,
+        );
+        target.shieldSeconds = Math.max(
+            target.shieldSeconds,
+            SLOT_MILESTONE_EFFECTS.upperEmergencyShieldSeconds,
+        );
+        events.push({
+            type: 'SHIELD',
+            faction: target.faction,
+            position: target.hitPoint(),
+            strength: 1.25,
+        });
+    }
+
+    private updateSupportEffects(
+        unit: BattleUnitModel,
+        deltaSeconds: number,
+        events: BattleEventModel[],
+    ): void {
+        if (unit.milestones.aux < 3) {
+            return;
+        }
+        const levelFive = unit.milestones.aux >= 5;
+        const interval = levelFive
+            ? SLOT_MILESTONE_EFFECTS.auxLv5Interval
+            : SLOT_MILESTONE_EFFECTS.auxLv3Interval;
+        unit.supportPulseSeconds += deltaSeconds;
+        while (unit.supportPulseSeconds >= interval) {
+            unit.supportPulseSeconds -= interval;
+            const wasLow = unit.maxHp > 0
+                && unit.hp / unit.maxHp
+                    < SLOT_MILESTONE_EFFECTS.auxLv5ShieldHpRatio;
+            const heal = Math.round(
+                unit.maxHp * (
+                    levelFive
+                        ? SLOT_MILESTONE_EFFECTS.auxLv5HealRatio
+                        : SLOT_MILESTONE_EFFECTS.auxLv3HealRatio
+                ),
+            );
+            const before = unit.hp;
+            unit.hp = Math.min(unit.maxHp, unit.hp + heal);
+            if (unit.hp > before) {
+                events.push({
+                    type: 'HEAL',
+                    faction: unit.faction,
+                    position: unit.hitPoint(),
+                    strength: 1,
+                });
+            }
+            if (levelFive && wasLow) {
+                unit.shield = Math.max(
+                    unit.shield,
+                    unit.maxHp * SLOT_MILESTONE_EFFECTS.auxLv5ShieldRatio,
+                );
+                unit.shieldSeconds = Math.max(
+                    unit.shieldSeconds,
+                    SLOT_MILESTONE_EFFECTS.auxLv5ShieldSeconds,
+                );
+                events.push({
+                    type: 'SHIELD',
+                    faction: unit.faction,
+                    position: unit.hitPoint(),
+                    strength: 0.9,
+                });
+            }
+        }
     }
 }

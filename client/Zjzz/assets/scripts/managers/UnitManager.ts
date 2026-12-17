@@ -8,7 +8,11 @@ import {
     AssemblyStats,
     BlueprintSelection,
 } from '../models/BlueprintModel';
-import { WeaponKind } from '../models/WeaponModel';
+import {
+    WeaponDefinition,
+    WeaponKind,
+    WeaponMountSlot,
+} from '../models/WeaponModel';
 import { WeaponCatalog } from './WeaponCatalog';
 import { UnitCombatConfigStore } from './UnitCombatConfig';
 import {
@@ -19,6 +23,11 @@ import {
     MissionEnemyGroupDefinition,
     MissionMinionRole,
 } from '../models/MissionStageModel';
+import {
+    emptySlotMilestoneTiers,
+    resolveSlotMilestoneTiers,
+    SLOT_MILESTONE_EFFECTS,
+} from '../models/SlotMilestoneModel';
 
 interface UnitStats {
     maxHp: number;
@@ -101,6 +110,7 @@ type MinionRole = Exclude<BattleRole, 'COMMANDER' | 'BOSS'>;
 export interface PlayerCommanderLoadout {
     selection: BlueprintSelection;
     stats: AssemblyStats;
+    slotLevels?: Readonly<Record<string, number>>;
 }
 
 export const MINION_ROLES: ReadonlyArray<MinionRole> = [
@@ -121,6 +131,22 @@ const WEAPON_BY_ROLE: Record<MinionRole, WeaponKind> = {
     CANNON: 'SHELL',
     MISSILE: 'MISSILE',
     LASER: 'LASER',
+};
+
+const PRIMARY_WEAPON_BY_PART: Readonly<Record<string, WeaponKind>> = {
+    'weapon-mg': 'BULLET',
+    'weapon-cannon': 'SHELL',
+    'weapon-laser': 'LASER',
+    'weapon-energy': 'ENERGY',
+    'weapon-missile-main': 'MISSILE',
+    'weapon-flame': 'FLAME',
+};
+
+const SECONDARY_WEAPON_BY_PART: Readonly<Record<string, WeaponKind>> = {
+    'weapon-missile': 'MISSILE',
+    'secondary-grenade': 'SHELL',
+    'secondary-laser': 'LASER',
+    'secondary-flame': 'FLAME',
 };
 
 /**
@@ -301,15 +327,32 @@ export class UnitManager {
         y: number,
         loadout?: PlayerCommanderLoadout,
     ): BattleUnitModel {
+        const milestones = faction === 'PLAYER' && loadout
+            ? resolveSlotMilestoneTiers(
+                loadout.slotLevels,
+                loadout.selection,
+            )
+            : emptySlotMilestoneTiers();
         const stats = faction === 'PLAYER' && loadout
             ? {
                 ...COMMANDER_STATS,
                 maxHp: Math.round(3000 + loadout.stats.hp * 4.5),
                 armor: Math.round(12 + loadout.stats.armor * 0.7),
                 attack: Math.round(100 + loadout.stats.firepower),
-                moveSpeed: 34 + loadout.stats.speed * 3,
+                moveSpeed: (34 + loadout.stats.speed * 3)
+                    * (milestones.lower >= 3
+                        ? SLOT_MILESTONE_EFFECTS.lowerSpeedScale
+                        : 1),
             }
             : COMMANDER_STATS;
+        const weaponLoadout = faction === 'PLAYER' && loadout
+            ? commanderWeapons(loadout.selection)
+            : {
+                definitions: [
+                    WeaponCatalog.get(faction === 'PLAYER' ? 'ENERGY' : 'FLAME'),
+                ],
+                slots: [null] as Array<WeaponMountSlot | null>,
+            };
         const profile = UnitCombatConfigStore.active.profile('COMMANDER', faction);
         return new BattleUnitModel({
             id: faction === 'PLAYER' ? 'P-COMMANDER' : 'E-COMMANDER',
@@ -319,12 +362,12 @@ export class UnitManager {
             x,
             y,
             initialCooldown: 0.25,
-            weapons: [
-                WeaponCatalog.get(faction === 'PLAYER' ? 'ENERGY' : 'FLAME'),
-            ],
+            weapons: weaponLoadout.definitions,
+            weaponSlots: weaponLoadout.slots,
             appearance: faction === 'PLAYER' ? loadout?.selection : undefined,
             muzzleOffsets: profile.muzzles,
             hitOffset: profile.hitPoint,
+            milestones,
             ...stats,
         });
     }
@@ -375,6 +418,25 @@ export class UnitManager {
                 return '激光机';
         }
     }
+}
+
+function commanderWeapons(selection: BlueprintSelection): {
+    definitions: WeaponDefinition[];
+    slots: Array<WeaponMountSlot | null>;
+} {
+    const primaryKind = selection.primaryWeapon
+        ? PRIMARY_WEAPON_BY_PART[selection.primaryWeapon] ?? 'ENERGY'
+        : 'ENERGY';
+    const definitions = [WeaponCatalog.get(primaryKind)];
+    const slots: Array<WeaponMountSlot | null> = ['primaryWeapon'];
+    const secondaryKind = selection.secondaryWeapon
+        ? SECONDARY_WEAPON_BY_PART[selection.secondaryWeapon]
+        : undefined;
+    if (secondaryKind) {
+        definitions.push(WeaponCatalog.get(secondaryKind));
+        slots.push('secondaryWeapon');
+    }
+    return { definitions, slots };
 }
 
 function automaticMissionRoles(capacity: number): MinionRole[] {

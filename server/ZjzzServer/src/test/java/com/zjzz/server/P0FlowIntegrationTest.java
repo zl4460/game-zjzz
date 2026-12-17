@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -82,11 +83,21 @@ class P0FlowIntegrationTest {
                                 + "\"blueprintId\":" + blueprintId + ","
                                 + "\"configVersion\":\"p0.1\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.rulesVersion").value("p0-rules-1"))
+                .andExpect(jsonPath("$.data.rulesVersion").value("p0-rules-2"))
                 .andReturn();
         String battleId = objectMapper.readTree(
                 battleResult.getResponse().getContentAsString()
         ).get("data").get("battleId").asText();
+        String battleSnapshot = jdbc.queryForObject(
+                "SELECT blueprint_snapshot_json FROM battle_session "
+                        + "WHERE id = ?",
+                String.class,
+                battleId
+        );
+        assertTrue(
+                battleSnapshot.contains("\"slotMilestones\""),
+                "开战快照必须记录服务端权威槽位里程碑"
+        );
 
         String settleBody = "{\"result\":\"VICTORY\",\"durationMs\":74000,"
                 + "\"waveReached\":3,\"bossDefeated\":true,"

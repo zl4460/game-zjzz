@@ -35,6 +35,7 @@ import {
     PART_QUALITY_LABELS,
     partQualityLabel,
 } from '../managers/PartGrowthRules';
+import { SLOT_MILESTONES } from '../models/SlotMilestoneModel';
 
 const SLOT_LABELS: Record<HangarSlot, string> = {
     core: '核心',
@@ -255,6 +256,12 @@ export class HangarController {
         const currentSlotLevel = player
             ? player.slotLevel(this.activeSlot)
             : 1;
+        const milestones = SLOT_MILESTONES[this.activeSlot].map(
+            (milestone) => ({
+                ...milestone,
+                unlocked: currentSlotLevel >= milestone.level,
+            }),
+        );
         const sockets = [0, 1].map((index) => {
             const unlockLevel = getSocketUnlockLevel(index);
             const chipId = selectedId && player
@@ -481,6 +488,7 @@ export class HangarController {
             comparison: this.lastComparison,
             partPreview,
             slotLevel: currentSlotLevel,
+            milestones,
             sockets,
             chipSocketIndex: this.chipSocketIndex,
             selectedChipId: this.selectedChipId,

@@ -744,12 +744,22 @@ export class HangarScreenPrefab extends Component implements HangarView {
         );
         this.setLabel(
             this.upgradePipsLabel,
-            '强化对当前槽位全部部件生效 · Lv.3 槽A · Lv.5 槽B',
+            model.milestones.map(
+                (milestone) =>
+                    `Lv.${milestone.level} ${milestone.name}`
+                    + `${milestone.unlocked ? '✓' : '○'}`,
+            ).join(' · '),
         );
         if (model.upgradeCost) {
+            const nextMilestone = model.milestones.find(
+                (milestone) => milestone.level === model.slotLevel + 1,
+            );
             this.setLabel(
                 this.upgradeNextLabel,
-                `下一等级 Lv.${model.slotLevel + 1}`,
+                `下一等级 Lv.${model.slotLevel + 1}`
+                    + (nextMilestone
+                        ? `：${nextMilestone.description}`
+                        : ''),
             );
             this.setLabel(
                 this.upgradeCostLabel,

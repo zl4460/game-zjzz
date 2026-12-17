@@ -159,6 +159,7 @@ export class GameApp extends Component {
             const hullRatio = Math.max(0.05, Math.min(1, hull / 100));
             return this.createRuntime(loadedMission, {
                 selection: blueprint.selection,
+                slotLevels: { ...(remoteState?.slotLevels ?? {}) },
                 stats: {
                     ...baseStats,
                     hp: Math.round(baseStats.hp * hullRatio * levelBonus),

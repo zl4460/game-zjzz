@@ -65,11 +65,13 @@ export class BattleEffectView {
         item.node.setPosition(event.position.x, event.position.y, 0);
         item.opacity.opacity = 255;
         const trail = event.type === 'TRAIL';
-        item.node.setScale(trail ? 0.42 : 0.55, trail ? 0.42 : 0.55, 1);
+        const sustain = event.type === 'HEAL' || event.type === 'SHIELD';
+        const initialScale = trail ? 0.42 : sustain ? 0.65 : 0.55;
+        item.node.setScale(initialScale, initialScale, 1);
         const visual = WeaponCatalog.get(event.weaponKind ?? 'BULLET').visual;
         item.transform?.setContentSize(
-            trail ? 26 : 48,
-            trail ? 26 : 64,
+            trail ? 26 : sustain ? 58 : 48,
+            trail ? 26 : sustain ? 58 : 64,
         );
         if (item.sprite) {
             const kind = event.weaponKind ?? 'BULLET';
@@ -82,6 +84,10 @@ export class BattleEffectView {
             }
             if (trail) {
                 item.sprite.color = new Color(176, 166, 150, 155);
+            } else if (event.type === 'HEAL') {
+                item.sprite.color = new Color(112, 238, 170, 255);
+            } else if (event.type === 'SHIELD') {
+                item.sprite.color = new Color(104, 222, 255, 255);
             } else if (event.type === 'DEATH') {
                 item.sprite.color = new Color(255, 88, 50, 255);
             } else if (frame) {
@@ -95,12 +101,14 @@ export class BattleEffectView {
         }
         const targetScale = trail
             ? 1
-            : event.type === 'DEATH'
-                ? visual.deathScale
-                : event.type === 'HIT'
-                    ? visual.hitScale
-                    : visual.muzzleScale;
-        const duration = trail ? 0.55 : 0.22;
+            : sustain
+                ? 1.35
+                : event.type === 'DEATH'
+                    ? visual.deathScale
+                    : event.type === 'HIT'
+                        ? visual.hitScale
+                        : visual.muzzleScale;
+        const duration = trail ? 0.55 : sustain ? 0.42 : 0.22;
         tween(item.node)
             .parallel(
                 tween().to(duration, {

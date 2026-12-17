@@ -12,8 +12,13 @@ import {
     UnitWeaponModel,
     WeaponDefinition,
     WeaponKind,
+    WeaponMountSlot,
 } from './WeaponModel';
 import { BlueprintSelection } from './BlueprintModel';
+import {
+    emptySlotMilestoneTiers,
+    SlotMilestoneTiers,
+} from './SlotMilestoneModel';
 
 export interface BattlePoint {
     x: number;
@@ -45,6 +50,7 @@ export class BattleUnitModel {
     readonly structureId: string | null;
     readonly muzzleOffsets: Partial<Record<WeaponKind, BattlePoint>>;
     readonly hitOffset: BattlePoint;
+    readonly milestones: SlotMilestoneTiers;
 
     position: BattlePoint;
     facingRadians = 0;
@@ -56,6 +62,14 @@ export class BattleUnitModel {
     actionLockSeconds = 0;
     kills = 0;
     routeWaypointIndex = 0;
+    shield = 0;
+    shieldSeconds = 0;
+    supportPulseSeconds = 0;
+    primaryShotCount = 0;
+    secondaryShotCount = 0;
+    lowerMoveChargeSeconds = 0;
+    lowerChargedShotReady = false;
+    emergencyShieldUsed = false;
 
     constructor(config: {
         id: string;
@@ -77,10 +91,12 @@ export class BattleUnitModel {
         leashDistance?: number;
         initialCooldown?: number;
         weapons?: readonly WeaponDefinition[];
+        weaponSlots?: readonly (WeaponMountSlot | null)[];
         appearance?: BlueprintSelection;
         structureId?: string;
         muzzleOffsets?: Partial<Record<WeaponKind, BattlePoint>>;
         hitOffset?: BattlePoint;
+        milestones?: Partial<SlotMilestoneTiers>;
     }) {
         this.id = config.id;
         this.faction = config.faction;
@@ -108,8 +124,13 @@ export class BattleUnitModel {
             (weapon, index) => new UnitWeaponModel(
                 weapon,
                 (config.initialCooldown ?? 0) + index * 0.12,
+                config.weaponSlots?.[index] ?? null,
             ),
         );
+        this.milestones = {
+            ...emptySlotMilestoneTiers(),
+            ...(config.milestones ?? {}),
+        };
         this.appearance = config.appearance
             ? { ...config.appearance }
             : null;

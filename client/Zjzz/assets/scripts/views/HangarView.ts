@@ -73,6 +73,13 @@ export interface HangarSlotSummaryViewModel {
     socketText: string;
 }
 
+export interface HangarMilestoneViewModel {
+    level: 3 | 5;
+    name: string;
+    description: string;
+    unlocked: boolean;
+}
+
 export interface HangarViewModel {
     blueprintName: string;
     activeSlot: HangarSlot;
@@ -89,6 +96,7 @@ export interface HangarViewModel {
     comparison: HangarComparison | null;
     partPreview: HangarPartPreviewViewModel | null;
     slotLevel: number;
+    milestones: readonly HangarMilestoneViewModel[];
     sockets: readonly HangarSocketViewModel[];
     chipSocketIndex: number;
     selectedChipId: string | null;

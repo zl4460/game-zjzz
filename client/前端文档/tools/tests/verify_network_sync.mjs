@@ -128,7 +128,7 @@ try {
                     battleId: 'battle-1',
                     seed: 9,
                     configVersion: 'p0.1',
-                    rulesVersion: 'p0-rules-1',
+                    rulesVersion: 'p0-rules-2',
                     expiresAt: new Date(Date.now() + 60_000).toISOString(),
                 },
                 requestId: 'battle',

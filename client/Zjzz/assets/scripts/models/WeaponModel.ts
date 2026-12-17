@@ -5,6 +5,7 @@ export type WeaponKind =
     | 'LASER'
     | 'ENERGY'
     | 'FLAME';
+export type WeaponMountSlot = 'primaryWeapon' | 'secondaryWeapon';
 
 export interface WeaponVisualStyle {
     readonly projectileWidth: number;
@@ -50,6 +51,7 @@ export class UnitWeaponModel {
     constructor(
         readonly definition: WeaponDefinition,
         initialCooldown = 0,
+        readonly mountSlot: WeaponMountSlot | null = null,
     ) {
         this.cooldown = initialCooldown;
     }
@@ -62,7 +64,8 @@ export class UnitWeaponModel {
         return this.cooldown <= 0;
     }
 
-    fire(): void {
-        this.cooldown = this.definition.attackInterval;
+    fire(cooldownScale = 1): void {
+        this.cooldown = this.definition.attackInterval
+            * Math.max(0.1, cooldownScale);
     }
 }
