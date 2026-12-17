@@ -2,9 +2,11 @@ import {
     PART_ASSEMBLY_CANVAS_EXTENT,
     PartAssemblyBounds,
     PartAssemblyEntry,
+    PartMountCapacity,
     PartMountClass,
     PartAssemblyPoint,
     PartAssemblySlotRule,
+    PartSizeClass,
 } from '../models/PartAssemblyModel';
 import { GrowthSlot } from '../models/PartGrowthModel';
 import { PartModel } from '../models/PartModel';
@@ -14,6 +16,7 @@ export interface PartAssemblyCompatibilityIssue {
     readonly partId: string;
     readonly otherPartId?: string;
     readonly message: string;
+    readonly suggestion: string;
 }
 
 const CENTER_ANCHOR: PartAssemblyPoint = Object.freeze({ x: 0.5, y: 0.5 });
@@ -236,6 +239,17 @@ export function validatePartAssemblyCatalog(
                 issues.push(`${entry.partId}.${label} 存在空标签`);
             }
         }
+        const expectedClearance = entry.occupies
+            .concat(entry.requiresClear)
+            .filter((value, index, all) => all.indexOf(value) === index);
+        if (
+            expectedClearance.length !== entry.clearanceZones.length
+            || expectedClearance.some(
+                (zone) => entry.clearanceZones.indexOf(zone) < 0,
+            )
+        ) {
+            issues.push(`${entry.partId}.clearanceZones 与占位标签不一致`);
+        }
     }
     for (const partId of expectedIds) {
         if (!seen.has(partId)) {
@@ -264,6 +278,7 @@ export function validatePartAssemblyCompatibility(
                     code: 'MOUNT_REQUIREMENT',
                     partId: entry.partId,
                     message: `${entry.partId} 需要装配能力：${requirement}`,
+                    suggestion: requirementSuggestion(requirement),
                 });
             }
         }
@@ -277,6 +292,7 @@ export function validatePartAssemblyCompatibility(
                     partId: entry.partId,
                     otherPartId: blocking.partId,
                     message: `${entry.partId} 需要空置区域 ${zone}，已被 ${blocking.partId} 占用`,
+                    suggestion: `移除 ${blocking.partId}，或更换不占用 ${zone} 的部件`,
                 });
             }
         }
@@ -286,7 +302,14 @@ export function validatePartAssemblyCompatibility(
 
 function compatibilityFor(partId: string, slot: GrowthSlot): Pick<
     PartAssemblyEntry,
-    'mountClass' | 'provides' | 'requires' | 'occupies' | 'requiresClear'
+    | 'sizeClass'
+    | 'mountCapacity'
+    | 'mountClass'
+    | 'provides'
+    | 'requires'
+    | 'occupies'
+    | 'requiresClear'
+    | 'clearanceZones'
 > {
     let mountClass: PartMountClass = 'UTILITY';
     let provides: string[] = [];
@@ -309,9 +332,15 @@ function compatibilityFor(partId: string, slot: GrowthSlot): Pick<
         requires.push('hip-ring');
         occupies.push('top-aux');
     }
+    if (partId === 'upper-heavy') {
+        requires.push('heavy-chassis-socket');
+    }
+    if (partId === 'lower-track' || partId === 'lower-quad') {
+        provides.push('heavy-chassis-socket');
+    }
     if (partId === 'lower-quad') {
         mountClass = 'HUMANOID_CHASSIS';
-        provides = ['waist-ring', 'hip-ring'];
+        provides.push('waist-ring', 'hip-ring');
     }
     if (partId === 'weapon-energy') {
         mountClass = 'HEAVY_WEAPON';
@@ -321,13 +350,65 @@ function compatibilityFor(partId: string, slot: GrowthSlot): Pick<
         mountClass = 'TOP_SENSOR';
         requiresClear.push('top-aux');
     }
+    const sizeClass = sizeClassFor(partId);
+    const clearanceZones = occupies
+        .concat(requiresClear)
+        .filter((value, index, all) => all.indexOf(value) === index);
     return {
+        sizeClass,
+        mountCapacity: mountCapacityFor(sizeClass),
         mountClass,
         provides: Object.freeze(provides),
         requires: Object.freeze(requires),
         occupies: Object.freeze(occupies),
         requiresClear: Object.freeze(requiresClear),
+        clearanceZones: Object.freeze(clearanceZones),
     };
+}
+
+function sizeClassFor(partId: string): PartSizeClass {
+    if (
+        partId === 'upper-heavy'
+        || partId === 'lower-quad'
+        || partId === 'weapon-energy'
+    ) {
+        return 'L';
+    }
+    if (
+        partId === 'core-r1'
+        || partId === 'upper-light'
+        || partId === 'lower-hover'
+        || partId === 'weapon-mg'
+        || partId === 'weapon-flame'
+        || partId === 'secondary-laser'
+        || partId === 'secondary-flame'
+        || partId === 'aux-repair'
+        || partId === 'aux-ammo'
+        || partId === 'aux-radar'
+    ) {
+        return 'S';
+    }
+    return 'M';
+}
+
+function mountCapacityFor(sizeClass: PartSizeClass): PartMountCapacity {
+    if (sizeClass === 'L') {
+        return 'HEAVY';
+    }
+    return sizeClass === 'S' ? 'LIGHT' : 'STANDARD';
+}
+
+function requirementSuggestion(requirement: string): string {
+    if (requirement === 'hip-ring') {
+        return '请搭配 lower-quad 四足底盘，或改用普通炮塔式上身';
+    }
+    if (requirement === 'heavy-chassis-socket') {
+        return '请搭配 lower-track 履带底盘或 lower-quad 四足底盘';
+    }
+    if (requirement === 'heavy-primary-socket') {
+        return '请改用普通炮塔式上身，或更换轻中型主武器';
+    }
+    return '请更换提供对应接口的部件';
 }
 
 function slotForPart(part: PartModel): GrowthSlot {

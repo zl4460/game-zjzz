@@ -107,8 +107,15 @@ try {
                 || entry.occupies.length > 0)
             .map((entry) => entry.partId)
             .sort(),
-        ['aux-radar', 'upper-command', 'weapon-energy'],
-        '26 个部件中只允许这三个部件带显式装配限制',
+        ['aux-radar', 'upper-command', 'upper-heavy', 'weapon-energy'],
+        '26 个部件中只允许这四个部件带显式装配限制',
+    );
+    assert.equal(assembly.getPartAssemblyEntry('core-r1').sizeClass, 'S');
+    assert.equal(assembly.getPartAssemblyEntry('core-r2').sizeClass, 'M');
+    assert.equal(assembly.getPartAssemblyEntry('upper-heavy').sizeClass, 'L');
+    assert.equal(
+        assembly.getPartAssemblyEntry('weapon-energy').mountCapacity,
+        'HEAVY',
     );
     assert.equal(
         assembly.getPartAssemblyEntry('upper-command').mountClass,
@@ -134,6 +141,19 @@ try {
         [],
         '默认通用部件只受原有槽位、接口、载重和能源限制',
     );
+    const heavyUpperOnWheel = assembly.validatePartAssemblyCompatibility({
+        ...universalSelection,
+        lower: 'lower-wheel',
+    });
+    assert.ok(
+        heavyUpperOnWheel.some(
+            (issue) =>
+                issue.partId === 'upper-heavy'
+                && issue.code === 'MOUNT_REQUIREMENT'
+                && issue.suggestion.includes('lower-track'),
+        ),
+        '大型上身必须拒绝普通轮式底盘并给出替换建议',
+    );
     const humanoidOnTrack = assembly.validatePartAssemblyCompatibility({
         ...universalSelection,
         upper: 'upper-command',
@@ -141,6 +161,7 @@ try {
     assert.equal(humanoidOnTrack.length, 1);
     assert.equal(humanoidOnTrack[0].code, 'MOUNT_REQUIREMENT');
     assert.match(humanoidOnTrack[0].message, /hip-ring/);
+    assert.match(humanoidOnTrack[0].suggestion, /lower-quad/);
     assert.deepEqual(
         [...assembly.validatePartAssemblyCompatibility({
             ...universalSelection,

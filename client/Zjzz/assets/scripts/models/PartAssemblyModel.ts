@@ -1,6 +1,8 @@
 import { GrowthSlot } from './PartGrowthModel';
 
 export type PartAssemblyAssetState = 'PENDING' | 'READY';
+export type PartSizeClass = 'S' | 'M' | 'L';
+export type PartMountCapacity = 'LIGHT' | 'STANDARD' | 'HEAVY';
 export type PartMountClass =
     | 'POWER_CORE'
     | 'TURRET'
@@ -44,11 +46,14 @@ export interface PartAssemblyEntry {
     readonly spritePath: string;
     readonly iconPath: string;
     readonly assetState: PartAssemblyAssetState;
+    readonly sizeClass: PartSizeClass;
+    readonly mountCapacity: PartMountCapacity;
     readonly mountClass: PartMountClass;
     readonly provides: readonly string[];
     readonly requires: readonly string[];
     readonly occupies: readonly string[];
     readonly requiresClear: readonly string[];
+    readonly clearanceZones: readonly string[];
 }
 
 export const PART_ASSEMBLY_CANVAS_SIZE = 512;
