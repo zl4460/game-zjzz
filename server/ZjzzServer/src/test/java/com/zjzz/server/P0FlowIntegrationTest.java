@@ -187,6 +187,30 @@ class P0FlowIntegrationTest {
                         .value("calibration_chip"));
     }
 
+    @Test
+    void saveRejectsStructuralMismatchThatBypassesClientValidation()
+            throws Exception {
+        String token = login("structure-bypass");
+        JsonNode state = getState(token);
+        long blueprintId = state.get("blueprint").get("id").asLong();
+        String body = "{\"name\":\"非法人形组合\",\"configVersion\":\"p0.1\","
+                + "\"selection\":{\"core\":\"core-r2\","
+                + "\"upper\":\"upper-command\","
+                + "\"lower\":\"lower-track\","
+                + "\"primaryWeapon\":\"weapon-mg\","
+                + "\"secondaryWeapon\":null,\"aux\":null}}";
+
+        mvc.perform(put("/api/v1/blueprints/{id}", blueprintId)
+                        .header("Authorization", "Bearer " + token)
+                        .header("If-Match", "\"0\"")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("BLUEPRINT_INVALID"))
+                .andExpect(jsonPath("$.details.errors[0]")
+                        .value(org.hamcrest.Matchers.containsString("hip-ring")));
+    }
+
     private String login(String playerKey) throws Exception {
         MvcResult result = mvc.perform(post("/api/v1/auth/dev")
                         .contentType(MediaType.APPLICATION_JSON)

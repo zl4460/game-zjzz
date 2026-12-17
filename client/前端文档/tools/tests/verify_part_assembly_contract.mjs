@@ -278,6 +278,45 @@ try {
         '高等人形组合应同时报告重武器接口不足与顶部辅助位冲突',
     );
 
+    const serverAssembly = JSON.parse(readFileSync(
+        path.resolve(
+            projectRoot,
+            '../../server/ZjzzServer/src/main/resources/content/'
+                + 'part-assembly.p0.json',
+        ),
+        'utf8',
+    ));
+    assert.equal(serverAssembly.version, 'p0.1');
+    assert.deepEqual(
+        serverAssembly.parts
+            .map((entry) => ({
+                partId: entry.partId,
+                sizeClass: entry.sizeClass,
+                mountCapacity: entry.mountCapacity,
+                mountClass: entry.mountClass,
+                provides: entry.provides,
+                requires: entry.requires,
+                occupies: entry.occupies,
+                requiresClear: entry.requiresClear,
+                clearanceZones: entry.clearanceZones,
+            }))
+            .sort((left, right) => left.partId.localeCompare(right.partId)),
+        entries
+            .map((entry) => ({
+                partId: entry.partId,
+                sizeClass: entry.sizeClass,
+                mountCapacity: entry.mountCapacity,
+                mountClass: entry.mountClass,
+                provides: [...entry.provides],
+                requires: [...entry.requires],
+                occupies: [...entry.occupies],
+                requiresClear: [...entry.requiresClear],
+                clearanceZones: [...entry.clearanceZones],
+            }))
+            .sort((left, right) => left.partId.localeCompare(right.partId)),
+        '服务端装配目录必须与客户端 26 项兼容契约逐项一致',
+    );
+
     const missing = assembly.validatePartAssemblyCatalog(catalog.all.slice(1));
     assert.ok(
         missing.length > 0,

@@ -4,6 +4,7 @@ import com.zjzz.server.model.AssemblyStats;
 import com.zjzz.server.model.AssemblyValidationResult;
 import com.zjzz.server.model.BlueprintSelection;
 import com.zjzz.server.model.ChipDefinition;
+import com.zjzz.server.model.PartAssemblyDefinition;
 import com.zjzz.server.model.PartDefinition;
 import com.zjzz.server.model.PartGrowthSnapshot;
 import org.springframework.stereotype.Service;
@@ -102,8 +103,76 @@ public class AssemblyManager {
                 errors.add(part.getName() + " 需要接口等级 " + part.getInterfaceLevel());
             }
         }
+        validateStructuralCompatibility(chosen, errors);
 
         return new AssemblyValidationResult(errors.isEmpty(), errors, stats, partIds);
+    }
+
+    private void validateStructuralCompatibility(
+            List<PartDefinition> chosen,
+            List<String> errors
+    ) {
+        Set<String> provided = new HashSet<>();
+        for (PartDefinition part : chosen) {
+            PartAssemblyDefinition assembly = catalog.findAssembly(part.getId());
+            if (assembly != null) {
+                provided.addAll(assembly.getProvides());
+            }
+        }
+        for (PartDefinition part : chosen) {
+            PartAssemblyDefinition assembly = catalog.findAssembly(part.getId());
+            if (assembly == null) {
+                continue;
+            }
+            for (String requirement : assembly.getRequires()) {
+                if (!provided.contains(requirement)) {
+                    errors.add(
+                            assembly.getPartId()
+                                    + " 需要装配能力："
+                                    + requirement
+                                    + "；建议："
+                                    + requirementSuggestion(requirement)
+                    );
+                }
+            }
+            for (String zone : assembly.getRequiresClear()) {
+                for (PartDefinition candidate : chosen) {
+                    if (candidate.getId().equals(assembly.getPartId())) {
+                        continue;
+                    }
+                    PartAssemblyDefinition other = catalog.findAssembly(
+                            candidate.getId()
+                    );
+                    if (other != null && other.getOccupies().contains(zone)) {
+                        errors.add(
+                                assembly.getPartId()
+                                        + " 需要空置区域 "
+                                        + zone
+                                        + "，已被 "
+                                        + other.getPartId()
+                                        + " 占用；建议：移除 "
+                                        + other.getPartId()
+                                        + "，或更换不占用 "
+                                        + zone
+                                        + " 的部件"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    private String requirementSuggestion(String requirement) {
+        if ("hip-ring".equals(requirement)) {
+            return "请搭配 lower-quad 四足底盘，或改用普通炮塔式上身";
+        }
+        if ("heavy-chassis-socket".equals(requirement)) {
+            return "请搭配 lower-track 履带底盘或 lower-quad 四足底盘";
+        }
+        if ("heavy-primary-socket".equals(requirement)) {
+            return "请改用普通炮塔式上身，或更换轻中型主武器";
+        }
+        return "请更换提供对应接口的部件";
     }
 
     private void addPart(

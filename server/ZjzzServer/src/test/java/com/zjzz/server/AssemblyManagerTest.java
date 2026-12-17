@@ -14,11 +14,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AssemblyManagerTest {
 
+    private CatalogManager catalog;
     private AssemblyManager assembly;
 
     @BeforeEach
     void setUp() {
-        assembly = new AssemblyManager(new CatalogManager(new ObjectMapper()));
+        catalog = new CatalogManager(new ObjectMapper());
+        assembly = new AssemblyManager(catalog);
     }
 
     @Test
@@ -65,6 +67,99 @@ class AssemblyManagerTest {
 
         assertFalse(result.isValid());
         assertTrue(result.getErrors().stream().anyMatch(error -> error.contains("接口等级")));
+    }
+
+    @Test
+    void rejectsExplicitMountMismatchesWithSuggestions() {
+        AssemblyValidationResult heavyOnWheel = assembly.validate(selection(
+                "core-r1",
+                "upper-heavy",
+                "lower-wheel",
+                "weapon-mg",
+                null,
+                null
+        ));
+        assertFalse(heavyOnWheel.isValid());
+        assertTrue(heavyOnWheel.getErrors().stream().anyMatch(
+                error -> error.contains("heavy-chassis-socket")
+                        && error.contains("lower-track")
+                        && error.contains("lower-quad")
+        ));
+
+        AssemblyValidationResult humanoidOnTrack = assembly.validate(selection(
+                "core-r2",
+                "upper-command",
+                "lower-track",
+                "weapon-mg",
+                null,
+                null
+        ));
+        assertFalse(humanoidOnTrack.isValid());
+        assertTrue(humanoidOnTrack.getErrors().stream().anyMatch(
+                error -> error.contains("hip-ring")
+                        && error.contains("lower-quad")
+        ));
+
+        AssemblyValidationResult heavyWeaponOnHumanoid = assembly.validate(
+                selection(
+                        "core-r2",
+                        "upper-command",
+                        "lower-quad",
+                        "weapon-energy",
+                        null,
+                        null
+                )
+        );
+        assertFalse(heavyWeaponOnHumanoid.isValid());
+        assertTrue(heavyWeaponOnHumanoid.getErrors().stream().anyMatch(
+                error -> error.contains("heavy-primary-socket")
+                        && error.contains("普通炮塔式上身")
+        ));
+
+        AssemblyValidationResult radarOnHumanoid = assembly.validate(selection(
+                "core-r2",
+                "upper-command",
+                "lower-quad",
+                "weapon-mg",
+                null,
+                "aux-radar"
+        ));
+        assertFalse(radarOnHumanoid.isValid());
+        assertTrue(radarOnHumanoid.getErrors().stream().anyMatch(
+                error -> error.contains("top-aux")
+                        && error.contains("upper-command")
+        ));
+    }
+
+    @Test
+    void acceptsMatchingHumanoidAndHeavyWeaponBuilds() {
+        AssemblyValidationResult humanoid = assembly.validate(selection(
+                "core-r2",
+                "upper-command",
+                "lower-quad",
+                "weapon-mg",
+                null,
+                "aux-shield"
+        ));
+        AssemblyValidationResult heavyWeapon = assembly.validate(selection(
+                "core-r2",
+                "upper-reactive",
+                "lower-track",
+                "weapon-energy",
+                null,
+                null
+        ));
+
+        assertTrue(humanoid.isValid(), String.join("；", humanoid.getErrors()));
+        assertTrue(
+                heavyWeapon.isValid(),
+                String.join("；", heavyWeapon.getErrors())
+        );
+        assertEquals("HUMANOID_CHASSIS", catalog.findAssembly("lower-quad")
+                .getMountClass());
+        assertTrue(catalog.findAssembly("lower-quad")
+                .getProvides()
+                .contains("hip-ring"));
     }
 
     private BlueprintSelection selection(

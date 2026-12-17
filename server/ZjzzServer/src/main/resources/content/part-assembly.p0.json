@@ -1,0 +1,291 @@
+{
+  "version": "p0.1",
+  "parts": [
+    {
+      "partId": "lower-track",
+      "sizeClass": "M",
+      "mountCapacity": "STANDARD",
+      "mountClass": "CHASSIS",
+      "provides": ["heavy-chassis-socket"],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "lower-hover",
+      "sizeClass": "S",
+      "mountCapacity": "LIGHT",
+      "mountClass": "CHASSIS",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "lower-wheel",
+      "sizeClass": "M",
+      "mountCapacity": "STANDARD",
+      "mountClass": "CHASSIS",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "lower-quad",
+      "sizeClass": "L",
+      "mountCapacity": "HEAVY",
+      "mountClass": "HUMANOID_CHASSIS",
+      "provides": ["heavy-chassis-socket", "waist-ring", "hip-ring"],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "aux-repair",
+      "sizeClass": "S",
+      "mountCapacity": "LIGHT",
+      "mountClass": "UTILITY",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "aux-shield",
+      "sizeClass": "M",
+      "mountCapacity": "STANDARD",
+      "mountClass": "UTILITY",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "aux-ammo",
+      "sizeClass": "S",
+      "mountCapacity": "LIGHT",
+      "mountClass": "UTILITY",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "aux-radar",
+      "sizeClass": "S",
+      "mountCapacity": "LIGHT",
+      "mountClass": "TOP_SENSOR",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": ["top-aux"],
+      "clearanceZones": ["top-aux"]
+    },
+    {
+      "partId": "upper-light",
+      "sizeClass": "S",
+      "mountCapacity": "LIGHT",
+      "mountClass": "TURRET",
+      "provides": ["universal-upper", "heavy-primary-socket"],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "upper-heavy",
+      "sizeClass": "L",
+      "mountCapacity": "HEAVY",
+      "mountClass": "TURRET",
+      "provides": ["universal-upper", "heavy-primary-socket"],
+      "requires": ["heavy-chassis-socket"],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "upper-reactive",
+      "sizeClass": "M",
+      "mountCapacity": "STANDARD",
+      "mountClass": "TURRET",
+      "provides": ["universal-upper", "heavy-primary-socket"],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "upper-command",
+      "sizeClass": "M",
+      "mountCapacity": "STANDARD",
+      "mountClass": "HUMANOID_UPPER",
+      "provides": ["humanoid-upper"],
+      "requires": ["hip-ring"],
+      "occupies": ["top-aux"],
+      "requiresClear": [],
+      "clearanceZones": ["top-aux"]
+    },
+    {
+      "partId": "core-r1",
+      "sizeClass": "S",
+      "mountCapacity": "LIGHT",
+      "mountClass": "POWER_CORE",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "core-r2",
+      "sizeClass": "M",
+      "mountCapacity": "STANDARD",
+      "mountClass": "POWER_CORE",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "core-c1",
+      "sizeClass": "M",
+      "mountCapacity": "STANDARD",
+      "mountClass": "POWER_CORE",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "core-h1",
+      "sizeClass": "M",
+      "mountCapacity": "STANDARD",
+      "mountClass": "POWER_CORE",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "weapon-mg",
+      "sizeClass": "S",
+      "mountCapacity": "LIGHT",
+      "mountClass": "WEAPON",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "weapon-cannon",
+      "sizeClass": "M",
+      "mountCapacity": "STANDARD",
+      "mountClass": "WEAPON",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "weapon-laser",
+      "sizeClass": "M",
+      "mountCapacity": "STANDARD",
+      "mountClass": "WEAPON",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "weapon-energy",
+      "sizeClass": "L",
+      "mountCapacity": "HEAVY",
+      "mountClass": "HEAVY_WEAPON",
+      "provides": [],
+      "requires": ["heavy-primary-socket"],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "weapon-missile-main",
+      "sizeClass": "M",
+      "mountCapacity": "STANDARD",
+      "mountClass": "WEAPON",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "weapon-flame",
+      "sizeClass": "S",
+      "mountCapacity": "LIGHT",
+      "mountClass": "WEAPON",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "weapon-missile",
+      "sizeClass": "M",
+      "mountCapacity": "STANDARD",
+      "mountClass": "WEAPON",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "secondary-grenade",
+      "sizeClass": "M",
+      "mountCapacity": "STANDARD",
+      "mountClass": "WEAPON",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "secondary-laser",
+      "sizeClass": "S",
+      "mountCapacity": "LIGHT",
+      "mountClass": "WEAPON",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    },
+    {
+      "partId": "secondary-flame",
+      "sizeClass": "S",
+      "mountCapacity": "LIGHT",
+      "mountClass": "WEAPON",
+      "provides": [],
+      "requires": [],
+      "occupies": [],
+      "requiresClear": [],
+      "clearanceZones": []
+    }
+  ]
+}
