@@ -180,7 +180,13 @@ export class HangarApp extends Component {
     private syncPreview(selection: MechBlueprintModel['selection']): void {
         if (!this.commander && this.commanderPrefab) {
             const node = instantiate(this.commanderPrefab);
-            node.parent = this.node.getChildByName('HangarUI')?.getChildByName('PreviewAnchor') ?? this.node;
+            const previewAnchor = this.node
+                .getChildByName('HangarUI')
+                ?.getChildByPath('PreviewPanel/PreviewAnchor') ?? null;
+            if (!previewAnchor) {
+                throw new Error('机库缺少 PreviewPanel/PreviewAnchor 预览挂点');
+            }
+            node.parent = previewAnchor;
             node.setPosition(0, 8, 0);
             node.setScale(3.4, 3.4, 1);
             const healthBar = node.getChildByName('HealthBar');

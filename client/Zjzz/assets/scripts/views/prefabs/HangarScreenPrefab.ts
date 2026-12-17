@@ -634,7 +634,7 @@ export class HangarScreenPrefab extends Component implements HangarView {
             this.setLabel(card.name, candidate.name);
             this.setLabel(
                 card.meta,
-                `${candidate.qualityLabel} ${candidate.tier}阶 · `
+                `${candidate.qualityLabel} ${candidate.tier} · `
                 + `接口${candidate.interfaceLevel} · ${candidate.stateLabel}`,
             );
             this.setLabel(card.stats, candidate.statsSummary);
@@ -676,7 +676,7 @@ export class HangarScreenPrefab extends Component implements HangarView {
         );
         this.setLabel(
             this.partDetailMeta,
-            `${preview.sizeClass} 型 · ${preview.mountClass}`,
+            `${preview.sizeClass} 型 · ${mountClassLabel(preview.mountClass)}`,
         );
         this.setLabel(this.partDetailStats, preview.statsSummary);
         const positive = preview.comparison?.positive.join('  ') ?? '';
@@ -684,10 +684,13 @@ export class HangarScreenPrefab extends Component implements HangarView {
         const delta = [
             positive ? `提升：${positive}` : '',
             negative ? `代价：${negative}` : '',
-        ].filter(Boolean).join(' · ');
+        ].filter(Boolean).join('\n');
+        const conflict = preview.reason
+            .replace('；建议：', '\n建议：')
+            .replace('，建议：', '\n建议：');
         this.setLabel(
             this.partDetailReason,
-            preview.canConfirm ? delta || '属性无变化' : preview.reason,
+            preview.canConfirm ? delta || '属性无变化' : conflict,
         );
         if (this.partDetailReason) {
             this.partDetailReason.color = preview.canConfirm
@@ -1100,4 +1103,29 @@ function chipValueText(chip: ChipDefinition): string {
                         ? '回能'
                         : '速度';
     return `${label} +${chip.value}`;
+}
+
+function mountClassLabel(value: string): string {
+    switch (value) {
+        case 'POWER_CORE':
+            return '能源核心';
+        case 'TURRET':
+            return '炮塔挂点';
+        case 'CHASSIS':
+            return '通用底盘';
+        case 'HUMANOID_CHASSIS':
+            return '四足腰环';
+        case 'HUMANOID_UPPER':
+            return '人形上身';
+        case 'WEAPON':
+            return '常规武器';
+        case 'HEAVY_WEAPON':
+            return '重武器座';
+        case 'UTILITY':
+            return '通用辅助';
+        case 'TOP_SENSOR':
+            return '顶部雷达';
+        default:
+            return value || '未定义挂点';
+    }
 }

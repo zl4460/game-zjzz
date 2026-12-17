@@ -22,6 +22,7 @@ import {
 import { PartGrowthSnapshot } from '../models/PartGrowthModel';
 import {
     getPartAssemblyEntry,
+    PartAssemblyCompatibilityIssue,
     validatePartAssemblyCompatibility,
 } from '../managers/PartAssemblyCatalog';
 import {
@@ -395,11 +396,11 @@ export class HangarController {
             let socketText = '';
             for (const index of [0, 1]) {
                 const unlockLevel = getSocketUnlockLevel(index);
-                if (!partId || level < unlockLevel) {
-                    socketText += '·';
-                } else {
-                    socketText += player?.chipAt(partId, index) ? '◆' : '○';
-                }
+                const prefix = index === 0 ? 'A' : 'B';
+                const glyph = !partId || level < unlockLevel
+                    ? '×'
+                    : player?.chipAt(partId, index) ? '◆' : '○';
+                socketText += `${prefix}${glyph}`;
             }
             return {
                 slot,
@@ -517,7 +518,7 @@ export class HangarController {
         );
         const compatibilityErrors = validatePartAssemblyCompatibility(
             this.blueprint.selection,
-        ).map((issue) => `${issue.message}；建议：${issue.suggestion}`);
+        ).map((issue) => this.compatibilityError(issue));
         return {
             ...validation,
             valid: validation.valid && compatibilityErrors.length === 0,
@@ -535,8 +536,33 @@ export class HangarController {
             this.growthSnapshot(),
         );
         const assemblyIssues = validatePartAssemblyCompatibility(selection)
-            .map((issue) => `${issue.message}；建议：${issue.suggestion}`);
+            .map((issue) => this.compatibilityError(issue));
         return [...validation.errors, ...assemblyIssues];
+    }
+
+    private compatibilityError(
+        issue: PartAssemblyCompatibilityIssue,
+    ): string {
+        const partName = this.catalog.get(issue.partId)?.name ?? '当前部件';
+        if (issue.code === 'MOUNT_OCCUPIED') {
+            const blocker = this.catalog.get(issue.otherPartId ?? '')?.name
+                ?? '其他部件';
+            return `${partName}与${blocker}争夺顶部辅助位；建议：`
+                + `移除${blocker}或更换不占用顶部区域的辅助设备`;
+        }
+        if (issue.message.includes('hip-ring')) {
+            return `${partName}需要髋环连接；建议：搭配四足底盘，`
+                + '或改用普通炮塔式上身';
+        }
+        if (issue.message.includes('heavy-chassis-socket')) {
+            return `${partName}需要重型底盘接口；建议：`
+                + '搭配履带底盘或四足底盘';
+        }
+        if (issue.message.includes('heavy-primary-socket')) {
+            return `${partName}需要重武器座；建议：`
+                + '改用普通炮塔式上身，或更换轻中型主武器';
+        }
+        return `${partName}存在结构冲突；建议：${issue.suggestion}`;
     }
 
     private optionsForSlot(slot: HangarSlot): PartModel[] {

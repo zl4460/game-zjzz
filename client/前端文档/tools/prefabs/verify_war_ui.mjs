@@ -456,6 +456,12 @@ const hangarTransform = (name) => {
             && object.node?.__id__ === hangar.indexOf(node),
     );
 };
+assert.ok(
+    hangarNode('PreviewPanel')._children.some(
+        (reference) => hangar[reference.__id__]?._name === 'PreviewAnchor',
+    ),
+    'PreviewAnchor 必须位于 PreviewPanel 内，机甲不能挂到全屏根节点',
+);
 assert.equal(hangarTransform('TopBar')._contentSize.width, 1302);
 assert.equal(hangarTransform('BottomBar')._contentSize.width, 1302);
 assert.equal(hangarNode('TopBar')._lpos.y, 336);
@@ -476,6 +482,40 @@ assert.ok(
             > hangarNode('ConfirmChipButton')._lpos.y,
     '芯片详情与确认按钮必须纵向分离，避免文字覆盖操作区',
 );
+assert.ok(
+    hangarNode('Title')._lpos.y
+        > hangarNode('Meta')._lpos.y
+        && hangarNode('Meta')._lpos.y > hangarNode('Stats')._lpos.y
+        && hangarNode('Stats')._lpos.y > hangarNode('Reason')._lpos.y
+        && hangarNode('Reason')._lpos.y
+            > hangarNode('ConfirmButton')._lpos.y,
+    '部件详情与确认按钮必须纵向分离，避免冲突说明覆盖操作区',
+);
+assert.deepEqual(
+    [
+        hangarTransform('Reason')._contentSize.width,
+        hangarTransform('Reason')._contentSize.height,
+    ],
+    [360, 24],
+    '冲突说明必须保留两行可读空间',
+);
+const reasonLabel = hangar.find(
+    (object) => object.__type__ === 'cc.Label'
+        && object.node?.__id__ === hangar.indexOf(hangarNode('Reason')),
+);
+assert.equal(reasonLabel._enableWrapText, true);
+assert.equal(reasonLabel._overflow, 1);
+assert.ok(reasonLabel._fontSize >= 10, '冲突说明字号不得被压到不可读');
+for (const label of hangar.filter((object) =>
+    object.__type__ === 'cc.Label'
+    && object.node
+    && hangar[object.node.__id__]?._name === 'CardMeta')) {
+    assert.equal(
+        label._overflow,
+        2,
+        '候选卡元信息必须缩放适配卡宽，不能溢出到相邻卡片',
+    );
+}
 for (const buttonName of [
     'CoreButton',
     'UpperButton',
@@ -533,6 +573,11 @@ assert.doesNotMatch(
     '机库不得直接进入战斗，只能返回主城出击',
 );
 assert.match(hangarAppCode, /returnToMain/);
+assert.match(
+    hangarAppCode,
+    /getChildByPath\('PreviewPanel\/PreviewAnchor'\)/,
+    '机库机甲必须挂到 PreviewPanel 下的预览锚点，不能落到全屏根节点',
+);
 assert.match(hangarAppCode, /persistBlueprint/);
 assert.match(hangarAppCode, /selectCandidate/);
 assert.match(hangarAppCode, /upgradeActiveSlot/);

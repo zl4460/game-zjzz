@@ -2197,7 +2197,7 @@
     },
     "_sharedMaterial": null,
     "_useOriginalSize": false,
-    "_string": "○○",
+    "_string": "A×B×",
     "_horizontalAlign": 2,
     "_verticalAlign": 1,
     "_actualFontSize": 18,
@@ -3031,7 +3031,7 @@
     },
     "_sharedMaterial": null,
     "_useOriginalSize": false,
-    "_string": "○○",
+    "_string": "A×B×",
     "_horizontalAlign": 2,
     "_verticalAlign": 1,
     "_actualFontSize": 18,
@@ -3865,7 +3865,7 @@
     },
     "_sharedMaterial": null,
     "_useOriginalSize": false,
-    "_string": "○○",
+    "_string": "A×B×",
     "_horizontalAlign": 2,
     "_verticalAlign": 1,
     "_actualFontSize": 18,
@@ -4699,7 +4699,7 @@
     },
     "_sharedMaterial": null,
     "_useOriginalSize": false,
-    "_string": "○○",
+    "_string": "A×B×",
     "_horizontalAlign": 2,
     "_verticalAlign": 1,
     "_actualFontSize": 18,
@@ -5533,7 +5533,7 @@
     },
     "_sharedMaterial": null,
     "_useOriginalSize": false,
-    "_string": "○○",
+    "_string": "A×B×",
     "_horizontalAlign": 2,
     "_verticalAlign": 1,
     "_actualFontSize": 18,
@@ -6367,7 +6367,7 @@
     },
     "_sharedMaterial": null,
     "_useOriginalSize": false,
-    "_string": "○○",
+    "_string": "A×B×",
     "_horizontalAlign": 2,
     "_verticalAlign": 1,
     "_actualFontSize": 18,
@@ -10723,14 +10723,14 @@
     },
     "_sharedMaterial": null,
     "_useOriginalSize": false,
-    "_string": "制式 I阶 · 接口1 · 可替换",
+    "_string": "制式 I · 接口1 · 可替换",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 18,
     "_fontSize": 9,
     "_fontFamily": "Arial",
     "_lineHeight": 12,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": false,
     "_font": null,
     "_isSystemFontUsed": true,
@@ -11901,14 +11901,14 @@
     },
     "_sharedMaterial": null,
     "_useOriginalSize": false,
-    "_string": "制式 I阶 · 接口1 · 可替换",
+    "_string": "制式 I · 接口1 · 可替换",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 18,
     "_fontSize": 9,
     "_fontFamily": "Arial",
     "_lineHeight": 12,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": false,
     "_font": null,
     "_isSystemFontUsed": true,
@@ -13079,14 +13079,14 @@
     },
     "_sharedMaterial": null,
     "_useOriginalSize": false,
-    "_string": "制式 I阶 · 接口1 · 可替换",
+    "_string": "制式 I · 接口1 · 可替换",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 18,
     "_fontSize": 9,
     "_fontFamily": "Arial",
     "_lineHeight": 12,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": false,
     "_font": null,
     "_isSystemFontUsed": true,
@@ -13559,7 +13559,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 36,
+      "y": 40,
       "z": 0
     },
     "_lrot": {
@@ -13642,9 +13642,9 @@
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_actualFontSize": 18,
-    "_fontSize": 12,
+    "_fontSize": 11,
     "_fontFamily": "Arial",
-    "_lineHeight": 16,
+    "_lineHeight": 15,
     "_overflow": 1,
     "_enableWrapText": false,
     "_font": null,
@@ -13698,7 +13698,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 20,
+      "y": 26,
       "z": 0
     },
     "_lrot": {
@@ -13837,7 +13837,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 4,
+      "y": 12,
       "z": 0
     },
     "_lrot": {
@@ -13976,7 +13976,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -12,
+      "y": -8,
       "z": 0
     },
     "_lrot": {
@@ -14013,7 +14013,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 360,
-      "height": 16
+      "height": 24
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -14059,11 +14059,11 @@
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_actualFontSize": 18,
-    "_fontSize": 9,
+    "_fontSize": 10,
     "_fontFamily": "Arial",
-    "_lineHeight": 12,
-    "_overflow": 2,
-    "_enableWrapText": false,
+    "_lineHeight": 14,
+    "_overflow": 1,
+    "_enableWrapText": true,
     "_font": null,
     "_isSystemFontUsed": true,
     "_isItalic": false,
@@ -14119,7 +14119,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": -96,
-      "y": -36,
+      "y": -42,
       "z": 0
     },
     "_lrot": {
@@ -14393,7 +14393,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 70,
-      "y": -36,
+      "y": -42,
       "z": 0
     },
     "_lrot": {

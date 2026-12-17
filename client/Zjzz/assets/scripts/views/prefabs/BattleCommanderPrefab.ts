@@ -182,15 +182,8 @@ export class BattleCommanderPrefab extends Component {
     }
 
     setFacing(radians: number): void {
-        const angle = radians * 180 / Math.PI;
         this.facing = Math.cos(radians) < -0.001 ? -1 : 1;
         this.applyModuleScales();
-        if (this.primaryPivot) {
-            this.primaryPivot.angle = angle;
-        }
-        if (this.secondaryPivot) {
-            this.secondaryPivot.angle = angle;
-        }
     }
 
     applyPartAppearance(selection: BlueprintSelection): void {
@@ -337,6 +330,8 @@ export class BattleCommanderPrefab extends Component {
         );
         this.coreSprite?.node.setScale(this.facing, 1, 1);
         this.auxSprite?.node.setScale(this.facing, 1, 1);
+        this.primarySprite?.node.setScale(this.facing, 1, 1);
+        this.secondarySprite?.node.setScale(this.facing, 1, 1);
     }
 
     private applyTrimmedLayouts(faction: BattleFaction): void {

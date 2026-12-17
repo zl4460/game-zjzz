@@ -91,6 +91,13 @@ try {
     assert.equal(renders.at(-1).candidates.length, 4);
     assert.equal(renders.at(-1).slotSummaries.length, 6);
     assert.equal(renders.at(-1).slotLevel, 1);
+    assert.equal(
+        renders.at(-1).slotSummaries.find(
+            (summary) => summary.slot === 'core',
+        )?.socketText,
+        'A×B×',
+        '未解锁芯片槽应使用可读的 A/B 锁定标记',
+    );
     assert.deepEqual(
         renders.at(-1).milestones.map((milestone) => milestone.unlocked),
         [false, false],
@@ -158,7 +165,8 @@ try {
     assert.equal(controller.confirmCandidate(), false);
     assert.match(
         renders.at(-1).partPreview?.reason ?? '',
-        /lower-track|lower-quad/,
+        /履带底盘|四足底盘/,
+        '结构冲突说明应使用中文部件类型，不显示内部 ID',
     );
     controller.cancelCandidate();
     controller.selectCandidate('lower-track');
@@ -202,6 +210,13 @@ try {
     assert.equal(controller.currentBlueprint.authoritativeStats, null);
     assert.equal(renders.at(-1).stats.energyCapacity, 82);
     assert.equal(renders.at(-1).sockets[0].unlocked, true);
+    assert.equal(
+        renders.at(-1).slotSummaries.find(
+            (summary) => summary.slot === 'core',
+        )?.socketText,
+        'A○B×',
+        '核心槽 Lv.3 应显示槽 A 空置、槽 B 锁定',
+    );
     assert.deepEqual(
         renders.at(-1).milestones.map((milestone) => milestone.unlocked),
         [true, false],

@@ -17,12 +17,20 @@ SLOT_ORDER = (
     "primaryWeapon",
     "secondaryWeapon",
 )
+RENDER_ORDER = (
+    "lower",
+    "aux",
+    "secondaryWeapon",
+    "upper",
+    "core",
+    "primaryWeapon",
+)
 SLOT_MOUNTS = {
     "lower": (-75.5, -88.0),
     "aux": (-90.0, 127.0),
     "upper": (-42.0, 44.0),
     "core": (-4.5, 26.5),
-    "primaryWeapon": (124.0, 53.0),
+    "primaryWeapon": (116.0, 53.0),
     "secondaryWeapon": (-164.5, 54.5),
 }
 SLOT_BOUNDS = {
@@ -30,7 +38,7 @@ SLOT_BOUNDS = {
     "aux": (-250, 20, 100, 250),
     "upper": (-235, -80, 140, 235),
     "core": (-100, -60, 100, 130),
-    "primaryWeapon": (0, -60, 250, 200),
+    "primaryWeapon": (-20, -60, 250, 200),
     "secondaryWeapon": (-250, -60, 40, 200),
 }
 SIZE_BOXES = {
@@ -121,6 +129,10 @@ PART_SIZES = {
     "aux-ammo": "S",
     "aux-radar": "S",
 }
+PART_CONTENT_OFFSETS = {
+    "upper-light": (0, -22),
+    "upper-heavy": (0, -12),
+}
 
 
 def visible_bbox(image: Image.Image) -> tuple[int, int, int, int]:
@@ -154,12 +166,13 @@ def normalize_icon(part_id: str, icon_image: Image.Image) -> Image.Image:
         (width, height),
         Image.Resampling.LANCZOS,
     ).convert("RGBA")
+    offset = PART_CONTENT_OFFSETS.get(part_id, (0, 0))
     canvas = Image.new("RGBA", (CANVAS_SIZE, CANVAS_SIZE), (0, 0, 0, 0))
     canvas.alpha_composite(
         resized,
         (
-            (CANVAS_SIZE - width) // 2,
-            (CANVAS_SIZE - height) // 2,
+            (CANVAS_SIZE - width) // 2 + offset[0],
+            (CANVAS_SIZE - height) // 2 - offset[1],
         ),
     )
     return canvas

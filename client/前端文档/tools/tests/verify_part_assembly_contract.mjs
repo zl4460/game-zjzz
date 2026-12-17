@@ -132,6 +132,22 @@ try {
     );
     assert.equal(assembly.PART_ASSEMBLY_SLOT_RULES.upper.usesWeaponPivot, false);
     assert.deepEqual(
+        assembly.PART_ASSEMBLY_SLOT_ORDER
+            .map((slot) => assembly.PART_ASSEMBLY_SLOT_RULES[slot].zIndex)
+            .sort((left, right) => left - right),
+        [10, 20, 30, 40, 50, 60],
+    );
+    assert.equal(
+        assembly.PART_ASSEMBLY_SLOT_RULES.secondaryWeapon.zIndex,
+        30,
+        '副武器必须压在上身后面，避免炮管遮住机体',
+    );
+    assert.equal(
+        assembly.PART_ASSEMBLY_SLOT_RULES.primaryWeapon.zIndex,
+        60,
+        '主武器必须位于最前层',
+    );
+    assert.deepEqual(
         entries
             .filter((entry) =>
                 entry.requires.length > 0
@@ -256,10 +272,10 @@ try {
         [
             'lower',
             'aux',
+            'secondaryWeapon',
             'upper',
             'core',
             'primaryWeapon',
-            'secondaryWeapon',
         ],
         '模块必须按固定层级组合',
     );
@@ -334,6 +350,16 @@ try {
         commanderSource,
         /partAssemblyView\.resolve/,
         '机库与战斗共用的 BattlerCommander 必须使用装配视图计划',
+    );
+    assert.doesNotMatch(
+        commanderSource,
+        /primaryPivot\.angle|secondaryPivot\.angle/,
+        '所有部件统一朝右后，战斗不得再把武器旋转成上下颠倒',
+    );
+    assert.match(
+        commanderSource,
+        /primarySprite\?\.node\.setScale\(this\.facing/,
+        '战斗向左时主武器必须水平镜像',
     );
     execFileSync('python3', [
         path.join(import.meta.dirname, 'verify_part_assembly_sprites.py'),

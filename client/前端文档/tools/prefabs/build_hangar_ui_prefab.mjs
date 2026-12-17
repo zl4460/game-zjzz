@@ -293,7 +293,7 @@ for (const [name, text, y] of [
         size: [36, 16],
         position: [66, -10],
         label: {
-            text: '○○',
+            text: 'A×B×',
             fontSize: 10,
             color: color(155, 180, 198),
             align: 2,
@@ -489,9 +489,10 @@ for (let index = 1; index <= 3; index += 1) {
         size: [122, 16],
         position: [0, -21],
         label: {
-            text: '制式 I阶 · 接口1 · 可替换',
+            text: '制式 I · 接口1 · 可替换',
             fontSize: 9,
             color: color(155, 180, 198),
+            overflow: 2,
         },
     });
     addNode(card, 'CardStats', {
@@ -519,17 +520,17 @@ const partDetail = addNode(partsTab, 'PartDetailPanel', {
 });
 addNode(partDetail, 'Title', {
     size: [360, 18],
-    position: [0, 36],
+    position: [0, 40],
     label: {
         text: '候选部件',
-        fontSize: 12,
+        fontSize: 11,
         color: color(238, 245, 251),
         align: 0,
     },
 });
 addNode(partDetail, 'Meta', {
     size: [360, 16],
-    position: [0, 20],
+    position: [0, 26],
     label: {
         text: 'M 型 · TURRET',
         fontSize: 9,
@@ -539,7 +540,7 @@ addNode(partDetail, 'Meta', {
 });
 addNode(partDetail, 'Stats', {
     size: [360, 16],
-    position: [0, 4],
+    position: [0, 12],
     label: {
         text: '耐久 0 · 装甲 0',
         fontSize: 9,
@@ -548,19 +549,20 @@ addNode(partDetail, 'Stats', {
     },
 });
 addNode(partDetail, 'Reason', {
-    size: [360, 16],
-    position: [0, -12],
+    size: [360, 24],
+    position: [0, -8],
     label: {
         text: '',
-        fontSize: 9,
+        fontSize: 10,
         color: color(155, 180, 198),
         align: 0,
-        overflow: 2,
+        wrap: true,
+        overflow: 1,
     },
 });
 const confirmPartButton = addNode(partDetail, 'ConfirmButton', {
     size: [150, 26],
-    position: [-96, -36],
+    position: [-96, -42],
     sprite: { frame: assets.buttonPrimary, sliced: true },
 });
 addNode(confirmPartButton, 'Label', {
@@ -574,7 +576,7 @@ addNode(confirmPartButton, 'Label', {
 });
 const cancelPartButton = addNode(partDetail, 'CancelButton', {
     size: [110, 26],
-    position: [70, -36],
+    position: [70, -42],
     sprite: { frame: assets.buttonSecondary, sliced: true },
 });
 addNode(cancelPartButton, 'Label', {

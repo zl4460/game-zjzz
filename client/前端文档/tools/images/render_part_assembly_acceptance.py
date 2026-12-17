@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from part_assembly_layout import (
     CANVAS_SIZE,
+    RENDER_ORDER,
     SLOT_BOUNDS,
     SLOT_MOUNTS,
     SLOT_ORDER,
@@ -118,7 +119,7 @@ COMBINATIONS = (
 
 def composite(selection: dict[str, str]) -> Image.Image:
     canvas = Image.new("RGBA", (CANVAS_SIZE, CANVAS_SIZE), (0, 0, 0, 0))
-    for slot in SLOT_ORDER:
+    for slot in RENDER_ORDER:
         part_id = selection[slot]
         sprite = Image.open(SPRITE_ROOT / f"{part_id}.png").convert("RGBA")
         x0, y0, x1, y1 = visible_bbox(sprite)

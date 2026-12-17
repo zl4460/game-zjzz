@@ -57,7 +57,7 @@ export const PART_ASSEMBLY_SLOT_RULES: Readonly<
         label: '上身',
         mount: Object.freeze({ x: -42, y: 44 }),
         anchor: CENTER_ANCHOR,
-        zIndex: 30,
+        zIndex: 40,
         allowedBounds: Object.freeze({
             minX: -235,
             minY: -80,
@@ -71,7 +71,7 @@ export const PART_ASSEMBLY_SLOT_RULES: Readonly<
         label: '核心',
         mount: Object.freeze({ x: -4.5, y: 26.5 }),
         anchor: CENTER_ANCHOR,
-        zIndex: 40,
+        zIndex: 50,
         allowedBounds: Object.freeze({
             minX: -100,
             minY: -60,
@@ -83,11 +83,11 @@ export const PART_ASSEMBLY_SLOT_RULES: Readonly<
     primaryWeapon: Object.freeze({
         slot: 'primaryWeapon',
         label: '主武器',
-        mount: Object.freeze({ x: 124, y: 53 }),
+        mount: Object.freeze({ x: 116, y: 53 }),
         anchor: CENTER_ANCHOR,
-        zIndex: 50,
+        zIndex: 60,
         allowedBounds: Object.freeze({
-            minX: 0,
+            minX: -20,
             minY: -60,
             maxX: 250,
             maxY: 200,
@@ -99,7 +99,7 @@ export const PART_ASSEMBLY_SLOT_RULES: Readonly<
         label: '副武器',
         mount: Object.freeze({ x: -164.5, y: 54.5 }),
         anchor: CENTER_ANCHOR,
-        zIndex: 60,
+        zIndex: 30,
         allowedBounds: Object.freeze({
             minX: -250,
             minY: -60,
