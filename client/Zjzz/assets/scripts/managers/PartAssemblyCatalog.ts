@@ -2,11 +2,19 @@ import {
     PART_ASSEMBLY_CANVAS_EXTENT,
     PartAssemblyBounds,
     PartAssemblyEntry,
+    PartMountClass,
     PartAssemblyPoint,
     PartAssemblySlotRule,
 } from '../models/PartAssemblyModel';
 import { GrowthSlot } from '../models/PartGrowthModel';
 import { PartModel } from '../models/PartModel';
+
+export interface PartAssemblyCompatibilityIssue {
+    readonly code: 'MOUNT_REQUIREMENT' | 'MOUNT_OCCUPIED';
+    readonly partId: string;
+    readonly otherPartId?: string;
+    readonly message: string;
+}
 
 const CENTER_ANCHOR: PartAssemblyPoint = Object.freeze({ x: 0.5, y: 0.5 });
 
@@ -133,6 +141,7 @@ const PART_IDS_BY_SLOT: Readonly<Record<GrowthSlot, readonly string[]>> = {
 
 function createEntry(partId: string, slot: GrowthSlot): PartAssemblyEntry {
     const rule = PART_ASSEMBLY_SLOT_RULES[slot];
+    const compatibility = compatibilityFor(partId, slot);
     return Object.freeze({
         partId,
         slot,
@@ -143,6 +152,7 @@ function createEntry(partId: string, slot: GrowthSlot): PartAssemblyEntry {
         spritePath: `ui/PartAssembly/${partId}/spriteFrame`,
         iconPath: `ui/PartIcons/${partId}/spriteFrame`,
         assetState: 'PENDING',
+        ...compatibility,
     });
 }
 
@@ -213,6 +223,19 @@ export function validatePartAssemblyCatalog(
         ) {
             issues.push(`${entry.partId} 的资源路径不符合共享装配契约`);
         }
+        for (const [label, values] of [
+            ['provides', entry.provides],
+            ['requires', entry.requires],
+            ['occupies', entry.occupies],
+            ['requiresClear', entry.requiresClear],
+        ] as const) {
+            if (new Set(values).size !== values.length) {
+                issues.push(`${entry.partId}.${label} 存在重复标签`);
+            }
+            if (values.some((value) => value.trim().length === 0)) {
+                issues.push(`${entry.partId}.${label} 存在空标签`);
+            }
+        }
     }
     for (const partId of expectedIds) {
         if (!seen.has(partId)) {
@@ -220,6 +243,91 @@ export function validatePartAssemblyCatalog(
         }
     }
     return issues;
+}
+
+export function validatePartAssemblyCompatibility(
+    selection: Partial<Record<GrowthSlot, string | null>>,
+): readonly PartAssemblyCompatibilityIssue[] {
+    const selected: PartAssemblyEntry[] = [];
+    for (const slot of PART_ASSEMBLY_SLOT_ORDER) {
+        const entry = getPartAssemblyEntry(selection[slot]);
+        if (entry) {
+            selected.push(entry);
+        }
+    }
+    const issues: PartAssemblyCompatibilityIssue[] = [];
+    for (const entry of selected) {
+        for (const requirement of entry.requires) {
+            if (!selected.some((candidate) =>
+                candidate.provides.indexOf(requirement) >= 0)) {
+                issues.push({
+                    code: 'MOUNT_REQUIREMENT',
+                    partId: entry.partId,
+                    message: `${entry.partId} 需要装配能力：${requirement}`,
+                });
+            }
+        }
+        for (const zone of entry.requiresClear) {
+            const blocking = selected.find((candidate) =>
+                candidate.partId !== entry.partId
+                && candidate.occupies.indexOf(zone) >= 0);
+            if (blocking) {
+                issues.push({
+                    code: 'MOUNT_OCCUPIED',
+                    partId: entry.partId,
+                    otherPartId: blocking.partId,
+                    message: `${entry.partId} 需要空置区域 ${zone}，已被 ${blocking.partId} 占用`,
+                });
+            }
+        }
+    }
+    return issues;
+}
+
+function compatibilityFor(partId: string, slot: GrowthSlot): Pick<
+    PartAssemblyEntry,
+    'mountClass' | 'provides' | 'requires' | 'occupies' | 'requiresClear'
+> {
+    let mountClass: PartMountClass = 'UTILITY';
+    let provides: string[] = [];
+    const requires: string[] = [];
+    const occupies: string[] = [];
+    const requiresClear: string[] = [];
+    if (slot === 'core') {
+        mountClass = 'POWER_CORE';
+    } else if (slot === 'upper') {
+        mountClass = 'TURRET';
+        provides = ['universal-upper', 'heavy-primary-socket'];
+    } else if (slot === 'lower') {
+        mountClass = 'CHASSIS';
+    } else if (slot === 'primaryWeapon' || slot === 'secondaryWeapon') {
+        mountClass = 'WEAPON';
+    }
+    if (partId === 'upper-command') {
+        mountClass = 'HUMANOID_UPPER';
+        provides = ['humanoid-upper'];
+        requires.push('hip-ring');
+        occupies.push('top-aux');
+    }
+    if (partId === 'lower-quad') {
+        mountClass = 'HUMANOID_CHASSIS';
+        provides = ['waist-ring', 'hip-ring'];
+    }
+    if (partId === 'weapon-energy') {
+        mountClass = 'HEAVY_WEAPON';
+        requires.push('heavy-primary-socket');
+    }
+    if (partId === 'aux-radar') {
+        mountClass = 'TOP_SENSOR';
+        requiresClear.push('top-aux');
+    }
+    return {
+        mountClass,
+        provides: Object.freeze(provides),
+        requires: Object.freeze(requires),
+        occupies: Object.freeze(occupies),
+        requiresClear: Object.freeze(requiresClear),
+    };
 }
 
 function slotForPart(part: PartModel): GrowthSlot {

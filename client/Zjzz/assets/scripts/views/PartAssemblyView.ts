@@ -8,6 +8,8 @@ import {
     getPartAssemblyEntry,
     PART_ASSEMBLY_SLOT_ORDER,
     PART_ASSEMBLY_SLOT_RULES,
+    validatePartAssemblyCompatibility,
+    PartAssemblyCompatibilityIssue,
 } from '../managers/PartAssemblyCatalog';
 
 export interface PartAssemblyRenderModule {
@@ -25,6 +27,7 @@ export interface PartAssemblyRenderModule {
 
 export interface PartAssemblyRenderPlan {
     readonly modules: readonly PartAssemblyRenderModule[];
+    readonly compatibilityIssues: readonly PartAssemblyCompatibilityIssue[];
 }
 
 /**
@@ -68,7 +71,10 @@ export class PartAssemblyView {
             });
         }
         modules.sort((left, right) => left.zIndex - right.zIndex);
-        return { modules };
+        return {
+            modules,
+            compatibilityIssues: validatePartAssemblyCompatibility(selection),
+        };
     }
 }
 

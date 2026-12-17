@@ -99,6 +99,95 @@ try {
         true,
     );
     assert.equal(assembly.PART_ASSEMBLY_SLOT_RULES.upper.usesWeaponPivot, false);
+    assert.deepEqual(
+        entries
+            .filter((entry) =>
+                entry.requires.length > 0
+                || entry.requiresClear.length > 0
+                || entry.occupies.length > 0)
+            .map((entry) => entry.partId)
+            .sort(),
+        ['aux-radar', 'upper-command', 'weapon-energy'],
+        '26 个部件中只允许这三个部件带显式装配限制',
+    );
+    assert.equal(
+        assembly.getPartAssemblyEntry('upper-command').mountClass,
+        'HUMANOID_UPPER',
+    );
+    assert.equal(
+        assembly.getPartAssemblyEntry('lower-quad').mountClass,
+        'HUMANOID_CHASSIS',
+    );
+    assert.ok(
+        assembly.getPartAssemblyEntry('lower-quad').provides.includes('hip-ring'),
+    );
+    const universalSelection = {
+        core: 'core-r2',
+        upper: 'upper-heavy',
+        lower: 'lower-track',
+        primaryWeapon: 'weapon-cannon',
+        secondaryWeapon: 'weapon-missile',
+        aux: 'aux-repair',
+    };
+    assert.deepEqual(
+        [...assembly.validatePartAssemblyCompatibility(universalSelection)],
+        [],
+        '默认通用部件只受原有槽位、接口、载重和能源限制',
+    );
+    const humanoidOnTrack = assembly.validatePartAssemblyCompatibility({
+        ...universalSelection,
+        upper: 'upper-command',
+    });
+    assert.equal(humanoidOnTrack.length, 1);
+    assert.equal(humanoidOnTrack[0].code, 'MOUNT_REQUIREMENT');
+    assert.match(humanoidOnTrack[0].message, /hip-ring/);
+    assert.deepEqual(
+        [...assembly.validatePartAssemblyCompatibility({
+            ...universalSelection,
+            upper: 'upper-command',
+            lower: 'lower-quad',
+        })],
+        [],
+        '四足下身的腰环允许高等人形上身',
+    );
+    const heavyOnHumanoid = assembly.validatePartAssemblyCompatibility({
+        ...universalSelection,
+        upper: 'upper-command',
+        lower: 'lower-quad',
+        primaryWeapon: 'weapon-energy',
+    });
+    assert.ok(
+        heavyOnHumanoid.some(
+            (issue) =>
+                issue.partId === 'weapon-energy'
+                && issue.message.includes('heavy-primary-socket'),
+        ),
+        '重武器接口冲突必须给出具体原因',
+    );
+    const radarOnHumanoid = assembly.validatePartAssemblyCompatibility({
+        ...universalSelection,
+        upper: 'upper-command',
+        lower: 'lower-quad',
+        aux: 'aux-radar',
+    });
+    assert.ok(
+        radarOnHumanoid.some(
+            (issue) =>
+                issue.code === 'MOUNT_OCCUPIED'
+                && issue.partId === 'aux-radar'
+                && issue.otherPartId === 'upper-command',
+        ),
+        '顶部辅助位冲突必须指出占用部件',
+    );
+    assert.deepEqual(
+        [...assembly.validatePartAssemblyCompatibility({
+            ...universalSelection,
+            upper: 'upper-reactive',
+            primaryWeapon: 'weapon-energy',
+        })],
+        [],
+        '通用上身必须继续兼容重武器',
+    );
 
     const view = new PartAssemblyView();
     const plan = view.resolve({
@@ -135,6 +224,11 @@ try {
         assert.equal(module.scale, 1, '不得对单个部件自动拉伸填框');
         assert.equal(module.flipX, true);
     }
+    assert.equal(
+        plan.compatibilityIssues.length,
+        2,
+        '高等人形组合应同时报告重武器接口不足与顶部辅助位冲突',
+    );
 
     const missing = assembly.validatePartAssemblyCatalog(catalog.all.slice(1));
     assert.ok(
