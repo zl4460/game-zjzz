@@ -63,6 +63,22 @@ try {
         catalog.all.map((part) => part.id).sort(),
         '装配契约必须精确覆盖部件目录',
     );
+    const iconRoot = path.join(
+        projectRoot,
+        'assets/resources/ui/PartIcons',
+    );
+    for (const part of catalog.all) {
+        const png = readFileSync(path.join(iconRoot, `${part.id}.png`));
+        assert.equal(png.subarray(1, 4).toString('ascii'), 'PNG');
+        assert.equal(png.readUInt32BE(16), 256, `${part.id} Icon 必须是 256×256`);
+        assert.equal(png.readUInt32BE(20), 256, `${part.id} Icon 必须是 256×256`);
+        assert.equal(png[25], 6, `${part.id} Icon 必须是 RGBA 透明 PNG`);
+        const meta = JSON.parse(readFileSync(
+            path.join(iconRoot, `${part.id}.png.meta`),
+            'utf8',
+        ));
+        assert.equal(meta.userData.hasAlpha, true);
+    }
     for (const entry of entries) {
         assert.equal(entry.assetState, 'PENDING');
         assert.deepEqual(entry.anchor, { x: 0.5, y: 0.5 });
