@@ -79,6 +79,22 @@ try {
         ));
         assert.equal(meta.userData.hasAlpha, true);
     }
+    const spriteRoot = path.join(
+        projectRoot,
+        'assets/resources/ui/PartAssembly',
+    );
+    for (const part of catalog.all) {
+        const png = readFileSync(path.join(spriteRoot, `${part.id}.png`));
+        assert.equal(png.subarray(1, 4).toString('ascii'), 'PNG');
+        assert.equal(png.readUInt32BE(16), 512, `${part.id} 装配图必须是 512×512`);
+        assert.equal(png.readUInt32BE(20), 512, `${part.id} 装配图必须是 512×512`);
+        assert.equal(png[25], 6, `${part.id} 装配图必须是 RGBA 透明 PNG`);
+        const meta = JSON.parse(readFileSync(
+            path.join(spriteRoot, `${part.id}.png.meta`),
+            'utf8',
+        ));
+        assert.equal(meta.userData.hasAlpha, true);
+    }
     for (const entry of entries) {
         assert.equal(entry.assetState, 'PENDING');
         assert.deepEqual(entry.anchor, { x: 0.5, y: 0.5 });
