@@ -1,0 +1,200 @@
+package com.zjzz.server.manager;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zjzz.server.model.ArmorDefinition;
+import com.zjzz.server.model.ArmorWeaponDefinition;
+import com.zjzz.server.model.LoadoutCatalog;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Service;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * 两槽位装甲战斗目录。旧六部位目录继续独立运行，直到界面迁移完成。
+ */
+@Service
+public class LoadoutCatalogManager {
+
+    private static final Set<String> MOVEMENT_TYPES = Set.of(
+            "TRACKED",
+            "WHEELED",
+            "FLYING",
+            "BIPED"
+    );
+    private static final Set<String> MOUNT_MODES = Set.of(
+            "ROTATING",
+            "FIXED_EIGHT_DIR"
+    );
+    private static final Set<String> MOUNT_CAPACITIES = Set.of(
+            "LIGHT",
+            "STANDARD",
+            "HEAVY"
+    );
+    private static final Set<String> WEAPON_KINDS = Set.of(
+            "BULLET",
+            "SHELL",
+            "MISSILE",
+            "LASER",
+            "ENERGY",
+            "FLAME"
+    );
+
+    private final LoadoutCatalog catalog;
+    private final Map<String, ArmorDefinition> armors = new LinkedHashMap<>();
+    private final Map<String, ArmorWeaponDefinition> weapons =
+            new LinkedHashMap<>();
+
+    public LoadoutCatalogManager(ObjectMapper objectMapper) {
+        ClassPathResource resource = new ClassPathResource(
+                "content/loadout.p0.json"
+        );
+        try (InputStream input = resource.getInputStream()) {
+            this.catalog = objectMapper.readValue(input, LoadoutCatalog.class);
+        } catch (IOException error) {
+            throw new IllegalStateException("无法加载两槽位装备目录", error);
+        }
+        validateCatalog();
+    }
+
+    public LoadoutCatalog catalog() {
+        return catalog;
+    }
+
+    public ArmorDefinition findArmor(String armorId) {
+        return armorId == null ? null : armors.get(armorId);
+    }
+
+    public ArmorWeaponDefinition findWeapon(String weaponId) {
+        return weaponId == null ? null : weapons.get(weaponId);
+    }
+
+    private void validateCatalog() {
+        if (!hasText(catalog.getVersion())) {
+            throw new IllegalStateException("两槽位装备目录缺少版本");
+        }
+        if (catalog.getArmors().isEmpty() || catalog.getWeapons().isEmpty()) {
+            throw new IllegalStateException(
+                    "两槽位装备目录必须包含装甲和武器"
+            );
+        }
+        for (ArmorDefinition armor : catalog.getArmors()) {
+            validateArmor(armor);
+            if (armors.put(armor.getId(), armor) != null
+                    || weapons.containsKey(armor.getId())) {
+                throw new IllegalStateException("装备 ID 重复：" + armor.getId());
+            }
+        }
+        for (ArmorWeaponDefinition weapon : catalog.getWeapons()) {
+            validateWeapon(weapon);
+            if (weapons.put(weapon.getId(), weapon) != null
+                    || armors.containsKey(weapon.getId())) {
+                throw new IllegalStateException("装备 ID 重复：" + weapon.getId());
+            }
+        }
+    }
+
+    private void validateArmor(ArmorDefinition armor) {
+        String path = armor == null ? "armor" : armor.getId();
+        if (armor == null) {
+            throw new IllegalStateException("装甲定义不能为空");
+        }
+        if (!hasText(armor.getId()) || !hasText(armor.getName())) {
+            throw new IllegalStateException("装甲缺少 ID 或名称");
+        }
+        if (!"ARMOR".equals(armor.getKind())) {
+            throw new IllegalStateException("装甲 kind 无效：" + path);
+        }
+        if (!LoadoutRules.isQuality(armor.getQuality())) {
+            throw new IllegalStateException("装甲品质无效：" + path);
+        }
+        if (!LoadoutRules.isTier(armor.getTier())) {
+            throw new IllegalStateException("装甲等阶无效：" + path);
+        }
+        if (!MOVEMENT_TYPES.contains(armor.getMovementType())) {
+            throw new IllegalStateException("装甲移动类型无效：" + path);
+        }
+        if (!MOUNT_MODES.contains(armor.getWeaponMountMode())) {
+            throw new IllegalStateException("装甲炮塔模式无效：" + path);
+        }
+        if (!MOUNT_CAPACITIES.contains(armor.getMountCapacity())) {
+            throw new IllegalStateException("装甲承载等级无效：" + path);
+        }
+        ArmorDefinition.BaseStats base = armor.getBase();
+        requirePositive(base.getMaxHp(), path + ".base.maxHp");
+        requireNonNegative(base.getArmorRating(), path + ".base.armorRating");
+        requirePositive(base.getMoveSpeed(), path + ".base.moveSpeed");
+        requirePositive(
+                base.getEnergyCapacity(),
+                path + ".base.energyCapacity"
+        );
+        requireNonNegative(
+                base.getEnergyRegen(),
+                path + ".base.energyRegen"
+        );
+    }
+
+    private void validateWeapon(ArmorWeaponDefinition weapon) {
+        String path = weapon == null ? "weapon" : weapon.getId();
+        if (weapon == null) {
+            throw new IllegalStateException("武器定义不能为空");
+        }
+        if (!hasText(weapon.getId()) || !hasText(weapon.getName())) {
+            throw new IllegalStateException("武器缺少 ID 或名称");
+        }
+        if (!"WEAPON".equals(weapon.getKind())) {
+            throw new IllegalStateException("武器 kind 无效：" + path);
+        }
+        if (!LoadoutRules.isQuality(weapon.getQuality())) {
+            throw new IllegalStateException("武器品质无效：" + path);
+        }
+        if (!LoadoutRules.isTier(weapon.getTier())) {
+            throw new IllegalStateException("武器等阶无效：" + path);
+        }
+        if (!WEAPON_KINDS.contains(weapon.getWeaponKind())) {
+            throw new IllegalStateException("武器类型无效：" + path);
+        }
+        if (!MOUNT_CAPACITIES.contains(weapon.getRequiredMount())) {
+            throw new IllegalStateException("武器承载要求无效：" + path);
+        }
+        ArmorWeaponDefinition.BaseStats base = weapon.getBase();
+        requirePositive(base.getDamage(), path + ".base.damage");
+        requirePositive(
+                base.getAttackInterval(),
+                path + ".base.attackInterval"
+        );
+        requirePositive(base.getAttackRange(), path + ".base.attackRange");
+        requireNonNegative(base.getPenetration(), path + ".base.penetration");
+        requirePositive(
+                base.getEnergyCostPerShot(),
+                path + ".base.energyCostPerShot"
+        );
+        requirePositive(
+                base.getProjectileSpeed(),
+                path + ".base.projectileSpeed"
+        );
+        requirePositive(
+                base.getProjectileRadius(),
+                path + ".base.projectileRadius"
+        );
+    }
+
+    private boolean hasText(String value) {
+        return value != null && !value.trim().isEmpty();
+    }
+
+    private void requirePositive(double value, String path) {
+        if (!Double.isFinite(value) || value <= 0) {
+            throw new IllegalStateException(path + " 必须是正数");
+        }
+    }
+
+    private void requireNonNegative(double value, String path) {
+        if (!Double.isFinite(value) || value < 0) {
+            throw new IllegalStateException(path + " 必须是非负数");
+        }
+    }
+}

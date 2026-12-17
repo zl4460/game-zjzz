@@ -1,0 +1,42 @@
+{
+  "version": "p0.1",
+  "armors": [
+    {
+      "id": "armor-track-test",
+      "kind": "ARMOR",
+      "name": "履带测试装甲",
+      "quality": "STANDARD",
+      "tier": "I",
+      "movementType": "TRACKED",
+      "weaponMountMode": "ROTATING",
+      "mountCapacity": "STANDARD",
+      "base": {
+        "maxHp": 1000,
+        "armorRating": 30,
+        "moveSpeed": 120,
+        "energyCapacity": 100,
+        "energyRegen": 12
+      }
+    }
+  ],
+  "weapons": [
+    {
+      "id": "weapon-cannon-test",
+      "kind": "WEAPON",
+      "name": "标准重炮测试武器",
+      "quality": "STANDARD",
+      "tier": "I",
+      "weaponKind": "SHELL",
+      "requiredMount": "STANDARD",
+      "base": {
+        "damage": 90,
+        "attackInterval": 1.2,
+        "attackRange": 315,
+        "penetration": 25,
+        "energyCostPerShot": 20,
+        "projectileSpeed": 300,
+        "projectileRadius": 7
+      }
+    }
+  ]
+}
