@@ -122,7 +122,7 @@ try {
                 requestId: 'blueprint',
             });
         }
-        if (pathname.endsWith('/battles')) {
+        if (pathname === '/api/v1/loadout/battles') {
             return json({
                 data: {
                     battleId: 'battle-1',
@@ -174,14 +174,31 @@ try {
         stageId: 'p0-01-highway-checkpoint',
         blueprintId: 42,
         configVersion: 'p0.1',
+        loadoutSignature: 'armor-1-weapon-1-empty',
     };
     await sync.beginOrResume(context);
     await sync.beginOrResume(context);
     const battleStarts = requests.filter((request) => (
-        request.pathname.endsWith('/battles')
+        request.pathname === '/api/v1/loadout/battles'
         && request.method === 'POST'
     ));
-    assert.equal(battleStarts.length, 1, '同一蓝图和关卡必须复用战斗会话');
+    assert.equal(
+        battleStarts.length,
+        1,
+        '同一蓝图和关卡必须复用两槽位服务端战斗会话',
+    );
+    await sync.beginOrResume({
+        ...context,
+        loadoutSignature: 'armor-2-weapon-1-empty',
+    });
+    assert.equal(
+        requests.filter((request) => (
+            request.pathname === '/api/v1/loadout/battles'
+            && request.method === 'POST'
+        )).length,
+        2,
+        '共享强化或芯片变化后不能复用旧战斗快照',
+    );
 
     const result = new BattleResultModel(
         'PLAYER',
@@ -205,7 +222,7 @@ try {
     assert.equal(settleRequest.body.bossDefeated, true);
     assert.match(settleRequest.body.clientDigest, /^sha256:[0-9a-f]{16}$/);
 
-    console.log('网络登录、401 重认证、蓝图乐观锁、战斗复用和幂等结算校验通过');
+    console.log('网络登录、401 重认证、两槽位开战复用和幂等结算校验通过');
 } finally {
     rmSync(output, { recursive: true, force: true });
 }

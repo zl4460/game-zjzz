@@ -1,5 +1,12 @@
 import { EquipmentSlot, LoadoutGrowthSnapshot } from './LoadoutModel';
 
+export interface LoadoutBlueprintMeta {
+    id: number;
+    name: string;
+    version: number;
+    configVersion: string;
+}
+
 export interface LoadoutProfileData {
     armorId: string;
     weaponId: string;
@@ -14,6 +21,7 @@ export interface LoadoutProfileData {
     };
     calibrationChips: number;
     chipInventory: Record<string, number>;
+    blueprint: LoadoutBlueprintMeta | null;
 }
 
 export function cloneLoadoutProfile(
@@ -35,6 +43,7 @@ export function cloneLoadoutProfile(
         wallet: { ...profile.wallet },
         calibrationChips: profile.calibrationChips,
         chipInventory: { ...profile.chipInventory },
+        blueprint: profile.blueprint ? { ...profile.blueprint } : null,
     };
 }
 
@@ -64,4 +73,24 @@ export function setItemIdForSlot(
     } else {
         profile.weaponId = itemId;
     }
+}
+
+export function loadoutProfileSignature(
+    profile: LoadoutProfileData,
+): string {
+    const sockets: Record<string, [string | null, string | null]> = {};
+    for (const itemId of Object.keys(profile.itemSockets).sort()) {
+        const value = profile.itemSockets[itemId];
+        if (!value || (!value[0] && !value[1])) {
+            continue;
+        }
+        sockets[itemId] = [value[0] ?? null, value[1] ?? null];
+    }
+    return JSON.stringify({
+        armorId: profile.armorId,
+        weaponId: profile.weaponId,
+        armorLevel: profile.slotLevels.armor,
+        weaponLevel: profile.slotLevels.weapon,
+        sockets,
+    });
 }

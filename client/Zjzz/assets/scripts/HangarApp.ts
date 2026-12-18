@@ -16,7 +16,9 @@ import { loadPrefab } from './core/PrefabLoader';
 import { LoadoutHangarController } from './controllers/LoadoutHangarController';
 import { AnimationCatalogManager } from './managers/AnimationCatalogManager';
 import { LoadoutCatalogManager } from './managers/LoadoutCatalogManager';
+import { LoadoutNetworkBackend } from './managers/LoadoutNetworkBackend';
 import { LoadoutStore } from './managers/LoadoutStore';
+import { NetworkManager } from './managers/NetworkManager';
 import { LoadoutCombatModel } from './models/LoadoutCombatModel';
 import {
     ArmorEquipmentDefinition,
@@ -67,26 +69,47 @@ export class HangarApp extends Component {
             selectSlot: (slot) => this.controller?.selectSlot(slot),
             selectTab: (tab) => this.controller?.selectTab(tab),
             selectCandidate: (itemId) => this.controller?.selectCandidate(itemId),
-            confirmPart: () => this.controller?.confirmCandidate(),
+            confirmPart: () => {
+                void this.controller?.confirmCandidate();
+            },
             cancelPartPreview: () => this.controller?.cancelCandidate(),
             cyclePart: (direction) => this.controller?.cycleCandidate(direction),
-            upgradeSlot: () => this.controller?.upgradeActiveSlot(),
+            upgradeSlot: () => {
+                void this.controller?.upgradeActiveSlot();
+            },
             selectChipSocket: (index) => this.controller?.selectChipSocket(index),
             selectChip: (chipId) => this.controller?.selectChip(chipId),
-            confirmChip: () => this.controller?.confirmChip(),
-            removeChip: () => this.controller?.removeChip(),
+            confirmChip: () => {
+                void this.controller?.confirmChip();
+            },
+            removeChip: () => {
+                void this.controller?.removeChip();
+            },
             changeChipPage: (direction) => this.controller?.changeChipPage(direction),
-            save: () => this.controller?.save(),
+            save: () => {
+                void this.controller?.save();
+            },
             openMain: () => {
-                if (this.controller?.save()) {
-                    void director.loadScene('Main');
-                }
+                void this.openMain();
             },
         });
         this.screen = screen;
 
         const store = new LoadoutStore(sys.localStorage);
-        const profile = store.load(catalog);
+        let profile = store.load(catalog);
+        const backend = new LoadoutNetworkBackend(
+            new NetworkManager(sys.localStorage),
+            catalog,
+        );
+        let startupStatus = '服务端未连接，当前显示本地缓存只读模式';
+        try {
+            const synced = await backend.load();
+            profile = synced.profile;
+            store.save(profile);
+            startupStatus = synced.message;
+        } catch (error: unknown) {
+            console.warn('[LoadoutHangar] 服务端同步失败，使用本地缓存', error);
+        }
         this.controller = new LoadoutHangarController(
             catalog,
             profile,
@@ -95,9 +118,16 @@ export class HangarApp extends Component {
             (armor, weapon, effective) => {
                 this.syncPreview(armor, weapon, effective);
             },
+            backend,
+            false,
         );
         this.controller.initialize();
-        screen.showStatus('本地两槽位蓝图；服务端持久化待下一阶段接入');
+        screen.showStatus(startupStatus);
+    }
+
+    private async openMain(): Promise<void> {
+        await this.controller?.save();
+        void director.loadScene('Main');
     }
 
     private syncPreview(

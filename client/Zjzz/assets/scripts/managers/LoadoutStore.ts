@@ -44,6 +44,7 @@ export class LoadoutStore {
                     fallback.calibrationChips,
                 ),
                 chipInventory: { ...fallback.chipInventory },
+                blueprint: validBlueprintMeta(saved.blueprint),
             };
             if (saved.chipInventory && typeof saved.chipInventory === 'object') {
                 for (const chipId of Object.keys(saved.chipInventory)) {
@@ -116,6 +117,7 @@ export function createDefaultLoadoutProfile(
         },
         calibrationChips: 30,
         chipInventory,
+        blueprint: null,
     };
 }
 
@@ -146,4 +148,33 @@ function nonNegativeInt(value: unknown, fallback: number): number {
     return Number.isInteger(value) && (value as number) >= 0
         ? value as number
         : fallback;
+}
+
+function validBlueprintMeta(
+    value: unknown,
+): LoadoutProfileData['blueprint'] {
+    if (!value || typeof value !== 'object') {
+        return null;
+    }
+    const raw = value as Partial<NonNullable<LoadoutProfileData['blueprint']>>;
+    if (
+        typeof raw.id !== 'number'
+        || !Number.isInteger(raw.id)
+        || raw.id <= 0
+        || typeof raw.version !== 'number'
+        || !Number.isInteger(raw.version)
+        || raw.version < 0
+        || typeof raw.name !== 'string'
+        || raw.name.trim() === ''
+        || typeof raw.configVersion !== 'string'
+        || raw.configVersion.trim() === ''
+    ) {
+        return null;
+    }
+    return {
+        id: raw.id,
+        name: raw.name,
+        version: raw.version,
+        configVersion: raw.configVersion,
+    };
 }

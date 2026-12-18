@@ -15,6 +15,8 @@ import {
     ArenaBoard,
     ProgressAction,
 } from '../models/P1Model';
+import type { EquipmentSlot, LoadoutSelection } from '../models/LoadoutModel';
+import type { ServerLoadoutState } from '../models/LoadoutServerModel';
 import { KeyValueStorage } from './BlueprintStore';
 
 const DEFAULT_BASE_URL = 'http://127.0.0.1:8080/api/v1';
@@ -39,6 +41,13 @@ export interface BattleStartArgs {
     stageId: string;
     blueprintId: number;
     configVersion: string;
+    loadoutSignature?: string;
+}
+
+export interface LoadoutBlueprintSaveArgs {
+    name: string;
+    configVersion: string;
+    selection: LoadoutSelection;
 }
 
 export class NetworkRequestError extends Error {
@@ -113,6 +122,68 @@ export class NetworkManager {
             '/player/state',
             { method: 'GET' },
             true,
+        );
+    }
+
+    async loadLoadoutState(): Promise<ServerLoadoutState> {
+        return this.requestAuthenticated<ServerLoadoutState>(
+            '/loadout/state',
+            { method: 'GET' },
+            true,
+        );
+    }
+
+    async saveLoadoutBlueprint(
+        blueprintId: number,
+        expectedVersion: number,
+        request: LoadoutBlueprintSaveArgs,
+    ): Promise<ServerLoadoutState> {
+        return this.requestAuthenticated<ServerLoadoutState>(
+            `/loadout/blueprints/${blueprintId}`,
+            {
+                method: 'PUT',
+                headers: { 'If-Match': String(expectedVersion) },
+                body: request,
+            },
+            false,
+        );
+    }
+
+    async upgradeLoadoutSlot(
+        slot: EquipmentSlot,
+    ): Promise<ServerLoadoutState> {
+        return this.requestAuthenticated<ServerLoadoutState>(
+            `/loadout/slots/${encodeURIComponent(slot)}/upgrade`,
+            { method: 'POST' },
+            false,
+        );
+    }
+
+    async equipLoadoutChip(
+        itemId: string,
+        socketIndex: number,
+        chipId: string,
+    ): Promise<ServerLoadoutState> {
+        return this.requestAuthenticated<ServerLoadoutState>(
+            `/loadout/items/${encodeURIComponent(itemId)}`
+                + `/sockets/${socketIndex}`,
+            {
+                method: 'PUT',
+                body: { chipId },
+            },
+            false,
+        );
+    }
+
+    async removeLoadoutChip(
+        itemId: string,
+        socketIndex: number,
+    ): Promise<ServerLoadoutState> {
+        return this.requestAuthenticated<ServerLoadoutState>(
+            `/loadout/items/${encodeURIComponent(itemId)}`
+                + `/sockets/${socketIndex}`,
+            { method: 'DELETE' },
+            false,
         );
     }
 
@@ -210,6 +281,23 @@ export class NetworkManager {
     async startBattle(args: BattleStartArgs): Promise<ServerBattleStart> {
         return this.requestAuthenticated<ServerBattleStart>(
             '/battles',
+            {
+                method: 'POST',
+                body: {
+                    stageId: args.stageId,
+                    blueprintId: args.blueprintId,
+                    configVersion: args.configVersion,
+                },
+            },
+            false,
+        );
+    }
+
+    async startLoadoutBattle(
+        args: BattleStartArgs,
+    ): Promise<ServerBattleStart> {
+        return this.requestAuthenticated<ServerBattleStart>(
+            '/loadout/battles',
             {
                 method: 'POST',
                 body: {

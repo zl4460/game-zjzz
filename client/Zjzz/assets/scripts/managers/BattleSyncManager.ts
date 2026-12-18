@@ -28,6 +28,7 @@ export class BattleSyncManager {
             && existing.stageId === args.stageId
             && existing.blueprintId === args.blueprintId
             && existing.configVersion === args.configVersion
+            && existing.loadoutSignature === args.loadoutSignature
             && existing.expiresAtMs > now
             && !existing.settlement
         ) {
@@ -40,12 +41,13 @@ export class BattleSyncManager {
             };
         }
 
-        const started = await this.network.startBattle(args);
+        const started = await this.network.startLoadoutBattle(args);
         this.store.save({
             battleId: started.battleId,
             stageId: args.stageId,
             blueprintId: args.blueprintId,
             configVersion: args.configVersion,
+            loadoutSignature: args.loadoutSignature,
             expiresAtMs: Date.parse(started.expiresAt),
         });
         return started;

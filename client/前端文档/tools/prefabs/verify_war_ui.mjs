@@ -908,13 +908,23 @@ const gameApp = await readFile(
 assert.match(gameApp, /ResolutionPolicy\.FIXED_HEIGHT/);
 assert.match(
     gameApp,
-    /validate\(\s*blueprint,\s*undefined,\s*growth,?\s*\)/s,
-    '战斗场景必须按部件等级与芯片重算属性',
+    /resolveLoadoutStats\(\s*armor,\s*weapon,\s*loadoutGrowthOf\(state\.profile\),?\s*\)/s,
+    '战斗场景必须按两槽位共享强化与芯片重算属性',
 );
 assert.match(
     gameApp,
-    /blueprint\.authoritativeStats \?\? validation\.stats/,
-    '战斗场景应优先使用服务端权威属性',
+    /network\.loadLoadoutState\(\)/,
+    '战斗场景必须优先读取服务端两槽位权威状态',
+);
+assert.match(
+    gameApp,
+    /loadoutProfileFromServer\(remote,\s*catalog\)/,
+    '服务端两槽位状态必须映射为客户端战斗配置',
+);
+assert.doesNotMatch(
+    gameApp,
+    /BlueprintStore|AssemblyManager|blueprintFromServer/,
+    '两槽位战斗入口不能回退旧六部位蓝图链路',
 );
 
 const projectSettings = JSON.parse(

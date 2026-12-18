@@ -27,6 +27,10 @@ import {
     setItemIdForSlot,
 } from '../models/LoadoutProfileModel';
 import {
+    LoadoutBackendResult,
+    LoadoutHangarBackend,
+} from '../models/LoadoutBackendModel';
+import {
     LoadoutCandidateViewModel,
     LoadoutHangarComparison as LoadoutComparison,
     LoadoutHangarTab,
@@ -88,7 +92,7 @@ export type LoadoutPreviewCallback = (
 
 /**
  * 两槽位机库控制器。
- * 当前阶段使用独立本地档案；下一阶段再把同一契约切到服务端权威存储。
+ * 正式流程提供服务端 backend；无 backend 的本地模式仅用于离线测试。
  */
 export class LoadoutHangarController {
     private activeSlot: EquipmentSlot = 'armor';
@@ -97,6 +101,7 @@ export class LoadoutHangarController {
     private selectedChipSocket = 0;
     private selectedChipId: string | null = null;
     private chipPage = 0;
+    private mutationPending = false;
 
     constructor(
         private readonly catalog: LoadoutCatalogManager,
@@ -104,6 +109,8 @@ export class LoadoutHangarController {
         private readonly store: LoadoutStore,
         private readonly view: LoadoutHangarView,
         private readonly onPreview: LoadoutPreviewCallback,
+        private readonly backend: LoadoutHangarBackend | null = null,
+        private readonly allowLocalMutations = true,
     ) {}
 
     get currentProfile(): LoadoutProfileData {
@@ -172,7 +179,7 @@ export class LoadoutHangarController {
         this.selectCandidate(items[next].id);
     }
 
-    confirmCandidate(): boolean {
+    async confirmCandidate(): Promise<boolean> {
         const itemId = this.previewItemId;
         if (!itemId) {
             return false;
@@ -189,6 +196,20 @@ export class LoadoutHangarController {
             this.view.showStatus(evaluation.errors[0]);
             return false;
         }
+        if (this.backend) {
+            return this.runRemoteMutation(
+                () => this.backend!.saveSelection(
+                    this.activeSlot,
+                    itemId,
+                    this.profile,
+                ),
+                true,
+            );
+        }
+        if (!this.allowLocalMutations) {
+            this.showOfflineReadOnly();
+            return false;
+        }
         this.profile = next;
         this.store.save(this.profile);
         this.previewItemId = null;
@@ -197,7 +218,7 @@ export class LoadoutHangarController {
         return true;
     }
 
-    upgradeActiveSlot(): boolean {
+    async upgradeActiveSlot(): Promise<boolean> {
         const level = this.profile.slotLevels[this.activeSlot];
         const cost = getLoadoutUpgradeCost(level + 1);
         if (!cost) {
@@ -207,6 +228,15 @@ export class LoadoutHangarController {
         const reason = this.upgradeBlockReason(cost);
         if (reason) {
             this.view.showStatus(reason);
+            return false;
+        }
+        if (this.backend) {
+            return this.runRemoteMutation(
+                () => this.backend!.upgrade(this.activeSlot),
+            );
+        }
+        if (!this.allowLocalMutations) {
+            this.showOfflineReadOnly();
             return false;
         }
         this.profile.wallet.metal -= cost.metal;
@@ -246,7 +276,7 @@ export class LoadoutHangarController {
         this.refresh();
     }
 
-    confirmChip(): boolean {
+    async confirmChip(): Promise<boolean> {
         const chip = getLoadoutChipDefinition(this.selectedChipId);
         if (!chip || chip.slot !== this.activeSlot) {
             return false;
@@ -267,6 +297,19 @@ export class LoadoutHangarController {
             this.view.showStatus('芯片库存不足');
             return false;
         }
+        if (this.backend) {
+            return this.runRemoteMutation(
+                () => this.backend!.equipChip(
+                    itemId,
+                    this.selectedChipSocket,
+                    chip.id,
+                ),
+            );
+        }
+        if (!this.allowLocalMutations) {
+            this.showOfflineReadOnly();
+            return false;
+        }
         if (currentId) {
             this.profile.chipInventory[currentId]
                 = (this.profile.chipInventory[currentId] ?? 0) + 1;
@@ -281,7 +324,7 @@ export class LoadoutHangarController {
         return true;
     }
 
-    removeChip(): boolean {
+    async removeChip(): Promise<boolean> {
         const itemId = this.activeItemId;
         const sockets = this.socketsFor(itemId);
         const currentId = sockets[this.selectedChipSocket];
@@ -290,6 +333,18 @@ export class LoadoutHangarController {
             !currentId
             || this.profile.slotLevels[this.activeSlot] < unlock
         ) {
+            return false;
+        }
+        if (this.backend) {
+            return this.runRemoteMutation(
+                () => this.backend!.removeChip(
+                    itemId,
+                    this.selectedChipSocket,
+                ),
+            );
+        }
+        if (!this.allowLocalMutations) {
+            this.showOfflineReadOnly();
             return false;
         }
         this.profile.chipInventory[currentId]
@@ -302,15 +357,62 @@ export class LoadoutHangarController {
         return true;
     }
 
-    save(): boolean {
+    async save(): Promise<boolean> {
         const evaluation = this.evaluate(this.profile);
         if (evaluation.errors.length > 0) {
             this.view.showStatus('蓝图不合法，无法保存');
             return false;
         }
+        if (this.backend) {
+            return this.runRemoteMutation(
+                () => this.backend!.refresh(),
+                false,
+                '服务端蓝图已同步',
+            );
+        }
+        if (!this.allowLocalMutations) {
+            this.showOfflineReadOnly();
+            return false;
+        }
         this.store.save(this.profile);
         this.view.showStatus('蓝图已保存到本地');
         return true;
+    }
+
+    private async runRemoteMutation(
+        mutate: () => Promise<LoadoutBackendResult>,
+        clearCandidate = false,
+        fallbackMessage = '服务端已保存',
+    ): Promise<boolean> {
+        if (this.mutationPending) {
+            this.view.showStatus('正在同步服务端，请稍候');
+            return false;
+        }
+        this.mutationPending = true;
+        try {
+            const result = await mutate();
+            this.profile = cloneLoadoutProfile(result.profile);
+            this.store.save(this.profile);
+            if (clearCandidate) {
+                this.previewItemId = null;
+            }
+            this.view.showStatus(
+                result.message || fallbackMessage,
+            );
+            this.refresh();
+            return true;
+        } catch (error: unknown) {
+            this.view.showStatus(
+                remoteErrorMessage(error),
+            );
+            return false;
+        } finally {
+            this.mutationPending = false;
+        }
+    }
+
+    private showOfflineReadOnly(): void {
+        this.view.showStatus('服务端未连接，当前为本地缓存只读模式');
     }
 
     private refresh(): void {
@@ -677,6 +779,13 @@ export class LoadoutHangarController {
 interface LoadoutEvaluation {
     readonly effective: LoadoutEffectiveStats | null;
     readonly errors: readonly string[];
+}
+
+function remoteErrorMessage(error: unknown): string {
+    if (error instanceof Error && error.message.trim() !== '') {
+        return error.message;
+    }
+    return '服务端同步失败，请稍后重试';
 }
 
 function effectiveStatsLines(effective: LoadoutEffectiveStats): string[] {

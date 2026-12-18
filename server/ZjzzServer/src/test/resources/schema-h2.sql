@@ -2,6 +2,10 @@ DROP TABLE IF EXISTS resource_ledger;
 DROP TABLE IF EXISTS battle_session;
 DROP TABLE IF EXISTS player_stage_progress;
 DROP TABLE IF EXISTS player_progress;
+DROP TABLE IF EXISTS player_loadout_chip_inventory;
+DROP TABLE IF EXISTS player_loadout_sockets;
+DROP TABLE IF EXISTS player_loadout_slot_upgrade;
+DROP TABLE IF EXISTS player_loadout_blueprint;
 DROP TABLE IF EXISTS player_part_sockets;
 DROP TABLE IF EXISTS player_part_upgrade;
 DROP TABLE IF EXISTS player_hangar_slot_upgrade;
@@ -64,6 +68,51 @@ CREATE TABLE player_hangar_slot_upgrade (
     updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (player_id, slot_key),
     CONSTRAINT fk_slot_upgrade_player FOREIGN KEY (player_id) REFERENCES player (id)
+);
+
+CREATE TABLE player_loadout_blueprint (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    player_id BIGINT NOT NULL UNIQUE,
+    name VARCHAR(64) NOT NULL,
+    blueprint_json VARCHAR(4000) NOT NULL,
+    computed_json VARCHAR(4000) NOT NULL,
+    config_version VARCHAR(32) NOT NULL,
+    version BIGINT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_loadout_blueprint_player
+        FOREIGN KEY (player_id) REFERENCES player (id)
+);
+
+CREATE TABLE player_loadout_slot_upgrade (
+    player_id BIGINT NOT NULL,
+    slot_key VARCHAR(16) NOT NULL,
+    level INT NOT NULL DEFAULT 1,
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (player_id, slot_key),
+    CONSTRAINT fk_loadout_upgrade_player
+        FOREIGN KEY (player_id) REFERENCES player (id)
+);
+
+CREATE TABLE player_loadout_sockets (
+    player_id BIGINT NOT NULL,
+    item_id VARCHAR(64) NOT NULL,
+    socket_index INT NOT NULL,
+    chip_id VARCHAR(64) NOT NULL,
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (player_id, item_id, socket_index),
+    CONSTRAINT fk_loadout_socket_player
+        FOREIGN KEY (player_id) REFERENCES player (id)
+);
+
+CREATE TABLE player_loadout_chip_inventory (
+    player_id BIGINT NOT NULL,
+    chip_id VARCHAR(64) NOT NULL,
+    quantity INT NOT NULL DEFAULT 0,
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (player_id, chip_id),
+    CONSTRAINT fk_loadout_chip_inventory_player
+        FOREIGN KEY (player_id) REFERENCES player (id)
 );
 
 CREATE TABLE player_part_sockets (

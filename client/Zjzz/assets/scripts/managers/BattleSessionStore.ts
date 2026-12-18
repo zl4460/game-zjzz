@@ -6,6 +6,7 @@ export interface BattleSyncSession {
     stageId: string;
     blueprintId: number;
     configVersion: string;
+    loadoutSignature?: string;
     expiresAtMs: number;
     settlement?: ServerBattleSettlement;
 }
@@ -44,6 +45,9 @@ export class BattleSessionStore {
                 stageId: value.stageId,
                 blueprintId: value.blueprintId,
                 configVersion: value.configVersion,
+                loadoutSignature: typeof value.loadoutSignature === 'string'
+                    ? value.loadoutSignature
+                    : undefined,
                 expiresAtMs: value.expiresAtMs,
                 settlement: value.settlement,
             };

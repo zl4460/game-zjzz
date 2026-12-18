@@ -49,6 +49,9 @@ try {
     const { getLoadoutChipDefinition } = require(
         path.join(output, 'managers/LoadoutRules.js'),
     );
+    const { cloneLoadoutProfile } = require(
+        path.join(output, 'models/LoadoutProfileModel.js'),
+    );
 
     const raw = JSON.parse(readFileSync(
         path.join(projectRoot, 'assets/config/loadout.p0.json'),
@@ -119,20 +122,20 @@ try {
     controller.selectCandidate('armor-light-test');
     assert.equal(lastModel.partPreview.canConfirm, false);
     assert.match(lastModel.partPreview.reason, /炮塔座|承载/);
-    assert.equal(controller.confirmCandidate(), false);
+    assert.equal(await controller.confirmCandidate(), false);
 
     controller.selectCandidate('armor-track-test-2');
     assert.equal(lastModel.partPreview.canConfirm, true);
-    assert.equal(controller.confirmCandidate(), true);
+    assert.equal(await controller.confirmCandidate(), true);
     assert.equal(controller.currentProfile.armorId, 'armor-track-test-2');
     assert.equal(preview.armor.id, 'armor-track-test-2');
 
     controller.selectSlot('armor');
-    assert.equal(controller.upgradeActiveSlot(), true);
+    assert.equal(await controller.upgradeActiveSlot(), true);
     assert.equal(controller.currentProfile.slotLevels.armor, 2);
     assert.equal(controller.currentProfile.wallet.metal, 540);
     assert.equal(controller.currentProfile.calibrationChips, 29);
-    assert.equal(controller.upgradeActiveSlot(), true);
+    assert.equal(await controller.upgradeActiveSlot(), true);
     assert.equal(controller.currentProfile.slotLevels.armor, 3);
     assert.equal(controller.currentProfile.wallet.metal, 420);
     assert.equal(controller.currentProfile.calibrationChips, 27);
@@ -143,20 +146,20 @@ try {
     assert.ok(hpChip);
     controller.selectChip(hpChip.id);
     assert.equal(lastModel.chipDetail.canConfirm, true);
-    assert.equal(controller.confirmChip(), true);
+    assert.equal(await controller.confirmChip(), true);
     assert.equal(
         controller.currentProfile.itemSockets['armor-track-test-2'][0],
         hpChip.id,
     );
     assert.equal(controller.currentProfile.chipInventory[hpChip.id], 1);
     assert.match(lastModel.statsLines[0], /耐久 1210/);
-    assert.equal(controller.removeChip(), true);
+    assert.equal(await controller.removeChip(), true);
     assert.equal(controller.currentProfile.chipInventory[hpChip.id], 2);
     assert.equal(controller.currentProfile.itemSockets['armor-track-test-2'][0], null);
 
     controller.selectChip(hpChip.id);
-    assert.equal(controller.confirmChip(), true);
-    assert.equal(controller.save(), true);
+    assert.equal(await controller.confirmChip(), true);
+    assert.equal(await controller.save(), true);
 
     const restored = new LoadoutStore(storage).load(catalog);
     assert.equal(restored.armorId, 'armor-track-test-2');
@@ -164,6 +167,74 @@ try {
     assert.equal(restored.itemSockets['armor-track-test-2'][0], hpChip.id);
     assert.equal(restored.chipInventory[hpChip.id], 1);
     assert.ok(statuses.some((message) => message.includes('保存')));
+
+    const remoteStorage = new MemoryStorage();
+    const remoteStore = new LoadoutStore(remoteStorage);
+    const remoteProfile = cloneLoadoutProfile(restored);
+    remoteProfile.blueprint = {
+        id: 88,
+        name: '服务端权威蓝图',
+        version: 2,
+        configVersion: 'p0.1',
+    };
+    let backendSaveCalls = 0;
+    const backend = {
+        async load() {
+            return { profile: remoteProfile, message: '已同步' };
+        },
+        async refresh() {
+            return { profile: remoteProfile, message: '已同步' };
+        },
+        async saveSelection(slot, itemId, current) {
+            backendSaveCalls += 1;
+            const next = cloneLoadoutProfile(current);
+            if (slot === 'armor') {
+                next.armorId = itemId;
+            } else {
+                next.weaponId = itemId;
+            }
+            next.blueprint = {
+                ...next.blueprint,
+                version: next.blueprint.version + 1,
+            };
+            return { profile: next, message: '服务端装备已保存' };
+        },
+        async upgrade(slot) {
+            const next = cloneLoadoutProfile(remoteProfile);
+            next.slotLevels[slot] = 2;
+            next.wallet.metal = 550;
+            return { profile: next, message: '服务端强化已保存' };
+        },
+        async equipChip() {
+            return { profile: remoteProfile, message: '服务端芯片已保存' };
+        },
+        async removeChip() {
+            return { profile: remoteProfile, message: '服务端芯片已卸下' };
+        },
+    };
+    const remoteController = new LoadoutHangarController(
+        catalog,
+        remoteProfile,
+        remoteStore,
+        view,
+        () => {},
+        backend,
+        false,
+    );
+    remoteController.initialize();
+    remoteController.selectCandidate('armor-track-test');
+    assert.equal(await remoteController.confirmCandidate(), true);
+    assert.equal(backendSaveCalls, 1);
+    assert.equal(remoteController.currentProfile.armorId, 'armor-track-test');
+    assert.equal(remoteController.currentProfile.blueprint.version, 3);
+    remoteController.selectSlot('armor');
+    assert.equal(await remoteController.upgradeActiveSlot(), true);
+    assert.equal(remoteController.currentProfile.wallet.metal, 550);
+    assert.equal(
+        remoteStore.load(catalog).slotLevels.armor,
+        2,
+        '服务端返回结果必须写入本地只读缓存',
+    );
 
     const prefab = JSON.parse(readFileSync(
         path.join(
