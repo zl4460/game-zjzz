@@ -1,0 +1,288 @@
+import {
+    ArmorEquipmentDefinition,
+    EffectiveArmorStats,
+    EffectiveWeaponStats,
+    LoadoutDirection,
+    LoadoutEffectiveStats,
+    LoadoutMilestoneSnapshot,
+    LoadoutShotDamageResult,
+    LoadoutWeaponDefinition,
+} from './LoadoutModel';
+import {
+    resolveLoadoutShotDamage,
+} from '../managers/LoadoutRules';
+
+export const LOADOUT_DIRECTION_ORDER: readonly LoadoutDirection[] =
+    Object.freeze(['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW']);
+export const LOADOUT_SOUTH_RADIANS = -Math.PI / 2;
+export const LOADOUT_BATTLE_FRAME_SIZE = 72;
+export const LOADOUT_DUST_INTERVAL_SECONDS = 0.18;
+
+const DIRECTION_STEP = Math.PI / 4;
+const NEUTRAL_MILESTONES: LoadoutMilestoneSnapshot = Object.freeze({
+    armorTier: 0,
+    weaponTier: 0,
+    incomingDamageScale: 1,
+    emergencyShieldRatio: 0,
+    emergencyShieldSeconds: 0,
+    weaponDamageScale: 1,
+    everyNthShot: 0,
+    nthShotScale: 1,
+});
+
+export interface LoadoutWorldPoint {
+    readonly x: number;
+    readonly y: number;
+}
+
+export interface LoadoutBattleInput {
+    readonly armor: ArmorEquipmentDefinition;
+    readonly weapon: LoadoutWeaponDefinition;
+    readonly effective: LoadoutEffectiveStats;
+}
+
+export interface LoadoutShieldActivation {
+    readonly ratio: number;
+    readonly seconds: number;
+}
+
+export function quantizeLoadoutDirection(
+    radians: number,
+): LoadoutDirection {
+    const normalized = normalizePositive(radians + Math.PI / 2);
+    const index = Math.round(normalized / DIRECTION_STEP) % 8;
+    return LOADOUT_DIRECTION_ORDER[index];
+}
+
+export function loadoutDirectionRadians(
+    direction: LoadoutDirection,
+): number {
+    const index = LOADOUT_DIRECTION_ORDER.indexOf(direction);
+    return normalizeSigned(-Math.PI / 2 + index * DIRECTION_STEP);
+}
+
+export function loadoutWeaponRotationRadians(aimRadians: number): number {
+    return normalizeSigned(aimRadians - LOADOUT_SOUTH_RADIANS);
+}
+
+/**
+ * 新两槽位主机甲的战斗状态。
+ * 车体只从八方向帧中选帧，炮塔保持独立连续瞄准，节点本身不旋转装甲。
+ */
+export class LoadoutCombatModel {
+    readonly armorStats: EffectiveArmorStats;
+    readonly weaponStats: EffectiveWeaponStats;
+    readonly milestones: LoadoutMilestoneSnapshot;
+
+    direction: LoadoutDirection = 'S';
+    bodyFacingRadians = LOADOUT_SOUTH_RADIANS;
+    weaponAimRadians = LOADOUT_SOUTH_RADIANS;
+    energy: number;
+    shotCount = 0;
+    emergencyShieldUsed = false;
+
+    private dustAccumulator = 0;
+    private dustSide = 1;
+
+    constructor(readonly input: LoadoutBattleInput) {
+        this.armorStats = input.effective.armor;
+        this.weaponStats = input.effective.weapon;
+        this.milestones = input.effective.milestones;
+        this.energy = input.effective.armor.energyCapacity;
+    }
+
+    get maxEnergy(): number {
+        return this.armorStats.energyCapacity;
+    }
+
+    get canFire(): boolean {
+        return this.energy + 0.0001 >= this.weaponStats.energyCostPerShot;
+    }
+
+    get weaponRotationRadians(): number {
+        return loadoutWeaponRotationRadians(this.weaponAimRadians);
+    }
+
+    setMovementVector(x: number, y: number): boolean {
+        if (Math.hypot(x, y) <= 0.0001) {
+            return false;
+        }
+        const radians = Math.atan2(y, x);
+        this.direction = quantizeLoadoutDirection(radians);
+        this.bodyFacingRadians = loadoutDirectionRadians(this.direction);
+        return true;
+    }
+
+    aimAt(origin: LoadoutWorldPoint, target: LoadoutWorldPoint): number {
+        this.weaponAimRadians = Math.atan2(
+            target.y - origin.y,
+            target.x - origin.x,
+        );
+        return this.weaponAimRadians;
+    }
+
+    tick(deltaSeconds: number): void {
+        if (!Number.isFinite(deltaSeconds) || deltaSeconds <= 0) {
+            return;
+        }
+        this.energy = Math.min(
+            this.maxEnergy,
+            this.energy + this.armorStats.energyRegen * deltaSeconds,
+        );
+    }
+
+    beginShot(): number | null {
+        if (!this.canFire) {
+            return null;
+        }
+        this.energy = Math.max(
+            0,
+            this.energy - this.weaponStats.energyCostPerShot,
+        );
+        this.shotCount += 1;
+        return this.shotCount;
+    }
+
+    resolveShotDamage(
+        shotNumber: number,
+        targetArmorRating: number,
+        defenderMilestones: LoadoutMilestoneSnapshot = NEUTRAL_MILESTONES,
+    ): LoadoutShotDamageResult {
+        return resolveLoadoutShotDamage({
+            weapon: this.weaponStats,
+            targetArmor: { armorRating: Math.max(0, targetArmorRating) },
+            attackerMilestones: this.milestones,
+            defenderMilestones,
+            firedShotNumber: shotNumber,
+        });
+    }
+
+    mitigateIncomingDamage(
+        rawDamage: number,
+        attackerPenetration = 0,
+    ): number {
+        const effectiveArmor = Math.max(
+            0,
+            this.armorStats.armorRating - Math.max(0, attackerPenetration),
+        );
+        const mitigation = effectiveArmor / (effectiveArmor + 100);
+        return Math.max(
+            1,
+            round2(
+                rawDamage
+                    * (1 - mitigation)
+                    * this.milestones.incomingDamageScale,
+            ),
+        );
+    }
+
+    tryActivateEmergencyShield(
+        hp: number,
+        maxHp: number,
+    ): LoadoutShieldActivation | null {
+        if (
+            this.emergencyShieldUsed
+            || this.milestones.emergencyShieldRatio <= 0
+            || this.milestones.emergencyShieldSeconds <= 0
+            || maxHp <= 0
+            || hp <= 0
+            || hp / maxHp >= 0.35
+        ) {
+            return null;
+        }
+        this.emergencyShieldUsed = true;
+        return {
+            ratio: this.milestones.emergencyShieldRatio,
+            seconds: this.milestones.emergencyShieldSeconds,
+        };
+    }
+
+    nextDustPoint(position: LoadoutWorldPoint, deltaSeconds: number): LoadoutWorldPoint | null {
+        if (!Number.isFinite(deltaSeconds) || deltaSeconds <= 0) {
+            return null;
+        }
+        this.dustAccumulator += deltaSeconds;
+        if (this.dustAccumulator < LOADOUT_DUST_INTERVAL_SECONDS) {
+            return null;
+        }
+        this.dustAccumulator %= LOADOUT_DUST_INTERVAL_SECONDS;
+        const footprint = this.footprintWorldRadius;
+        const forwardX = Math.cos(this.bodyFacingRadians);
+        const forwardY = Math.sin(this.bodyFacingRadians);
+        const sideX = -forwardY;
+        const sideY = forwardX;
+        const side = this.dustSide;
+        this.dustSide *= -1;
+        return {
+            x: position.x
+                - forwardX * footprint * 0.72
+                + sideX * footprint * 0.42 * side,
+            y: position.y
+                - forwardY * footprint * 0.72
+                + sideY * footprint * 0.42 * side,
+        };
+    }
+
+    muzzlePoint(position: LoadoutWorldPoint): LoadoutWorldPoint {
+        const armorVisual = this.input.armor.visual;
+        const weaponVisual = this.input.weapon.visual;
+        const turretX = (
+            armorVisual.turretPivot.x - armorVisual.bodyPivot.x
+        ) * LOADOUT_BATTLE_FRAME_SIZE;
+        const turretY = (
+            armorVisual.turretPivot.y - armorVisual.bodyPivot.y
+        ) * LOADOUT_BATTLE_FRAME_SIZE;
+        const weaponScale = LOADOUT_BATTLE_FRAME_SIZE
+            / weaponVisual.frameSize
+            * weaponVisual.displayScale;
+        const rotated = rotateVector(
+            weaponVisual.muzzleOffset.x * weaponScale,
+            weaponVisual.muzzleOffset.y * weaponScale,
+            this.weaponRotationRadians,
+        );
+        return {
+            x: position.x + turretX + rotated.x,
+            y: position.y + turretY + rotated.y,
+        };
+    }
+
+    get footprintWorldRadius(): number {
+        return this.input.armor.visual.footprintRadius
+            * LOADOUT_BATTLE_FRAME_SIZE
+            / this.input.armor.visual.frameWidth;
+    }
+}
+
+function rotateVector(
+    x: number,
+    y: number,
+    radians: number,
+): LoadoutWorldPoint {
+    const cosine = Math.cos(radians);
+    const sine = Math.sin(radians);
+    return {
+        x: x * cosine - y * sine,
+        y: x * sine + y * cosine,
+    };
+}
+
+function normalizePositive(radians: number): number {
+    const fullCircle = Math.PI * 2;
+    const normalized = radians % fullCircle;
+    return normalized < 0 ? normalized + fullCircle : normalized;
+}
+
+function normalizeSigned(radians: number): number {
+    const fullCircle = Math.PI * 2;
+    let normalized = radians % fullCircle;
+    if (normalized > Math.PI) {
+        normalized -= fullCircle;
+    } else if (normalized < -Math.PI) {
+        normalized += fullCircle;
+    }
+    return normalized;
+}
+
+function round2(value: number): number {
+    return Math.round((value + Number.EPSILON) * 100) / 100;
+}

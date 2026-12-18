@@ -52,6 +52,7 @@ import {
 import { WeaponAudioView } from './WeaponAudioView';
 import { MapElementView } from './MapElementView';
 import { activeSlotMilestoneCount } from '../models/SlotMilestoneModel';
+import { LoadoutCombatModel } from '../models/LoadoutCombatModel';
 
 const PROJECTILE_POOL_CAPACITY = 256;
 const PROJECTILE_POOL_PREWARM = 96;
@@ -342,10 +343,18 @@ export class WarTestView {
         const shield = commander.shield > 0
             ? `  护盾 ${Math.ceil(commander.shield)}`
             : '';
-        const milestones = activeSlotMilestoneCount(commander.milestones);
+        const loadout = commander.loadoutCombat;
+        const energy = loadout
+            ? `  能量 ${Math.ceil(loadout.energy)}/${Math.ceil(loadout.maxEnergy)}`
+            : '';
+        const milestones = loadout
+            ? loadoutMilestoneCount(loadout)
+            : activeSlotMilestoneCount(commander.milestones);
+        const milestoneTotal = loadout ? 4 : 12;
         const telemetry = `HP ${Math.ceil(commander.hp)}/${commander.maxHp}`
             + `${shield}`
-            + (milestones > 0 ? `  里程碑 ${milestones}/12` : '');
+            + energy
+            + (milestones > 0 ? `  里程碑 ${milestones}/${milestoneTotal}` : '');
         return `${status}  |  ${telemetry}`;
     }
 
@@ -749,4 +758,12 @@ export class WarTestView {
         );
         return node;
     }
+}
+
+function loadoutMilestoneCount(loadout: LoadoutCombatModel): number {
+    const { armorTier, weaponTier } = loadout.milestones;
+    return (armorTier >= 3 ? 1 : 0)
+        + (armorTier >= 5 ? 1 : 0)
+        + (weaponTier >= 3 ? 1 : 0)
+        + (weaponTier >= 5 ? 1 : 0);
 }

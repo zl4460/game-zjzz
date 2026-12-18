@@ -39,6 +39,29 @@ export class CombatManager {
             }
             const previous = this.previousPositions.get(unit.id);
             this.updateLowerCharge(unit, previous, deltaSeconds);
+            if (
+                unit.loadoutCombat
+                && unit.state === 'MOVE'
+                && previous
+                && Math.hypot(
+                    unit.position.x - previous.x,
+                    unit.position.y - previous.y,
+                ) > 0.01
+            ) {
+                const dust = unit.loadoutCombat.nextDustPoint(
+                    unit.position,
+                    deltaSeconds,
+                );
+                if (dust) {
+                    events.push({
+                        type: 'TRAIL',
+                        faction: unit.faction,
+                        position: dust,
+                        strength: 0.45,
+                        weaponKind: 'BULLET',
+                    });
+                }
+            }
             this.previousPositions.set(unit.id, { ...unit.position });
             this.updateShieldState(unit, deltaSeconds);
             this.updateSupportEffects(unit, deltaSeconds, events);
@@ -71,14 +94,33 @@ export class CombatManager {
                     || unit.distanceTo(target) > weapon.definition.attackRange + target.radius) {
                     continue;
                 }
+                let directDamage: number | undefined;
+                if (unit.loadoutCombat) {
+                    const shotNumber = unit.loadoutCombat.beginShot();
+                    if (shotNumber === null) {
+                        continue;
+                    }
+                    const targetHasLoadout = target.loadoutCombat;
+                    directDamage = unit.loadoutCombat.resolveShotDamage(
+                        shotNumber,
+                        targetHasLoadout
+                            ? targetHasLoadout.armorStats.armorRating
+                            : target.armor,
+                        targetHasLoadout?.milestones,
+                    ).finalDamage;
+                }
                 weapon.fire(this.weaponCooldownScale(unit, weapon.mountSlot));
-                const shot = this.resolveShot(unit, weapon.mountSlot);
+                const shot = unit.loadoutCombat
+                    ? { damageMultiplier: 1 }
+                    : this.resolveShot(unit, weapon.mountSlot);
                 this.spawnProjectile(
                     field,
                     unit,
                     target,
                     weapon.definition,
                     shot.damageMultiplier,
+                    0,
+                    directDamage,
                 );
                 if (
                     weapon.mountSlot === 'secondaryWeapon'
@@ -141,6 +183,7 @@ export class CombatManager {
         weapon: WeaponDefinition,
         damageMultiplier: number,
         laneOffset = 0,
+        directDamage?: number,
     ): void {
         this.projectileSequence += 1;
         const hitPoint = target.hitPoint();
@@ -161,7 +204,8 @@ export class CombatManager {
             speed: weapon.projectileSpeed,
             maxSpeed: weapon.projectileMaxSpeed,
             acceleration: weapon.projectileAcceleration,
-            damage: owner.attack * weapon.damageScale * damageMultiplier,
+            damage: directDamage
+                ?? owner.attack * weapon.damageScale * damageMultiplier,
             radius: weapon.projectileRadius,
             maxAge: weapon.maxAge,
             kind: weapon.kind,
@@ -388,12 +432,19 @@ export class CombatManager {
         if (!target.alive) {
             return;
         }
-        let damage = Math.max(1, rawDamage - target.armor);
-        if (target.milestones.upper >= 3) {
-            damage = Math.max(
-                1,
-                damage * SLOT_MILESTONE_EFFECTS.upperDamageScale,
-            );
+        let damage: number;
+        if (source.loadoutCombat) {
+            damage = Math.max(1, rawDamage);
+        } else if (target.loadoutCombat) {
+            damage = target.loadoutCombat.mitigateIncomingDamage(rawDamage);
+        } else {
+            damage = Math.max(1, rawDamage - target.armor);
+            if (target.milestones.upper >= 3) {
+                damage = Math.max(
+                    1,
+                    damage * SLOT_MILESTONE_EFFECTS.upperDamageScale,
+                );
+            }
         }
         if (target.shield > 0 && damage > 0) {
             const absorbed = Math.min(target.shield, damage);
@@ -415,7 +466,28 @@ export class CombatManager {
             weaponKind,
         });
         if (target.hp > 0) {
-            this.tryEmergencyShield(target, events);
+            if (target.loadoutCombat) {
+                const activation = target.loadoutCombat
+                    .tryActivateEmergencyShield(target.hp, target.maxHp);
+                if (activation) {
+                    target.shield = Math.max(
+                        target.shield,
+                        target.maxHp * activation.ratio,
+                    );
+                    target.shieldSeconds = Math.max(
+                        target.shieldSeconds,
+                        activation.seconds,
+                    );
+                    events.push({
+                        type: 'SHIELD',
+                        faction: target.faction,
+                        position: hitPoint,
+                        strength: 1.25,
+                    });
+                }
+            } else {
+                this.tryEmergencyShield(target, events);
+            }
             return;
         }
         target.state = 'DEAD';

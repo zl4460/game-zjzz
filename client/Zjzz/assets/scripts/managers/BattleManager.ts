@@ -161,7 +161,7 @@ export class BattleManager {
                 commander.position.x = Math.max(-640, Math.min(640, commander.position.x));
                 commander.position.y = Math.max(-330, Math.min(330, commander.position.y));
             }
-            commander.facingRadians = Math.atan2(moveY, moveX);
+            commander.setMoveFacing(moveX, moveY);
             commander.state = moved ? 'MOVE' : 'IDLE';
         } else {
             commander.state = 'IDLE';

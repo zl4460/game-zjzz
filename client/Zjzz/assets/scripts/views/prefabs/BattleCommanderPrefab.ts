@@ -18,6 +18,17 @@ import { GrowthSlot } from '../../models/PartGrowthModel';
 import { PartAssemblyView } from '../PartAssemblyView';
 import { PartAssemblyRenderModule } from '../PartAssemblyView';
 import { loadPartSprite } from '../../managers/PartSpriteManager';
+import { loadLoadoutSprite } from '../../managers/LoadoutSpriteManager';
+import {
+    LOADOUT_BATTLE_FRAME_SIZE,
+    LoadoutCombatModel,
+    loadoutWeaponRotationRadians,
+} from '../../models/LoadoutCombatModel';
+import {
+    ArmorVisualDefinition,
+    LoadoutDirection,
+    LoadoutWeaponVisualDefinition,
+} from '../../models/LoadoutModel';
 import { TrimmedSpriteLayout } from './TrimmedSpriteLayout';
 
 const { ccclass, property } = _decorator;
@@ -102,6 +113,17 @@ export class BattleCommanderPrefab extends Component {
     private readonly trimmedLayout = new TrimmedSpriteLayout();
     private readonly moduleCenters = new Map<Node, BattlePoint>();
     private readonly weaponPivotCenters = new Map<Node, BattlePoint>();
+    private loadoutMode = false;
+    private loadoutRevision = 0;
+    private loadoutArmorNode: Node | null = null;
+    private loadoutArmorSprite: Sprite | null = null;
+    private loadoutWeaponNode: Node | null = null;
+    private loadoutWeaponSprite: Sprite | null = null;
+    private loadoutDirection: LoadoutDirection = 'S';
+    private readonly loadoutArmorFrames = new Map<
+        LoadoutDirection,
+        SpriteFrame
+    >();
 
     setModuleFrames(frames: {
         lower?: SpriteFrame;
@@ -182,11 +204,80 @@ export class BattleCommanderPrefab extends Component {
     }
 
     setFacing(radians: number): void {
+        if (this.loadoutMode) {
+            return;
+        }
         this.facing = Math.cos(radians) < -0.001 ? -1 : 1;
         this.applyModuleScales();
     }
 
+    applyLoadoutAppearance(model: LoadoutCombatModel): void {
+        this.loadoutMode = true;
+        this.loadoutRevision += 1;
+        const revision = this.loadoutRevision;
+        this.hideLegacyNodes();
+        this.ensureLoadoutNodes();
+        const armorVisual = model.input.armor.visual;
+        const weaponVisual = model.input.weapon.visual;
+        this.configureLoadoutNodes(armorVisual, weaponVisual);
+        this.loadoutArmorFrames.clear();
+        this.loadoutArmorSprite && (this.loadoutArmorSprite.spriteFrame = null);
+        this.loadoutWeaponSprite && (this.loadoutWeaponSprite.spriteFrame = null);
+        this.setLoadoutState(model.direction, model.weaponAimRadians);
+        for (const direction of armorVisual.directionOrder) {
+            loadLoadoutSprite(
+                armorVisual.directionFrames[direction],
+                (frame) => {
+                    if (
+                        !frame
+                        || revision !== this.loadoutRevision
+                        || !this.loadoutMode
+                    ) {
+                        return;
+                    }
+                    this.loadoutArmorFrames.set(direction, frame);
+                    if (
+                        direction === this.loadoutDirection
+                        && this.loadoutArmorSprite
+                    ) {
+                        this.loadoutArmorSprite.spriteFrame = frame;
+                    }
+                },
+            );
+        }
+        loadLoadoutSprite(weaponVisual.southSprite, (frame) => {
+            if (
+                frame
+                && revision === this.loadoutRevision
+                && this.loadoutMode
+                && this.loadoutWeaponSprite
+            ) {
+                this.loadoutWeaponSprite.spriteFrame = frame;
+            }
+        });
+    }
+
+    setLoadoutState(
+        direction: LoadoutDirection,
+        weaponAimRadians: number,
+    ): void {
+        if (!this.loadoutMode) {
+            return;
+        }
+        this.loadoutDirection = direction;
+        const frame = this.loadoutArmorFrames.get(direction);
+        if (frame && this.loadoutArmorSprite) {
+            this.loadoutArmorSprite.spriteFrame = frame;
+        }
+        if (this.loadoutWeaponNode) {
+            this.loadoutWeaponNode.angle = loadoutWeaponRotationRadians(
+                weaponAimRadians,
+            ) * 180 / Math.PI;
+        }
+    }
+
     applyPartAppearance(selection: BlueprintSelection): void {
+        this.leaveLoadoutMode();
         this.appearanceRevision++;
         const plan = this.partAssemblyView.resolve(
             selection,
@@ -233,6 +324,116 @@ export class BattleCommanderPrefab extends Component {
                     this.applyReadyPartSprite(module, frame);
                 }
             });
+        }
+    }
+
+    private ensureLoadoutNodes(): void {
+        if (this.loadoutArmorNode && this.loadoutWeaponNode) {
+            return;
+        }
+        const armorNode = new Node('LoadoutArmor');
+        armorNode.layer = this.node.layer;
+        armorNode.parent = this.node;
+        armorNode.setSiblingIndex(1);
+        const armorTransform = armorNode.addComponent(UITransform);
+        armorTransform.setAnchorPoint(0.5, 0.5);
+        armorTransform.setContentSize(
+            LOADOUT_BATTLE_FRAME_SIZE,
+            LOADOUT_BATTLE_FRAME_SIZE,
+        );
+        const armorSprite = armorNode.addComponent(Sprite);
+        armorSprite.sizeMode = Sprite.SizeMode.CUSTOM;
+
+        const weaponNode = new Node('LoadoutWeapon');
+        weaponNode.layer = this.node.layer;
+        weaponNode.parent = armorNode;
+        const weaponTransform = weaponNode.addComponent(UITransform);
+        weaponTransform.setContentSize(
+            LOADOUT_BATTLE_FRAME_SIZE,
+            LOADOUT_BATTLE_FRAME_SIZE,
+        );
+        const weaponSprite = weaponNode.addComponent(Sprite);
+        weaponSprite.sizeMode = Sprite.SizeMode.CUSTOM;
+
+        this.loadoutArmorNode = armorNode;
+        this.loadoutArmorSprite = armorSprite;
+        this.loadoutWeaponNode = weaponNode;
+        this.loadoutWeaponSprite = weaponSprite;
+    }
+
+    private configureLoadoutNodes(
+        armorVisual: ArmorVisualDefinition,
+        weaponVisual: LoadoutWeaponVisualDefinition,
+    ): void {
+        if (
+            !this.loadoutArmorNode
+            || !this.loadoutWeaponNode
+        ) {
+            return;
+        }
+        const armorTransform = this.loadoutArmorNode.getComponent(UITransform);
+        armorTransform?.setAnchorPoint(0.5, 0.5);
+        armorTransform?.setContentSize(
+            LOADOUT_BATTLE_FRAME_SIZE,
+            LOADOUT_BATTLE_FRAME_SIZE,
+        );
+        const weaponTransform = this.loadoutWeaponNode.getComponent(UITransform);
+        weaponTransform?.setContentSize(
+            LOADOUT_BATTLE_FRAME_SIZE,
+            LOADOUT_BATTLE_FRAME_SIZE,
+        );
+        weaponTransform?.setAnchorPoint(
+            weaponVisual.pivot.x,
+            weaponVisual.pivot.y,
+        );
+        const turretX = (
+            armorVisual.turretPivot.x - armorVisual.bodyPivot.x
+        ) * LOADOUT_BATTLE_FRAME_SIZE;
+        const turretY = (
+            armorVisual.turretPivot.y - armorVisual.bodyPivot.y
+        ) * LOADOUT_BATTLE_FRAME_SIZE;
+        this.loadoutWeaponNode.setPosition(turretX, turretY, 0);
+        this.loadoutArmorNode.active = true;
+        this.loadoutWeaponNode.active = true;
+    }
+
+    private hideLegacyNodes(): void {
+        const nodes = [
+            this.lowerSprite?.node,
+            this.upperSprite?.node,
+            this.coreSprite?.node,
+            this.auxSprite?.node,
+            this.primaryPivot,
+            this.secondaryPivot,
+        ];
+        for (const node of nodes) {
+            if (node) {
+                node.active = false;
+            }
+        }
+    }
+
+    private leaveLoadoutMode(): void {
+        if (!this.loadoutMode) {
+            return;
+        }
+        this.loadoutMode = false;
+        this.loadoutRevision += 1;
+        if (this.loadoutArmorNode) {
+            this.loadoutArmorNode.active = false;
+        }
+        const nodes = [
+            this.lowerSprite?.node,
+            this.upperSprite?.node,
+            this.coreSprite?.node,
+            this.auxSprite?.node,
+            this.primaryPivot,
+            this.secondaryPivot,
+        ];
+        for (const node of nodes) {
+            if (node) {
+                node.active = true;
+            }
         }
     }
 

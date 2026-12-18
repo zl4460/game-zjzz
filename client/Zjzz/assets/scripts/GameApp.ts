@@ -14,6 +14,7 @@ import { MissionBattleManager } from './managers/MissionBattleManager';
 import { AnimationCatalogManager } from './managers/AnimationCatalogManager';
 import { UnitCombatConfigManager } from './managers/UnitCombatConfigManager';
 import { PlayerCommanderLoadout } from './managers/UnitManager';
+import { LoadoutCombatLoadout } from './managers/UnitManager';
 import { BlueprintStore } from './managers/BlueprintStore';
 import { CatalogManager } from './managers/CatalogManager';
 import { AssemblyManager } from './managers/AssemblyManager';
@@ -31,6 +32,8 @@ import {
     blueprintFromServer,
     ServerPlayerState,
 } from './models/ServerModel';
+import { LoadoutCatalogManager } from './managers/LoadoutCatalogManager';
+import { resolveLoadoutStats } from './managers/LoadoutRules';
 
 const { ccclass } = _decorator;
 
@@ -89,6 +92,7 @@ export class GameApp extends Component {
     }
 
     private async createBattle(loadedMission: LoadedMission): Promise<BattleRuntime> {
+        const loadoutCombat = await this.loadDefaultLoadoutCombat();
         try {
             const catalogJson = await this.loadCatalog();
             const catalog = new CatalogManager();
@@ -96,7 +100,10 @@ export class GameApp extends Component {
             const store = new BlueprintStore(sys.localStorage);
             let blueprint = store.load();
             if (!blueprint) {
-                return this.createRuntime(loadedMission);
+                return this.createRuntime(
+                    loadedMission,
+                    loadoutCombat ? { loadoutCombat } : undefined,
+                );
             }
             let remoteState: ServerPlayerState | null = null;
             const network = new NetworkManager(sys.localStorage);
@@ -128,7 +135,10 @@ export class GameApp extends Component {
             );
             if (!validation.valid) {
                 console.warn('[WarTest] 本地蓝图无效，使用默认配置', validation.errors);
-                return this.createRuntime(loadedMission);
+                return this.createRuntime(
+                    loadedMission,
+                    loadoutCombat ? { loadoutCombat } : undefined,
+                );
             }
             const baseStats = blueprint.authoritativeStats ?? validation.stats;
             if (
@@ -169,10 +179,14 @@ export class GameApp extends Component {
                     ),
                     speed: baseStats.speed * (0.94 + hullRatio * 0.06),
                 },
+                loadoutCombat: loadoutCombat ?? undefined,
             });
         } catch (error) {
             console.warn('[WarTest] 无法读取拼装蓝图，使用默认配置', error);
-            return this.createRuntime(loadedMission);
+            return this.createRuntime(
+                loadedMission,
+                loadoutCombat ? { loadoutCombat } : undefined,
+            );
         }
     }
 
@@ -197,5 +211,40 @@ export class GameApp extends Component {
                 resolve(asset.json as unknown as PartCatalogJson);
             });
         });
+    }
+
+    private async loadDefaultLoadoutCombat(): Promise<LoadoutCombatLoadout | null> {
+        try {
+            const raw = await new Promise<unknown>((resolve, reject) => {
+                resources.load(
+                    'config/loadout.p0',
+                    JsonAsset,
+                    (error, asset) => {
+                        if (error || !asset) {
+                            reject(error ?? new Error('两槽位装备目录加载失败'));
+                            return;
+                        }
+                        resolve(asset.json);
+                    },
+                );
+            });
+            const catalog = new LoadoutCatalogManager();
+            catalog.load(raw);
+            const armor = catalog.findArmor('armor-track-test')
+                ?? catalog.allArmors[0];
+            const weapon = catalog.findWeapon('weapon-cannon-test')
+                ?? catalog.allWeapons[0];
+            if (!armor || !weapon) {
+                return null;
+            }
+            const effective = resolveLoadoutStats(armor, weapon, {
+                slotLevels: { armor: 1, weapon: 1 },
+                itemSockets: {},
+            });
+            return { armor, weapon, effective };
+        } catch (error: unknown) {
+            console.warn('[Loadout] 无法加载两槽位战斗配置，回退旧主机甲', error);
+            return null;
+        }
     }
 }

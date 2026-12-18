@@ -28,6 +28,12 @@ import {
     resolveSlotMilestoneTiers,
     SLOT_MILESTONE_EFFECTS,
 } from '../models/SlotMilestoneModel';
+import { LoadoutCombatModel } from '../models/LoadoutCombatModel';
+import {
+    ArmorEquipmentDefinition,
+    LoadoutEffectiveStats,
+    LoadoutWeaponDefinition,
+} from '../models/LoadoutModel';
 
 interface UnitStats {
     maxHp: number;
@@ -108,9 +114,16 @@ const ROLE_STATS: Record<Exclude<BattleRole, 'COMMANDER' | 'BOSS'>, UnitStats> =
 type MinionRole = Exclude<BattleRole, 'COMMANDER' | 'BOSS'>;
 
 export interface PlayerCommanderLoadout {
-    selection: BlueprintSelection;
-    stats: AssemblyStats;
+    selection?: BlueprintSelection;
+    stats?: AssemblyStats;
     slotLevels?: Readonly<Record<string, number>>;
+    loadoutCombat?: LoadoutCombatLoadout;
+}
+
+export interface LoadoutCombatLoadout {
+    readonly armor: ArmorEquipmentDefinition;
+    readonly weapon: LoadoutWeaponDefinition;
+    readonly effective: LoadoutEffectiveStats;
 }
 
 export const MINION_ROLES: ReadonlyArray<MinionRole> = [
@@ -327,26 +340,38 @@ export class UnitManager {
         y: number,
         loadout?: PlayerCommanderLoadout,
     ): BattleUnitModel {
-        const milestones = faction === 'PLAYER' && loadout
+        if (faction === 'PLAYER' && loadout?.loadoutCombat) {
+            return this.createLoadoutCommander(x, y, loadout.loadoutCombat);
+        }
+        const legacy = faction === 'PLAYER'
+            && loadout?.selection
+            && loadout.stats
+            ? {
+                selection: loadout.selection,
+                stats: loadout.stats,
+                slotLevels: loadout.slotLevels,
+            }
+            : null;
+        const milestones = legacy
             ? resolveSlotMilestoneTiers(
-                loadout.slotLevels,
-                loadout.selection,
+                legacy.slotLevels,
+                legacy.selection,
             )
             : emptySlotMilestoneTiers();
-        const stats = faction === 'PLAYER' && loadout
+        const stats = legacy
             ? {
                 ...COMMANDER_STATS,
-                maxHp: Math.round(3000 + loadout.stats.hp * 4.5),
-                armor: Math.round(12 + loadout.stats.armor * 0.7),
-                attack: Math.round(100 + loadout.stats.firepower),
-                moveSpeed: (34 + loadout.stats.speed * 3)
+                maxHp: Math.round(3000 + legacy.stats.hp * 4.5),
+                armor: Math.round(12 + legacy.stats.armor * 0.7),
+                attack: Math.round(100 + legacy.stats.firepower),
+                moveSpeed: (34 + legacy.stats.speed * 3)
                     * (milestones.lower >= 3
                         ? SLOT_MILESTONE_EFFECTS.lowerSpeedScale
                         : 1),
             }
             : COMMANDER_STATS;
-        const weaponLoadout = faction === 'PLAYER' && loadout
-            ? commanderWeapons(loadout.selection)
+        const weaponLoadout = legacy
+            ? commanderWeapons(legacy.selection)
             : {
                 definitions: [
                     WeaponCatalog.get(faction === 'PLAYER' ? 'ENERGY' : 'FLAME'),
@@ -364,12 +389,58 @@ export class UnitManager {
             initialCooldown: 0.25,
             weapons: weaponLoadout.definitions,
             weaponSlots: weaponLoadout.slots,
-            appearance: faction === 'PLAYER' ? loadout?.selection : undefined,
+            appearance: legacy?.selection,
             muzzleOffsets: profile.muzzles,
             hitOffset: profile.hitPoint,
             milestones,
             ...stats,
         });
+    }
+
+    private createLoadoutCommander(
+        x: number,
+        y: number,
+        input: LoadoutCombatLoadout,
+    ): BattleUnitModel {
+        const combat = new LoadoutCombatModel(input);
+        const template = WeaponCatalog.get(input.weapon.weaponKind);
+        const weapon: WeaponDefinition = {
+            ...template,
+            id: input.weapon.id,
+            label: input.weapon.name,
+            attackRange: input.effective.weapon.attackRange,
+            attackInterval: input.effective.weapon.attackInterval,
+            damageScale: 1,
+            projectileSpeed: input.effective.weapon.projectileSpeed,
+            projectileRadius: input.effective.weapon.projectileRadius,
+        };
+        const commander = new BattleUnitModel({
+            id: 'P-COMMANDER',
+            faction: 'PLAYER',
+            role: 'COMMANDER',
+            displayName: '玩家主机甲',
+            x,
+            y,
+            initialCooldown: 0.25,
+            weapons: [weapon],
+            weaponSlots: [null],
+            loadoutCombat: combat,
+            muzzleOffsets: {},
+            hitOffset: { x: 0, y: 0 },
+            maxHp: Math.round(input.effective.armor.maxHp),
+            armor: Math.round(input.effective.armor.armorRating),
+            attack: Math.round(input.effective.weapon.damage),
+            attackRange: input.effective.weapon.attackRange,
+            moveSpeed: input.effective.armor.moveSpeed * 0.4,
+            aggroRange: 470,
+            attackInterval: input.effective.weapon.attackInterval,
+            radius: Math.max(
+                12,
+                input.armor.visual.footprintRadius * 0.08,
+            ),
+        });
+        commander.facingRadians = combat.bodyFacingRadians;
+        return commander;
     }
 
     private createRoleUnit(

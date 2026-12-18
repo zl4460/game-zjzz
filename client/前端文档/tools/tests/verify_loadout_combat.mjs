@@ -1,0 +1,225 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+const clientRoot = path.resolve(import.meta.dirname, '../../..');
+const projectRoot = path.join(clientRoot, 'Zjzz');
+const compiler = process.env.COCOS_TSC
+    ?? '/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/app.asar.unpacked/node_modules/typescript/bin/tsc';
+const output = mkdtempSync(path.join(tmpdir(), 'zjzz-loadout-combat-'));
+
+function closeTo(actual, expected, message, epsilon = 0.001) {
+    assert.ok(
+        Math.abs(actual - expected) < epsilon,
+        `${message}：期望 ${expected}，实际 ${actual}`,
+    );
+}
+
+try {
+    execFileSync(process.execPath, [
+        compiler,
+        path.join(projectRoot, 'assets/scripts/managers/LoadoutCatalogManager.ts'),
+        path.join(projectRoot, 'assets/scripts/managers/LoadoutRules.ts'),
+        path.join(projectRoot, 'assets/scripts/models/LoadoutCombatModel.ts'),
+        path.join(projectRoot, 'assets/scripts/managers/UnitManager.ts'),
+        path.join(projectRoot, 'assets/scripts/managers/CombatManager.ts'),
+        '--module',
+        'commonjs',
+        '--target',
+        'es2020',
+        '--skipLibCheck',
+        '--outDir',
+        output,
+    ], { stdio: 'inherit' });
+
+    const require = createRequire(import.meta.url);
+    const { LoadoutCatalogManager } = require(
+        path.join(output, 'managers/LoadoutCatalogManager.js'),
+    );
+    const { resolveLoadoutStats } = require(
+        path.join(output, 'managers/LoadoutRules.js'),
+    );
+    const {
+        LoadoutCombatModel,
+        quantizeLoadoutDirection,
+        loadoutDirectionRadians,
+        loadoutWeaponRotationRadians,
+    } = require(path.join(output, 'models/LoadoutCombatModel.js'));
+    const { UnitManager } = require(
+        path.join(output, 'managers/UnitManager.js'),
+    );
+    const { CombatManager } = require(
+        path.join(output, 'managers/CombatManager.js'),
+    );
+    const { BattlefieldModel } = require(
+        path.join(output, 'models/BattlefieldModel.js'),
+    );
+    const { BattleUnitModel } = require(
+        path.join(output, 'models/BattleUnitModel.js'),
+    );
+
+    const catalog = new LoadoutCatalogManager();
+    catalog.load(JSON.parse(readFileSync(
+        path.join(projectRoot, 'assets/config/loadout.p0.json'),
+        'utf8',
+    )));
+    const armor = catalog.findArmor('armor-track-test');
+    const weapon = catalog.findWeapon('weapon-cannon-test');
+    assert.ok(armor);
+    assert.ok(weapon);
+    const growth = {
+        slotLevels: { armor: 1, weapon: 1 },
+        itemSockets: {},
+    };
+    const effective = resolveLoadoutStats(armor, weapon, growth);
+    const input = { armor, weapon, effective };
+
+    assert.equal(quantizeLoadoutDirection(-Math.PI / 2), 'S');
+    assert.equal(quantizeLoadoutDirection(-Math.PI / 4), 'SE');
+    assert.equal(quantizeLoadoutDirection(0), 'E');
+    assert.equal(quantizeLoadoutDirection(Math.PI / 4), 'NE');
+    assert.equal(quantizeLoadoutDirection(Math.PI / 2), 'N');
+    assert.equal(quantizeLoadoutDirection(3 * Math.PI / 4), 'NW');
+    assert.equal(quantizeLoadoutDirection(Math.PI), 'W');
+    assert.equal(quantizeLoadoutDirection(-3 * Math.PI / 4), 'SW');
+    closeTo(loadoutDirectionRadians('SE'), -Math.PI / 4, 'SE 角度');
+    closeTo(loadoutDirectionRadians('N'), Math.PI / 2, 'N 角度');
+
+    const combat = new LoadoutCombatModel(input);
+    assert.equal(combat.direction, 'S');
+    assert.equal(combat.setMovementVector(1, -1), true);
+    assert.equal(combat.direction, 'SE');
+    closeTo(combat.bodyFacingRadians, -Math.PI / 4, '车体 SE 朝向');
+    combat.aimAt({ x: 0, y: 0 }, { x: 100, y: 100 });
+    closeTo(combat.weaponAimRadians, Math.PI / 4, '炮塔 NE 瞄准');
+    assert.equal(combat.direction, 'SE', '炮塔瞄准不能改动车体方向');
+    closeTo(
+        combat.weaponRotationRadians,
+        loadoutWeaponRotationRadians(Math.PI / 4),
+        '炮塔相对朝下基准的旋转',
+    );
+    const muzzle = combat.muzzlePoint({ x: 0, y: 0 });
+    closeTo(muzzle.x, 27.78, 'NE 炮口 X', 0.05);
+    closeTo(muzzle.y, 28.10, 'NE 炮口 Y', 0.05);
+
+    assert.equal(combat.energy, 100);
+    assert.equal(combat.beginShot(), 1);
+    closeTo(combat.energy, 80, '首发射击后能量');
+    combat.tick(1);
+    closeTo(combat.energy, 92, '1 秒回能后能量');
+    combat.energy = 0;
+    assert.equal(combat.beginShot(), null, '能量不足不能开火');
+    assert.equal(combat.shotCount, 1, '能量不足不能推进四发计数');
+
+    closeTo(
+        new LoadoutCombatModel(input).mitigateIncomingDamage(50, 0),
+        38.46,
+        '基础装甲减伤',
+    );
+    const levelFiveStats = resolveLoadoutStats(armor, weapon, {
+        slotLevels: { armor: 5, weapon: 5 },
+        itemSockets: {},
+    });
+    const levelFive = new LoadoutCombatModel({
+        armor,
+        weapon,
+        effective: levelFiveStats,
+    });
+    assert.deepEqual(
+        levelFive.tryActivateEmergencyShield(340, 1000),
+        { ratio: 0.2, seconds: 8 },
+    );
+    assert.equal(
+        levelFive.tryActivateEmergencyShield(300, 1000),
+        null,
+        '应急护盾每场只能触发一次',
+    );
+
+    const units = new UnitManager();
+    const army = units.createCampaignPlayerArmy({ loadoutCombat: input });
+    const commander = army[0];
+    assert.equal(commander.id, 'P-COMMANDER');
+    assert.ok(commander.loadoutCombat);
+    assert.equal(commander.appearance, null);
+    assert.equal(commander.maxHp, 1000);
+    assert.equal(commander.armor, 30);
+    assert.equal(commander.attack, 90);
+    closeTo(commander.moveSpeed, 48, '战斗移动速度');
+    assert.equal(commander.weapons.length, 1);
+    closeTo(commander.weapons[0].definition.attackInterval, 1.2, '射击间隔');
+    assert.equal(commander.weapons[0].definition.damageScale, 1);
+    assert.equal(commander.weapons[0].mountSlot, null);
+
+    commander.position = { x: 0, y: 0 };
+    commander.setMoveFacing(1, -1);
+    assert.equal(commander.loadoutCombat.direction, 'SE');
+    closeTo(commander.facingRadians, -Math.PI / 4, '单位车体朝向');
+    commander.faceTowards({ x: 100, y: 100 });
+    closeTo(commander.loadoutCombat.weaponAimRadians, Math.PI / 4, '单位炮塔瞄准');
+    assert.equal(commander.loadoutCombat.direction, 'SE');
+
+    const field = new BattlefieldModel();
+    const enemy = new BattleUnitModel({
+        id: 'E-TARGET',
+        faction: 'ENEMY',
+        role: 'CANNON',
+        displayName: '靶机',
+        x: 200,
+        y: 0,
+        maxHp: 10000,
+        armor: 50,
+        attack: 1,
+        attackRange: 1,
+        moveSpeed: 0,
+        aggroRange: 0,
+        attackInterval: 10,
+        radius: 8,
+    });
+    field.units.set(commander.id, commander);
+    field.units.set(enemy.id, enemy);
+    commander.targetId = enemy.id;
+    commander.weapons[0].cooldown = 0;
+    commander.faceTowards(enemy.position);
+    const expectedMuzzle = commander.muzzlePoint('SHELL');
+    const combatManager = new CombatManager();
+    const firstEvents = combatManager.update(field, 0.01);
+    assert.equal(field.projectiles.length, 1, '有能量时必须发射一枚弹丸');
+    closeTo(field.projectiles[0].damage, 72, '穿甲和装甲减伤后的伤害');
+    closeTo(field.projectiles[0].origin.x, expectedMuzzle.x, '弹丸起点 X');
+    closeTo(field.projectiles[0].origin.y, expectedMuzzle.y, '弹丸起点 Y');
+    closeTo(commander.loadoutCombat.energy, 80, '射击消耗能量');
+    closeTo(commander.weapons[0].cooldown, 1.2, '炮塔冷却读取新武器间隔');
+    assert.ok(firstEvents.some((event) => event.type === 'MUZZLE'));
+
+    commander.loadoutCombat.energy = 0;
+    commander.weapons[0].cooldown = 0;
+    field.projectiles.length = 0;
+    combatManager.update(field, 0.01);
+    assert.equal(field.projectiles.length, 0, '能量不足时不能发射');
+    closeTo(commander.weapons[0].cooldown, 0, '能量不足时不进入冷却');
+
+    const dustField = new BattlefieldModel();
+    const dustUnit = units.createCampaignPlayerArmy({ loadoutCombat: input })[0];
+    dustUnit.loadoutCombat.energy = 0;
+    dustUnit.targetId = null;
+    dustUnit.position = { x: 0, y: 0 };
+    dustField.units.set(dustUnit.id, dustUnit);
+    const dustCombat = new CombatManager();
+    dustCombat.update(dustField, 0.01);
+    dustUnit.position.x = 1;
+    dustUnit.state = 'MOVE';
+    const dustEvents = dustCombat.update(dustField, 0.18);
+    assert.ok(
+        dustEvents.some(
+            (event) => event.type === 'TRAIL' && event.faction === 'PLAYER',
+        ),
+        '履带移动必须产生独立尘土事件',
+    );
+
+    console.log('两槽位战斗模型、独立炮塔、能量、减伤与履带尘土校验通过');
+} finally {
+    rmSync(output, { recursive: true, force: true });
+}

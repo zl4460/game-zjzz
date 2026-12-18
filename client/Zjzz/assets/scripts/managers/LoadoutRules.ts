@@ -431,7 +431,7 @@ export function validateLoadoutCompatibility(
 
 export function resolveLoadoutShotDamage(input: {
     readonly weapon: EffectiveWeaponStats;
-    readonly targetArmor: EffectiveArmorStats;
+    readonly targetArmor: Pick<EffectiveArmorStats, 'armorRating'>;
     readonly attackerMilestones: LoadoutMilestoneSnapshot;
     readonly defenderMilestones: LoadoutMilestoneSnapshot;
     readonly firedShotNumber: number;

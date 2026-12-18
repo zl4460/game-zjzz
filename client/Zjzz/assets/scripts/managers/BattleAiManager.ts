@@ -702,6 +702,8 @@ export class BattleAiManager {
         deltaSeconds: number,
         speedScale = 1,
     ): void {
+        const previousX = unit.position.x;
+        const previousY = unit.position.y;
         const next = {
             x: unit.position.x,
             y: unit.position.y,
@@ -748,6 +750,11 @@ export class BattleAiManager {
         }
         this.formation.clampToField(next);
         unit.position = next;
+        const movedX = next.x - previousX;
+        const movedY = next.y - previousY;
+        if (unit.loadoutCombat && Math.hypot(movedX, movedY) > 0.001) {
+            unit.setMoveFacing(movedX, movedY);
+        }
         unit.faceTowards(target);
     }
 

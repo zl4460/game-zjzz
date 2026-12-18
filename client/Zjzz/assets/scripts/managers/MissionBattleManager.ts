@@ -241,7 +241,7 @@ export class MissionBattleManager implements BattleRuntime {
                 commander.moveSpeed * deltaSeconds,
                 commander.radius,
             );
-            commander.facingRadians = Math.atan2(moveY, moveX);
+            commander.setMoveFacing(moveX, moveY);
             commander.state = moved ? 'MOVE' : 'IDLE';
         } else {
             commander.state = 'IDLE';

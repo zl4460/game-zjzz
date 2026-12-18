@@ -26,7 +26,9 @@ export class CommanderUnitView {
         }
         this.prefab = component;
         this.prefab.setFaction(unit.faction);
-        if (unit.appearance) {
+        if (unit.loadoutCombat) {
+            this.prefab.applyLoadoutAppearance(unit.loadoutCombat);
+        } else if (unit.appearance) {
             this.prefab.applyPartAppearance(unit.appearance);
         }
         this.sync(unit, 1);
@@ -43,7 +45,14 @@ export class CommanderUnitView {
         const flashScale = unit.hitFlashSeconds > 0 ? 1.06 : 1;
         this.node.setScale(flashScale, flashScale, 1);
         this.node.active = unit.alive;
-        this.prefab.setFacing(unit.facingRadians);
+        if (unit.loadoutCombat) {
+            this.prefab.setLoadoutState(
+                unit.loadoutCombat.direction,
+                unit.loadoutCombat.weaponAimRadians,
+            );
+        } else {
+            this.prefab.setFacing(unit.facingRadians);
+        }
         const ratio = unit.hp / unit.maxHp;
         if (Math.abs(ratio - this.lastHealthRatio) > 0.001) {
             this.lastHealthRatio = ratio;

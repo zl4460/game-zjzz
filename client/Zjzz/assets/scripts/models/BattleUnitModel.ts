@@ -19,6 +19,7 @@ import {
     emptySlotMilestoneTiers,
     SlotMilestoneTiers,
 } from './SlotMilestoneModel';
+import { LoadoutCombatModel } from './LoadoutCombatModel';
 
 export interface BattlePoint {
     x: number;
@@ -47,6 +48,7 @@ export class BattleUnitModel {
     readonly leashDistance: number | null;
     readonly weapons: readonly UnitWeaponModel[];
     readonly appearance: BlueprintSelection | null;
+    readonly loadoutCombat: LoadoutCombatModel | null;
     readonly structureId: string | null;
     readonly muzzleOffsets: Partial<Record<WeaponKind, BattlePoint>>;
     readonly hitOffset: BattlePoint;
@@ -93,6 +95,7 @@ export class BattleUnitModel {
         weapons?: readonly WeaponDefinition[];
         weaponSlots?: readonly (WeaponMountSlot | null)[];
         appearance?: BlueprintSelection;
+        loadoutCombat?: LoadoutCombatModel;
         structureId?: string;
         muzzleOffsets?: Partial<Record<WeaponKind, BattlePoint>>;
         hitOffset?: BattlePoint;
@@ -134,6 +137,7 @@ export class BattleUnitModel {
         this.appearance = config.appearance
             ? { ...config.appearance }
             : null;
+        this.loadoutCombat = config.loadoutCombat ?? null;
         this.structureId = config.structureId ?? null;
         const muzzleOffsets: Partial<Record<WeaponKind, BattlePoint>> = {};
         for (const kind of Object.keys(config.muzzleOffsets ?? {}) as WeaponKind[]) {
@@ -177,6 +181,7 @@ export class BattleUnitModel {
     }
 
     tickWeapons(deltaSeconds: number): void {
+        this.loadoutCombat?.tick(deltaSeconds);
         for (const weapon of this.weapons) {
             weapon.tick(deltaSeconds);
         }
@@ -188,13 +193,30 @@ export class BattleUnitModel {
     }
 
     faceTowards(point: BattlePoint): void {
+        if (this.loadoutCombat) {
+            this.loadoutCombat.aimAt(this.position, point);
+            return;
+        }
         this.facingRadians = Math.atan2(
             point.y - this.position.y,
             point.x - this.position.x,
         );
     }
 
+    setMoveFacing(directionX: number, directionY: number): void {
+        if (this.loadoutCombat) {
+            if (this.loadoutCombat.setMovementVector(directionX, directionY)) {
+                this.facingRadians = this.loadoutCombat.bodyFacingRadians;
+            }
+            return;
+        }
+        this.facingRadians = Math.atan2(directionY, directionX);
+    }
+
     muzzlePoint(kind: WeaponKind): BattlePoint {
+        if (this.loadoutCombat) {
+            return this.loadoutCombat.muzzlePoint(this.position);
+        }
         return this.offsetToWorld(this.muzzleOffsets[kind] ?? {
             x: this.radius + 4,
             y: 0,
