@@ -975,7 +975,8 @@ function chipIcon(family: LoadoutChipFamily): string | null {
         case 'energy':
             return 'chip-energy';
         case 'rate':
+            return 'chip-rate';
         case 'penetration':
-            return null;
+            return 'chip-penetration';
     }
 }

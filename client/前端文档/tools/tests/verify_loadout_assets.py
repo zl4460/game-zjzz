@@ -177,7 +177,39 @@ def main() -> None:
         / "weapon-cannon-test-pivot-preview.jpg"
     )
     assert weapon_preview_path.is_file(), "缺少旋转重炮枢轴验收图"
-    print("履带测试装甲八方向帧、图集、透明边距与旋转重炮枢轴校验通过")
+
+    icon_root = PROJECT_ROOT / "assets" / "resources" / "ui" / "ItemIcons"
+    for icon_name in ("chip-rate", "chip-penetration"):
+        icon_path = icon_root / f"{icon_name}.png"
+        assert icon_path.is_file(), f"缺少新芯片图标：{icon_path}"
+        icon = Image.open(icon_path).convert("RGBA")
+        assert icon.size == (256, 256)
+        icon_alpha = np.asarray(icon)[:, :, 3]
+        assert icon_alpha.min() == 0 and icon_alpha.max() == 255
+        assert icon_alpha[0, :].max() == 0
+        assert icon_alpha[-1, :].max() == 0
+        assert icon_alpha[:, 0].max() == 0
+        assert icon_alpha[:, -1].max() == 0
+        meta_path = icon_path.with_name(icon_path.name + ".meta")
+        assert meta_path.is_file(), f"缺少芯片图标 meta：{meta_path}"
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        sprite = meta["subMetas"]["f9941"]["userData"]
+        assert sprite["trimType"] == "custom"
+        assert sprite["width"] == 256 and sprite["height"] == 256
+
+    chip_preview_path = (
+        REPO_ROOT
+        / "client"
+        / "前端文档"
+        / "holopix_sessions"
+        / "loadout_vertical_slice"
+        / "chips"
+        / "loadout-chip-icons-preview.jpg"
+    )
+    assert chip_preview_path.is_file(), "缺少两枚新芯片图标验收预览"
+    print(
+        "履带测试装甲八方向帧、图集、旋转重炮枢轴与两枚新芯片图标校验通过"
+    )
 
 
 if __name__ == "__main__":
