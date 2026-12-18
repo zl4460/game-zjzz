@@ -115,7 +115,7 @@ export class HangarApp extends Component {
             const node = instantiate(this.commanderPrefab);
             node.parent = anchor;
             node.setPosition(0, 10, 0);
-            node.setScale(5.2, 5.2, 1);
+            node.setScale(4.4, 4.4, 1);
             const healthBar = node.getChildByName('HealthBar');
             if (healthBar) {
                 healthBar.active = false;

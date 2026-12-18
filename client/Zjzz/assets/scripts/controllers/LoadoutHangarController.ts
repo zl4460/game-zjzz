@@ -385,7 +385,11 @@ export class LoadoutHangarController {
         } else if (selectedChip && currentChip?.id === selectedChip.id) {
             chipReason = '当前芯片槽已嵌入该芯片';
         }
-        const allChipOptions = loadoutChipsForSlot(this.activeSlot);
+        const allChipOptions = [...loadoutChipsForSlot(this.activeSlot)]
+            .sort((left, right) => (
+                qualityRank(left.quality) - qualityRank(right.quality)
+                || familyRank(left.family) - familyRank(right.family)
+            ));
         const pageCount = Math.max(
             1,
             Math.ceil(allChipOptions.length / CHIP_PAGE_SIZE),
@@ -794,4 +798,14 @@ function format(value: number): string {
     const rounded = Math.round(value * 100) / 100;
     return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2)
         .replace(/0$/, '');
+}
+
+function qualityRank(quality: string): number {
+    return ['STANDARD', 'IMPROVED', 'REFINED', 'ADVANCED', 'PROTOTYPE']
+        .indexOf(quality);
+}
+
+function familyRank(family: string): number {
+    return ['firepower', 'rate', 'penetration', 'hp', 'armor', 'energy']
+        .indexOf(family);
 }
