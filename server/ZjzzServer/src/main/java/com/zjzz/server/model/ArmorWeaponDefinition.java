@@ -10,6 +10,8 @@ public class ArmorWeaponDefinition {
     private String weaponKind;
     private String requiredMount;
     private BaseStats base = new BaseStats();
+    private LoadoutWeaponVisualDefinition visual =
+            new LoadoutWeaponVisualDefinition();
 
     public String getId() {
         return id;
@@ -73,6 +75,16 @@ public class ArmorWeaponDefinition {
 
     public void setBase(BaseStats base) {
         this.base = base == null ? new BaseStats() : base;
+    }
+
+    public LoadoutWeaponVisualDefinition getVisual() {
+        return visual;
+    }
+
+    public void setVisual(LoadoutWeaponVisualDefinition visual) {
+        this.visual = visual == null
+                ? new LoadoutWeaponVisualDefinition()
+                : visual;
     }
 
     public static class BaseStats {

@@ -1,10 +1,14 @@
 import {
     ArmorBaseStats,
     ArmorEquipmentDefinition,
+    ArmorVisualDefinition,
     EquipmentQuality,
     EquipmentTier,
+    LoadoutDirection,
     LoadoutEquipmentCatalogJson,
+    LoadoutVisualPoint,
     LoadoutWeaponDefinition,
+    LoadoutWeaponVisualDefinition,
     WeaponBaseStats,
 } from '../models/LoadoutModel';
 import {
@@ -28,6 +32,17 @@ const WEAPON_KINDS = new Set([
     'ENERGY',
     'FLAME',
 ]);
+const DIRECTION_ORDER: readonly LoadoutDirection[] = Object.freeze([
+    'S',
+    'SE',
+    'E',
+    'NE',
+    'N',
+    'NW',
+    'W',
+    'SW',
+]);
+const ASSET_STATES = new Set(['PLANNED', 'READY']);
 
 export class LoadoutCatalogManager {
     private readonly armors = new Map<string, ArmorEquipmentDefinition>();
@@ -131,6 +146,7 @@ function validateArmor(
         throw new Error(`${path}.mountCapacity 无效`);
     }
     validateArmorBase(raw.base, `${path}.base`);
+    const visual = validateArmorVisual(raw.visual, `${path}.visual`);
     return {
         id: raw.id,
         kind: 'ARMOR',
@@ -147,6 +163,7 @@ function validateArmor(
             energyCapacity: raw.base.energyCapacity,
             energyRegen: raw.base.energyRegen,
         },
+        visual,
     };
 }
 
@@ -171,6 +188,7 @@ function validateWeapon(
         throw new Error(`${path}.requiredMount 无效`);
     }
     validateWeaponBase(raw.base, `${path}.base`);
+    const visual = validateWeaponVisual(raw.visual, `${path}.visual`);
     return {
         id: raw.id,
         kind: 'WEAPON',
@@ -188,6 +206,7 @@ function validateWeapon(
             projectileSpeed: raw.base.projectileSpeed,
             projectileRadius: raw.base.projectileRadius,
         },
+        visual,
     };
 }
 
@@ -213,6 +232,120 @@ function validateWeaponBase(value: WeaponBaseStats, path: string): void {
     requirePositive(value.energyCostPerShot, `${path}.energyCostPerShot`);
     requirePositive(value.projectileSpeed, `${path}.projectileSpeed`);
     requirePositive(value.projectileRadius, `${path}.projectileRadius`);
+}
+
+function validateArmorVisual(
+    value: ArmorVisualDefinition,
+    path: string,
+): ArmorVisualDefinition {
+    if (!value || typeof value !== 'object') {
+        throw new Error(`${path} 必须是对象`);
+    }
+    requireAssetState(value.assetState, `${path}.assetState`);
+    requireText(value.displaySouth, `${path}.displaySouth`);
+    requireText(value.eightDirectionAtlas, `${path}.eightDirectionAtlas`);
+    if (
+        !Array.isArray(value.directionOrder)
+        || value.directionOrder.length !== DIRECTION_ORDER.length
+        || value.directionOrder.some(
+            (direction, index) => direction !== DIRECTION_ORDER[index],
+        )
+    ) {
+        throw new Error(`${path}.directionOrder 必须为固定八方向顺序`);
+    }
+    if (!value.directionFrames || typeof value.directionFrames !== 'object') {
+        throw new Error(`${path}.directionFrames 必须是对象`);
+    }
+    for (const direction of DIRECTION_ORDER) {
+        requireText(
+            value.directionFrames[direction],
+            `${path}.directionFrames.${direction}`,
+        );
+    }
+    requirePositiveInteger(value.frameWidth, `${path}.frameWidth`);
+    requirePositiveInteger(value.frameHeight, `${path}.frameHeight`);
+    validateNormalizedPoint(value.bodyPivot, `${path}.bodyPivot`);
+    validateNormalizedPoint(value.turretPivot, `${path}.turretPivot`);
+    requirePositive(value.footprintRadius, `${path}.footprintRadius`);
+    return {
+        assetState: value.assetState,
+        displaySouth: value.displaySouth,
+        eightDirectionAtlas: value.eightDirectionAtlas,
+        directionFrames: {
+            S: value.directionFrames.S,
+            SE: value.directionFrames.SE,
+            E: value.directionFrames.E,
+            NE: value.directionFrames.NE,
+            N: value.directionFrames.N,
+            NW: value.directionFrames.NW,
+            W: value.directionFrames.W,
+            SW: value.directionFrames.SW,
+        },
+        directionOrder: [...DIRECTION_ORDER],
+        frameWidth: value.frameWidth,
+        frameHeight: value.frameHeight,
+        bodyPivot: { ...value.bodyPivot },
+        turretPivot: { ...value.turretPivot },
+        footprintRadius: value.footprintRadius,
+    };
+}
+
+function validateWeaponVisual(
+    value: LoadoutWeaponVisualDefinition,
+    path: string,
+): LoadoutWeaponVisualDefinition {
+    if (!value || typeof value !== 'object') {
+        throw new Error(`${path} 必须是对象`);
+    }
+    requireAssetState(value.assetState, `${path}.assetState`);
+    requireText(value.southSprite, `${path}.southSprite`);
+    requirePositiveInteger(value.frameSize, `${path}.frameSize`);
+    validateNormalizedPoint(value.pivot, `${path}.pivot`);
+    validatePoint(value.muzzleOffset, `${path}.muzzleOffset`);
+    requirePositive(value.displayScale, `${path}.displayScale`);
+    return {
+        assetState: value.assetState,
+        southSprite: value.southSprite,
+        frameSize: value.frameSize,
+        pivot: { ...value.pivot },
+        muzzleOffset: { ...value.muzzleOffset },
+        displayScale: value.displayScale,
+    };
+}
+
+function requireAssetState(value: unknown, path: string): void {
+    if (typeof value !== 'string' || !ASSET_STATES.has(value)) {
+        throw new Error(`${path} 必须是 PLANNED 或 READY`);
+    }
+}
+
+function validateNormalizedPoint(
+    value: LoadoutVisualPoint,
+    path: string,
+): void {
+    validatePoint(value, path);
+    if (
+        value.x < 0
+        || value.x > 1
+        || value.y < 0
+        || value.y > 1
+    ) {
+        throw new Error(`${path} 必须是 0..1 的归一化坐标`);
+    }
+}
+
+function validatePoint(value: LoadoutVisualPoint, path: string): void {
+    if (!value || typeof value !== 'object') {
+        throw new Error(`${path} 必须是对象`);
+    }
+    if (
+        typeof value.x !== 'number'
+        || !Number.isFinite(value.x)
+        || typeof value.y !== 'number'
+        || !Number.isFinite(value.y)
+    ) {
+        throw new Error(`${path} 必须是有限坐标`);
+    }
 }
 
 function requireText(value: unknown, path: string): asserts value is string {
@@ -248,5 +381,11 @@ function requirePositive(value: unknown, path: string): void {
 function requireNonNegative(value: unknown, path: string): void {
     if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
         throw new Error(`${path} 必须是非负数`);
+    }
+}
+
+function requirePositiveInteger(value: unknown, path: string): void {
+    if (!Number.isInteger(value) || (value as number) <= 0) {
+        throw new Error(`${path} 必须是正整数`);
     }
 }

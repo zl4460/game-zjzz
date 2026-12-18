@@ -40,6 +40,25 @@ class LoadoutRulesTest {
         assertEquals("TRACKED", armor.getMovementType());
         assertEquals("ROTATING", armor.getWeaponMountMode());
         assertEquals("SHELL", weapon.getWeaponKind());
+        assertEquals("READY", armor.getVisual().getAssetState());
+        assertEquals(
+                List.of("S", "SE", "E", "NE", "N", "NW", "W", "SW"),
+                armor.getVisual().getDirectionOrder()
+        );
+        assertEquals(8, armor.getVisual().getDirectionFrames().size());
+        assertEquals(512, armor.getVisual().getFrameWidth());
+        assertEquals(512, armor.getVisual().getFrameHeight());
+        assertEquals(0.5, armor.getVisual().getTurretPivot().getX(), 0.000001);
+        assertEquals(0.5, armor.getVisual().getTurretPivot().getY(), 0.000001);
+        assertEquals("READY", weapon.getVisual().getAssetState());
+        assertEquals(512, weapon.getVisual().getFrameSize());
+        assertEquals(0.493869, weapon.getVisual().getPivot().getX(), 0.000001);
+        assertEquals(0.643959, weapon.getVisual().getPivot().getY(), 0.000001);
+        assertEquals(
+                -280.98,
+                weapon.getVisual().getMuzzleOffset().getY(),
+                0.01
+        );
         assertTrue(LoadoutRules.validateLoadout(
                 armor,
                 weapon,

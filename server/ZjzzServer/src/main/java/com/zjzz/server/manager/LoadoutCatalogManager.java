@@ -2,14 +2,18 @@ package com.zjzz.server.manager;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zjzz.server.model.ArmorDefinition;
+import com.zjzz.server.model.ArmorVisualDefinition;
 import com.zjzz.server.model.ArmorWeaponDefinition;
 import com.zjzz.server.model.LoadoutCatalog;
+import com.zjzz.server.model.LoadoutVisualPoint;
+import com.zjzz.server.model.LoadoutWeaponVisualDefinition;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -41,6 +45,20 @@ public class LoadoutCatalogManager {
             "LASER",
             "ENERGY",
             "FLAME"
+    );
+    private static final List<String> DIRECTION_ORDER = List.of(
+            "S",
+            "SE",
+            "E",
+            "NE",
+            "N",
+            "NW",
+            "W",
+            "SW"
+    );
+    private static final Set<String> ASSET_STATES = Set.of(
+            "PLANNED",
+            "READY"
     );
 
     private final LoadoutCatalog catalog;
@@ -135,6 +153,7 @@ public class LoadoutCatalogManager {
                 base.getEnergyRegen(),
                 path + ".base.energyRegen"
         );
+        validateArmorVisual(armor.getVisual(), path + ".visual");
     }
 
     private void validateWeapon(ArmorWeaponDefinition weapon) {
@@ -180,10 +199,98 @@ public class LoadoutCatalogManager {
                 base.getProjectileRadius(),
                 path + ".base.projectileRadius"
         );
+        validateWeaponVisual(weapon.getVisual(), path + ".visual");
+    }
+
+    private void validateArmorVisual(
+            ArmorVisualDefinition visual,
+            String path
+    ) {
+        requireAssetState(visual.getAssetState(), path + ".assetState");
+        requireText(visual.getDisplaySouth(), path + ".displaySouth");
+        requireText(
+                visual.getEightDirectionAtlas(),
+                path + ".eightDirectionAtlas"
+        );
+        if (!DIRECTION_ORDER.equals(visual.getDirectionOrder())) {
+            throw new IllegalStateException(
+                    path + ".directionOrder 必须为固定八方向顺序"
+            );
+        }
+        if (!visual.getDirectionFrames().keySet().containsAll(DIRECTION_ORDER)) {
+            throw new IllegalStateException(
+                    path + ".directionFrames 缺少方向帧"
+            );
+        }
+        for (String direction : DIRECTION_ORDER) {
+            requireText(
+                    visual.getDirectionFrames().get(direction),
+                    path + ".directionFrames." + direction
+            );
+        }
+        requirePositive(
+                visual.getFrameWidth(),
+                path + ".frameWidth"
+        );
+        requirePositive(
+                visual.getFrameHeight(),
+                path + ".frameHeight"
+        );
+        requireNormalizedPoint(visual.getBodyPivot(), path + ".bodyPivot");
+        requireNormalizedPoint(
+                visual.getTurretPivot(),
+                path + ".turretPivot"
+        );
+        requirePositive(
+                visual.getFootprintRadius(),
+                path + ".footprintRadius"
+        );
+    }
+
+    private void validateWeaponVisual(
+            LoadoutWeaponVisualDefinition visual,
+            String path
+    ) {
+        requireAssetState(visual.getAssetState(), path + ".assetState");
+        requireText(visual.getSouthSprite(), path + ".southSprite");
+        requirePositive(visual.getFrameSize(), path + ".frameSize");
+        requireNormalizedPoint(visual.getPivot(), path + ".pivot");
+        requirePoint(visual.getMuzzleOffset(), path + ".muzzleOffset");
+        requirePositive(visual.getDisplayScale(), path + ".displayScale");
+    }
+
+    private void requireAssetState(String value, String path) {
+        if (!ASSET_STATES.contains(value)) {
+            throw new IllegalStateException(
+                    path + " 必须是 PLANNED 或 READY"
+            );
+        }
+    }
+
+    private void requireNormalizedPoint(LoadoutVisualPoint point, String path) {
+        requirePoint(point, path);
+        if (point.getX() < 0 || point.getX() > 1
+                || point.getY() < 0 || point.getY() > 1) {
+            throw new IllegalStateException(path + " 必须是 0..1 归一化坐标");
+        }
+    }
+
+    private void requirePoint(LoadoutVisualPoint point, String path) {
+        if (point == null
+                || !Double.isFinite(point.getX())
+                || !Double.isFinite(point.getY())) {
+            throw new IllegalStateException(path + " 必须是有限坐标");
+        }
     }
 
     private boolean hasText(String value) {
         return value != null && !value.trim().isEmpty();
+    }
+
+    private void requireText(String value, String path) {
+        if (!hasText(value)) {
+            throw new IllegalStateException(path + " 不能为空");
+        }
     }
 
     private void requirePositive(double value, String path) {

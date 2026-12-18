@@ -11,6 +11,7 @@ public class ArmorDefinition {
     private String weaponMountMode;
     private String mountCapacity;
     private BaseStats base = new BaseStats();
+    private ArmorVisualDefinition visual = new ArmorVisualDefinition();
 
     public String getId() {
         return id;
@@ -82,6 +83,16 @@ public class ArmorDefinition {
 
     public void setBase(BaseStats base) {
         this.base = base == null ? new BaseStats() : base;
+    }
+
+    public ArmorVisualDefinition getVisual() {
+        return visual;
+    }
+
+    public void setVisual(ArmorVisualDefinition visual) {
+        this.visual = visual == null
+                ? new ArmorVisualDefinition()
+                : visual;
     }
 
     public static class BaseStats {

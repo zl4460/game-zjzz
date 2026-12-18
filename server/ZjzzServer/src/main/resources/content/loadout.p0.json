@@ -16,6 +16,27 @@
         "moveSpeed": 120,
         "energyCapacity": 100,
         "energyRegen": 12
+      },
+      "visual": {
+        "assetState": "READY",
+        "displaySouth": "ui/Loadout/Armor/armor-track-test/s",
+        "eightDirectionAtlas": "ui/Loadout/Armor/armor-track-test/armor-track-test-8dir",
+        "directionFrames": {
+          "S": "ui/Loadout/Armor/armor-track-test/s",
+          "SE": "ui/Loadout/Armor/armor-track-test/se",
+          "E": "ui/Loadout/Armor/armor-track-test/e",
+          "NE": "ui/Loadout/Armor/armor-track-test/ne",
+          "N": "ui/Loadout/Armor/armor-track-test/n",
+          "NW": "ui/Loadout/Armor/armor-track-test/nw",
+          "W": "ui/Loadout/Armor/armor-track-test/w",
+          "SW": "ui/Loadout/Armor/armor-track-test/sw"
+        },
+        "directionOrder": ["S", "SE", "E", "NE", "N", "NW", "W", "SW"],
+        "frameWidth": 512,
+        "frameHeight": 512,
+        "bodyPivot": { "x": 0.5, "y": 0.5 },
+        "turretPivot": { "x": 0.5, "y": 0.5 },
+        "footprintRadius": 224
       }
     }
   ],
@@ -36,6 +57,14 @@
         "energyCostPerShot": 20,
         "projectileSpeed": 300,
         "projectileRadius": 7
+      },
+      "visual": {
+        "assetState": "READY",
+        "southSprite": "ui/Loadout/Weapon/weapon-cannon-test/weapon-cannon-test",
+        "frameSize": 512,
+        "pivot": { "x": 0.493869, "y": 0.643959 },
+        "muzzleOffset": { "x": 1.63, "y": -280.98 },
+        "displayScale": 1
       }
     }
   ]

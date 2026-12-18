@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Verify the first two-slot armor eight-direction asset slice."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image
+
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+PROJECT_ROOT = REPO_ROOT / "client" / "Zjzz"
+ARMOR_ROOT = (
+    PROJECT_ROOT
+    / "assets"
+    / "resources"
+    / "ui"
+    / "Loadout"
+    / "Armor"
+    / "armor-track-test"
+)
+DIRECTIONS = ("s", "se", "e", "ne", "n", "nw", "w", "sw")
+FRAME_SIZE = 512
+ATLAS_SIZE = (2048, 1024)
+
+
+def bbox(alpha: np.ndarray) -> tuple[int, int, int, int]:
+    ys, xs = np.nonzero(alpha > 16)
+    assert len(xs) > 0, "方向帧不能为空"
+    return int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+
+
+def main() -> None:
+    assert ARMOR_ROOT.is_dir(), f"缺少装甲资源目录：{ARMOR_ROOT}"
+    frames: list[np.ndarray] = []
+    for direction in DIRECTIONS:
+        path = ARMOR_ROOT / f"{direction}.png"
+        assert path.is_file(), f"缺少方向帧：{path}"
+        image = Image.open(path).convert("RGBA")
+        assert image.size == (FRAME_SIZE, FRAME_SIZE), (
+            f"{direction} 必须为 512×512，实际 {image.size}"
+        )
+        rgba = np.asarray(image)
+        alpha = rgba[:, :, 3]
+        assert alpha.min() == 0 and alpha.max() == 255, (
+            f"{direction} 必须包含透明背景和实体像素"
+        )
+        assert alpha[0, :].max() == 0
+        assert alpha[-1, :].max() == 0
+        assert alpha[:, 0].max() == 0
+        assert alpha[:, -1].max() == 0
+        x0, y0, x1, y1 = bbox(alpha)
+        assert x0 >= 24 and y0 >= 24 and x1 <= 488 and y1 <= 488, (
+            f"{direction} 透明安全边距不足：{(x0, y0, x1, y1)}"
+        )
+        center_x = (x0 + x1) / 2
+        center_y = (y0 + y1) / 2
+        assert abs(center_x - 256) <= 2, (
+            f"{direction} 水平中心偏移：{center_x}"
+        )
+        assert abs(center_y - 256) <= 2, (
+            f"{direction} 垂直中心偏移：{center_y}"
+        )
+
+        width = x1 - x0
+        height = y1 - y0
+        if direction in {"s", "n"}:
+            assert height / width >= 1.35, f"{direction} 纵向比例异常"
+        elif direction in {"e", "w"}:
+            assert width / height >= 1.15, f"{direction} 横向比例异常"
+        else:
+            assert 0.85 <= width / height <= 1.15, (
+                f"{direction} 斜向比例异常：{width / height:.3f}"
+            )
+
+        component_count, _, stats, _ = cv2.connectedComponentsWithStats(
+            (alpha > 24).astype(np.uint8),
+            8,
+        )
+        major_components = [
+            int(stats[index, cv2.CC_STAT_AREA])
+            for index in range(1, component_count)
+            if stats[index, cv2.CC_STAT_AREA] >= 24
+        ]
+        assert len(major_components) == 1, (
+            f"{direction} 只能有一个完整装甲主体，实际组件 {major_components}"
+        )
+        frames.append(rgba)
+
+        meta_path = path.with_name(path.name + ".meta")
+        assert meta_path.is_file(), f"缺少 Cocos meta：{meta_path}"
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        sprite = meta["subMetas"]["f9941"]["userData"]
+        assert sprite["trimType"] == "custom", f"{direction} 必须禁止自动紧裁"
+        assert sprite["width"] == 512 and sprite["height"] == 512
+        assert sprite["trimX"] == 0 and sprite["trimY"] == 0
+        assert sprite["pivotX"] == 0.5 and sprite["pivotY"] == 0.5
+
+    atlas_path = ARMOR_ROOT / "armor-track-test-8dir.png"
+    assert atlas_path.is_file(), f"缺少八方向图集：{atlas_path}"
+    atlas = np.asarray(Image.open(atlas_path).convert("RGBA"))
+    assert atlas.shape[1] == ATLAS_SIZE[0]
+    assert atlas.shape[0] == ATLAS_SIZE[1]
+    for index, frame in enumerate(frames):
+        col = index % 4
+        row = index // 4
+        cell = atlas[
+            row * FRAME_SIZE:(row + 1) * FRAME_SIZE,
+            col * FRAME_SIZE:(col + 1) * FRAME_SIZE,
+        ]
+        assert np.array_equal(cell, frame), (
+            f"图集第 {index + 1} 格与 {DIRECTIONS[index]} 单体帧不一致"
+        )
+
+    atlas_meta_path = atlas_path.with_name(atlas_path.name + ".meta")
+    assert atlas_meta_path.is_file()
+    atlas_meta = json.loads(atlas_meta_path.read_text(encoding="utf-8"))
+    atlas_sprite = atlas_meta["subMetas"]["f9941"]["userData"]
+    assert atlas_sprite["trimType"] == "custom"
+    assert atlas_sprite["width"] == ATLAS_SIZE[0]
+    assert atlas_sprite["height"] == ATLAS_SIZE[1]
+
+    preview_path = (
+        REPO_ROOT
+        / "client"
+        / "前端文档"
+        / "holopix_sessions"
+        / "loadout_vertical_slice"
+        / "armor-track-test-8dir-preview.jpg"
+    )
+    assert preview_path.is_file(), "缺少八方向验收预览图"
+
+    weapon_root = (
+        PROJECT_ROOT
+        / "assets"
+        / "resources"
+        / "ui"
+        / "Loadout"
+        / "Weapon"
+        / "weapon-cannon-test"
+    )
+    weapon_path = weapon_root / "weapon-cannon-test.png"
+    assert weapon_path.is_file(), f"缺少旋转重炮正式图：{weapon_path}"
+    weapon_image = Image.open(weapon_path).convert("RGBA")
+    assert weapon_image.size == (FRAME_SIZE, FRAME_SIZE)
+    weapon = np.asarray(weapon_image)
+    weapon_alpha = weapon[:, :, 3]
+    assert weapon_alpha.min() == 0 and weapon_alpha.max() == 255
+    assert weapon_alpha[0, :].max() == 0
+    assert weapon_alpha[-1, :].max() == 0
+    assert weapon_alpha[:, 0].max() == 0
+    assert weapon_alpha[:, -1].max() == 0
+    wx0, wy0, wx1, wy1 = bbox(weapon_alpha)
+    assert wx0 >= 24 and wy0 >= 24 and wx1 <= 488 and wy1 <= 488
+    assert (wx1 - wx0) / (wy1 - wy0) <= 0.50, "旋转重炮必须保持纵向炮管比例"
+    assert weapon_alpha[wy0 + 10, (wx0 + wx1) // 2] > 0
+    assert weapon_alpha[wy1 - 10, (wx0 + wx1) // 2] > 0
+
+    weapon_meta_path = weapon_path.with_name(weapon_path.name + ".meta")
+    assert weapon_meta_path.is_file()
+    weapon_meta = json.loads(weapon_meta_path.read_text(encoding="utf-8"))
+    weapon_sprite = weapon_meta["subMetas"]["f9941"]["userData"]
+    assert weapon_sprite["trimType"] == "custom"
+    assert weapon_sprite["width"] == 512 and weapon_sprite["height"] == 512
+    assert 0.45 <= weapon_sprite["pivotX"] <= 0.55
+    assert 0.60 <= weapon_sprite["pivotY"] <= 0.70
+
+    weapon_preview_path = (
+        REPO_ROOT
+        / "client"
+        / "前端文档"
+        / "holopix_sessions"
+        / "loadout_vertical_slice"
+        / "weapon-cannon-test-pivot-preview.jpg"
+    )
+    assert weapon_preview_path.is_file(), "缺少旋转重炮枢轴验收图"
+    print("履带测试装甲八方向帧、图集、透明边距与旋转重炮枢轴校验通过")
+
+
+if __name__ == "__main__":
+    main()

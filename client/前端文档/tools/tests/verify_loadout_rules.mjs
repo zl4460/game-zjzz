@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -75,6 +75,44 @@ try {
     assert.equal('category' in armor, false, '新装甲不能再包含旧部件 category');
     assert.equal('mass' in armor, false, '新装甲不能再包含旧重量字段');
     assert.equal('category' in weapon, false, '新武器不能再包含旧部件 category');
+    assert.equal(armor.visual.assetState, 'READY');
+    assert.equal(weapon.visual.assetState, 'READY');
+    assert.deepEqual(armor.visual.directionOrder, [
+        'S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW',
+    ]);
+    assert.equal(armor.visual.frameWidth, 512);
+    assert.equal(armor.visual.frameHeight, 512);
+    assert.deepEqual(armor.visual.turretPivot, { x: 0.5, y: 0.5 });
+    closeTo(weapon.visual.pivot.x, 0.493869, '武器枢轴 X');
+    closeTo(weapon.visual.pivot.y, 0.643959, '武器枢轴 Y');
+    closeTo(weapon.visual.muzzleOffset.x, 1.63, '炮口偏移 X');
+    closeTo(weapon.visual.muzzleOffset.y, -280.98, '炮口偏移 Y');
+    const resourcePath = (runtimePath) => path.join(
+        projectRoot,
+        'assets/resources',
+        `${runtimePath}.png`,
+    );
+    const runtimePaths = [
+        armor.visual.displaySouth,
+        armor.visual.eightDirectionAtlas,
+        ...Object.values(armor.visual.directionFrames),
+        weapon.visual.southSprite,
+    ];
+    assert.equal(runtimePaths.length, 11);
+    assert.equal(new Set(runtimePaths).size, 10);
+    for (const runtimePath of runtimePaths) {
+        assert.ok(runtimePath.startsWith('ui/'), `资源路径应位于 ui/：${runtimePath}`);
+        assert.equal(
+            existsSync(resourcePath(runtimePath)),
+            true,
+            `资源不存在：${runtimePath}`,
+        );
+        assert.equal(
+            existsSync(`${resourcePath(runtimePath)}.meta`),
+            true,
+            `资源缺少 Cocos meta：${runtimePath}`,
+        );
+    }
 
     assert.deepEqual(rules.getLoadoutUpgradeCost(2), {
         targetLevel: 2,

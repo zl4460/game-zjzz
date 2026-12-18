@@ -15,6 +15,18 @@ export type WeaponMountMode = 'ROTATING' | 'FIXED_EIGHT_DIR';
 
 export type MountCapacity = 'LIGHT' | 'STANDARD' | 'HEAVY';
 
+export type LoadoutDirection =
+    | 'S'
+    | 'SE'
+    | 'E'
+    | 'NE'
+    | 'N'
+    | 'NW'
+    | 'W'
+    | 'SW';
+
+export type LoadoutAssetState = 'PLANNED' | 'READY';
+
 export type LoadoutWeaponKind =
     | 'BULLET'
     | 'SHELL'
@@ -58,6 +70,33 @@ export interface WeaponBaseStats {
     readonly projectileRadius: number;
 }
 
+export interface LoadoutVisualPoint {
+    readonly x: number;
+    readonly y: number;
+}
+
+export interface ArmorVisualDefinition {
+    readonly assetState: LoadoutAssetState;
+    readonly displaySouth: string;
+    readonly eightDirectionAtlas: string;
+    readonly directionFrames: Readonly<Record<LoadoutDirection, string>>;
+    readonly directionOrder: readonly LoadoutDirection[];
+    readonly frameWidth: number;
+    readonly frameHeight: number;
+    readonly bodyPivot: LoadoutVisualPoint;
+    readonly turretPivot: LoadoutVisualPoint;
+    readonly footprintRadius: number;
+}
+
+export interface LoadoutWeaponVisualDefinition {
+    readonly assetState: LoadoutAssetState;
+    readonly southSprite: string;
+    readonly frameSize: number;
+    readonly pivot: LoadoutVisualPoint;
+    readonly muzzleOffset: LoadoutVisualPoint;
+    readonly displayScale: number;
+}
+
 export interface ArmorEquipmentDefinition {
     readonly id: string;
     readonly kind: 'ARMOR';
@@ -68,6 +107,7 @@ export interface ArmorEquipmentDefinition {
     readonly weaponMountMode: WeaponMountMode;
     readonly mountCapacity: MountCapacity;
     readonly base: ArmorBaseStats;
+    readonly visual: ArmorVisualDefinition;
 }
 
 export interface LoadoutWeaponDefinition {
@@ -79,6 +119,7 @@ export interface LoadoutWeaponDefinition {
     readonly weaponKind: LoadoutWeaponKind;
     readonly requiredMount: MountCapacity;
     readonly base: WeaponBaseStats;
+    readonly visual: LoadoutWeaponVisualDefinition;
 }
 
 export interface LoadoutEquipmentCatalogJson {
