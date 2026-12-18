@@ -545,7 +545,7 @@ for (const buttonName of [
     }
 }
 const hangarUiCode = await readFile(
-    path.join(clientRoot, 'assets/scripts/views/prefabs/HangarScreenPrefab.ts'),
+    path.join(clientRoot, 'assets/scripts/views/LoadoutHangarScreen.ts'),
     'utf8',
 );
 const hangarAppCode = await readFile(
@@ -554,11 +554,9 @@ const hangarAppCode = await readFile(
 );
 assert.match(hangarUiCode, /renderCandidates/);
 assert.match(hangarUiCode, /renderPartPreview/);
-assert.match(hangarUiCode, /loadPartIcon/);
-assert.match(hangarUiCode, /renderComparison/);
+assert.match(hangarUiCode, /loadLoadoutSprite/);
 assert.match(hangarUiCode, /selectCandidate/);
-assert.match(hangarUiCode, /updateActionAvailability/);
-assert.match(hangarUiCode, /switchTab/);
+assert.match(hangarUiCode, /renderTabs/);
 assert.match(hangarUiCode, /renderUpgrade/);
 assert.match(hangarUiCode, /renderChips/);
 assert.match(hangarUiCode, /changeChipPage/);
@@ -572,20 +570,21 @@ assert.doesNotMatch(
     /confirmLaunch|launchBattle|loadScene\('WarTest'\)/,
     '机库不得直接进入战斗，只能返回主城出击',
 );
-assert.match(hangarAppCode, /returnToMain/);
+assert.match(hangarAppCode, /openMain/);
+assert.match(hangarAppCode, /LoadoutStore/);
 assert.match(
     hangarAppCode,
     /getChildByPath\('PreviewPanel\/PreviewAnchor'\)/,
     '机库机甲必须挂到 PreviewPanel 下的预览锚点，不能落到全屏根节点',
 );
-assert.match(hangarAppCode, /persistBlueprint/);
+assert.match(hangarAppCode, /controller\?\.save/);
 assert.match(hangarAppCode, /selectCandidate/);
 assert.match(hangarAppCode, /upgradeActiveSlot/);
-assert.match(hangarAppCode, /equipChip/);
+assert.match(hangarAppCode, /confirmChip/);
 assert.match(
     hangarUiCode,
     /loadItemIcon/,
-    '机库芯片卡与详情必须加载正式图标资源',
+    '机库芯片卡与详情应加载已有正式图标资源',
 );
 assert.match(hangarAppCode, /removeChip/);
 

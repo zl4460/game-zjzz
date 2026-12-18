@@ -125,11 +125,17 @@ assert.match(mainApp, /showConfirm/);
 assert.match(mainApp, /showLoading/);
 assert.match(mainApp, /hideLoading/);
 
-const hangarApp = await readFile(hangarAppPath, 'utf8');
-assert.match(hangarApp, /ui\/Common\/UiFeedback/);
-assert.match(hangarApp, /feedback\?\.toast/);
-assert.match(hangarApp, /showLoading/);
-assert.match(hangarApp, /hideLoading/);
+const loadoutHangarScreen = await readFile(
+    path.join(projectRoot, 'assets/scripts/views/LoadoutHangarScreen.ts'),
+    'utf8',
+);
+const loadoutHangarController = await readFile(
+    path.join(projectRoot, 'assets/scripts/controllers/LoadoutHangarController.ts'),
+    'utf8',
+);
+assert.match(loadoutHangarScreen, /showStatus\(/);
+assert.match(loadoutHangarScreen, /render\(/);
+assert.match(loadoutHangarController, /showStatus\(/);
 
 const statePrefab = JSON.parse(await readFile(statePrefabPath, 'utf8'));
 assert.equal(statePrefab[0].__type__, 'cc.Prefab');

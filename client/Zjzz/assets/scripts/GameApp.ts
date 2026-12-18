@@ -34,6 +34,8 @@ import {
 } from './models/ServerModel';
 import { LoadoutCatalogManager } from './managers/LoadoutCatalogManager';
 import { resolveLoadoutStats } from './managers/LoadoutRules';
+import { LoadoutStore } from './managers/LoadoutStore';
+import { loadoutGrowthOf } from './models/LoadoutProfileModel';
 
 const { ccclass } = _decorator;
 
@@ -230,17 +232,19 @@ export class GameApp extends Component {
             });
             const catalog = new LoadoutCatalogManager();
             catalog.load(raw);
-            const armor = catalog.findArmor('armor-track-test')
+            const profile = new LoadoutStore(sys.localStorage).load(catalog);
+            const armor = catalog.findArmor(profile.armorId)
                 ?? catalog.allArmors[0];
-            const weapon = catalog.findWeapon('weapon-cannon-test')
+            const weapon = catalog.findWeapon(profile.weaponId)
                 ?? catalog.allWeapons[0];
             if (!armor || !weapon) {
                 return null;
             }
-            const effective = resolveLoadoutStats(armor, weapon, {
-                slotLevels: { armor: 1, weapon: 1 },
-                itemSockets: {},
-            });
+            const effective = resolveLoadoutStats(
+                armor,
+                weapon,
+                loadoutGrowthOf(profile),
+            );
             return { armor, weapon, effective };
         } catch (error: unknown) {
             console.warn('[Loadout] 无法加载两槽位战斗配置，回退旧主机甲', error);

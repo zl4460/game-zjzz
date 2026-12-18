@@ -1,0 +1,237 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+const clientRoot = path.resolve(import.meta.dirname, '../../..');
+const projectRoot = path.join(clientRoot, 'Zjzz');
+const compiler = process.env.COCOS_TSC
+    ?? '/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/app.asar.unpacked/node_modules/typescript/bin/tsc';
+const output = mkdtempSync(path.join(tmpdir(), 'zjzz-loadout-hangar-'));
+
+class MemoryStorage {
+    values = new Map();
+    getItem(key) {
+        return this.values.get(key) ?? null;
+    }
+    setItem(key, value) {
+        this.values.set(key, value);
+    }
+}
+
+try {
+    execFileSync(process.execPath, [
+        compiler,
+        path.join(projectRoot, 'assets/scripts/controllers/LoadoutHangarController.ts'),
+        path.join(projectRoot, 'assets/scripts/managers/LoadoutStore.ts'),
+        path.join(projectRoot, 'assets/scripts/managers/LoadoutCatalogManager.ts'),
+        '--module',
+        'commonjs',
+        '--target',
+        'es2020',
+        '--skipLibCheck',
+        '--outDir',
+        output,
+    ], { stdio: 'inherit' });
+
+    const require = createRequire(import.meta.url);
+    const { LoadoutHangarController } = require(
+        path.join(output, 'controllers/LoadoutHangarController.js'),
+    );
+    const { LoadoutStore } = require(
+        path.join(output, 'managers/LoadoutStore.js'),
+    );
+    const { LoadoutCatalogManager } = require(
+        path.join(output, 'managers/LoadoutCatalogManager.js'),
+    );
+    const { getLoadoutChipDefinition } = require(
+        path.join(output, 'managers/LoadoutRules.js'),
+    );
+
+    const raw = JSON.parse(readFileSync(
+        path.join(projectRoot, 'assets/config/loadout.p0.json'),
+        'utf8',
+    ));
+    raw.armors.push({
+        ...raw.armors[0],
+        id: 'armor-track-test-2',
+        name: '履带测试装甲 II',
+    });
+    raw.armors.push({
+        ...raw.armors[0],
+        id: 'armor-light-test',
+        name: '轻型测试装甲',
+        mountCapacity: 'LIGHT',
+        visual: {
+            ...raw.armors[0].visual,
+            displaySouth: 'ui/Loadout/Armor/armor-track-test/s',
+            eightDirectionAtlas: 'ui/Loadout/Armor/armor-track-test/armor-track-test-8dir',
+        },
+    });
+    const catalog = new LoadoutCatalogManager();
+    catalog.load(raw);
+    const storage = new MemoryStorage();
+    const store = new LoadoutStore(storage);
+    const profile = store.load(catalog);
+    assert.equal(profile.armorId, 'armor-track-test');
+    assert.equal(profile.weaponId, 'weapon-cannon-test');
+    assert.deepEqual(profile.slotLevels, { armor: 1, weapon: 1 });
+    assert.deepEqual(profile.wallet, { metal: 600, crystal: 20 });
+    assert.equal(profile.calibrationChips, 30);
+    assert.equal(
+        Object.values(profile.chipInventory).reduce((sum, count) => sum + count, 0),
+        12,
+        '默认应配发 6 类制式芯片各 2 枚',
+    );
+
+    let lastModel = null;
+    const statuses = [];
+    let preview = null;
+    const view = {
+        render(model) {
+            lastModel = model;
+        },
+        showStatus(message) {
+            statuses.push(message);
+        },
+    };
+    const controller = new LoadoutHangarController(
+        catalog,
+        profile,
+        store,
+        view,
+        (armor, weapon, effective) => {
+            preview = { armor, weapon, effective };
+        },
+    );
+    controller.initialize();
+    assert.equal(lastModel.activeSlot, 'armor');
+    assert.equal(lastModel.candidates.length, 3);
+    assert.match(lastModel.statsLines.join('\n'), /耐久 1000/);
+    assert.equal(lastModel.upgrade.level, 1);
+    assert.equal(lastModel.upgrade.cost.metal, 60);
+    assert.equal(lastModel.upgrade.affordable, true);
+    assert.equal(lastModel.sockets[0].unlocked, false);
+    assert.equal(preview.armor.id, 'armor-track-test');
+
+    controller.selectCandidate('armor-light-test');
+    assert.equal(lastModel.partPreview.canConfirm, false);
+    assert.match(lastModel.partPreview.reason, /炮塔座|承载/);
+    assert.equal(controller.confirmCandidate(), false);
+
+    controller.selectCandidate('armor-track-test-2');
+    assert.equal(lastModel.partPreview.canConfirm, true);
+    assert.equal(controller.confirmCandidate(), true);
+    assert.equal(controller.currentProfile.armorId, 'armor-track-test-2');
+    assert.equal(preview.armor.id, 'armor-track-test-2');
+
+    controller.selectSlot('armor');
+    assert.equal(controller.upgradeActiveSlot(), true);
+    assert.equal(controller.currentProfile.slotLevels.armor, 2);
+    assert.equal(controller.currentProfile.wallet.metal, 540);
+    assert.equal(controller.currentProfile.calibrationChips, 29);
+    assert.equal(controller.upgradeActiveSlot(), true);
+    assert.equal(controller.currentProfile.slotLevels.armor, 3);
+    assert.equal(controller.currentProfile.wallet.metal, 420);
+    assert.equal(controller.currentProfile.calibrationChips, 27);
+    assert.equal(lastModel.sockets[0].unlocked, true);
+
+    controller.selectTab('chips');
+    const hpChip = getLoadoutChipDefinition('chip-armor-hp-common');
+    assert.ok(hpChip);
+    controller.selectChip(hpChip.id);
+    assert.equal(lastModel.chipDetail.canConfirm, true);
+    assert.equal(controller.confirmChip(), true);
+    assert.equal(
+        controller.currentProfile.itemSockets['armor-track-test-2'][0],
+        hpChip.id,
+    );
+    assert.equal(controller.currentProfile.chipInventory[hpChip.id], 1);
+    assert.match(lastModel.statsLines[0], /耐久 1210/);
+    assert.equal(controller.removeChip(), true);
+    assert.equal(controller.currentProfile.chipInventory[hpChip.id], 2);
+    assert.equal(controller.currentProfile.itemSockets['armor-track-test-2'][0], null);
+
+    controller.selectChip(hpChip.id);
+    assert.equal(controller.confirmChip(), true);
+    assert.equal(controller.save(), true);
+
+    const restored = new LoadoutStore(storage).load(catalog);
+    assert.equal(restored.armorId, 'armor-track-test-2');
+    assert.equal(restored.slotLevels.armor, 3);
+    assert.equal(restored.itemSockets['armor-track-test-2'][0], hpChip.id);
+    assert.equal(restored.chipInventory[hpChip.id], 1);
+    assert.ok(statuses.some((message) => message.includes('保存')));
+
+    const prefab = JSON.parse(readFileSync(
+        path.join(
+            projectRoot,
+            'assets/resources/ui/HangarUI/HangarUI.prefab',
+        ),
+        'utf8',
+    ));
+    const paths = prefabNodePaths(prefab);
+    for (const required of [
+        'TopBar/TitleLabel',
+        'TopBar/BlueprintLabel',
+        'LeftColumn/UpperButton/Label',
+        'LeftColumn/UpperButton/PartLabel',
+        'LeftColumn/PrimaryButton/SocketLabel',
+        'PreviewPanel/PreviewHint',
+        'RightPanel/SlotLabel',
+        'RightPanel/PartsTab/CandidateRow/CandidateCard1/CardIcon',
+        'RightPanel/PartsTab/CandidateRow/CandidateCard1/CardBg',
+        'RightPanel/PartsTab/CandidateRow/CandidateCard2/CardMeta',
+        'RightPanel/PartsTab/CandidateRow/CandidateCard3/CardStats',
+        'RightPanel/PartsTab/PartDetailPanel/ConfirmButton/Label',
+        'RightPanel/PartsTab/PartDetailPanel/CancelButton',
+        'RightPanel/UpgradeTab/UpgradeButton/Label',
+        'RightPanel/ChipsTab/Socket0/SocketChip',
+        'RightPanel/ChipsTab/Socket1/SocketChip',
+        'RightPanel/ChipsTab/ChipCard1/ChipName',
+        'RightPanel/ChipsTab/ChipCard4/ChipCount',
+        'RightPanel/ChipsTab/ConfirmChipButton/Label',
+        'RightPanel/ChipsTab/RemoveChipButton/Label',
+        'BottomBar/PreviousButton/Label',
+        'BottomBar/NextButton/Label',
+        'BottomBar/SaveButton/Label',
+        'BottomBar/MainButton/Label',
+    ]) {
+        assert.ok(paths.has(required), `HangarUI 缺少节点路径：${required}`);
+    }
+
+    console.log('两槽位机库、共享强化、芯片槽与本地档案校验通过');
+} finally {
+    rmSync(output, { recursive: true, force: true });
+}
+
+function prefabNodePaths(prefab) {
+    const nodes = new Map();
+    for (const entry of prefab) {
+        if (entry?.__type__ === 'cc.Node') {
+            nodes.set(entry.__id__ ?? prefab.indexOf(entry), entry);
+        }
+    }
+    const paths = new Set();
+    function walk(node, prefix) {
+        const name = node._name ?? '';
+        const current = prefix
+            ? `${prefix}/${name}`
+            : name === 'HangarUI' ? '' : name;
+        paths.add(current);
+        for (const child of node._children ?? []) {
+            const childNode = nodes.get(child.__id__);
+            if (childNode) {
+                walk(childNode, current);
+            }
+        }
+    }
+    for (const node of nodes.values()) {
+        if (!node._parent) {
+            walk(node, '');
+        }
+    }
+    return paths;
+}
