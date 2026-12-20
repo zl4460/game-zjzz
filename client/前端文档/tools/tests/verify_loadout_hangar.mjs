@@ -83,6 +83,7 @@ try {
 
     let lastModel = null;
     const statuses = [];
+    const pendingStates = [];
     let preview = null;
     const view = {
         render(model) {
@@ -90,6 +91,9 @@ try {
         },
         showStatus(message) {
             statuses.push(message);
+        },
+        showPending(pending, message) {
+            pendingStates.push({ pending, message });
         },
     };
     const controller = new LoadoutHangarController(
@@ -223,6 +227,14 @@ try {
     remoteController.selectSlot('armor');
     remoteController.selectCandidate('armor-track-test');
     assert.equal(await remoteController.confirmCandidate(), true);
+    assert.ok(
+        pendingStates.some((state) => state.pending === true),
+        '服务端请求开始时必须进入可见同步态',
+    );
+    assert.ok(
+        pendingStates.some((state) => state.pending === false),
+        '服务端请求结束后必须恢复按钮状态',
+    );
     assert.equal(backendSaveCalls, 1);
     assert.equal(remoteController.currentProfile.armorId, 'armor-track-test');
     assert.equal(remoteController.currentProfile.blueprint.version, 3);

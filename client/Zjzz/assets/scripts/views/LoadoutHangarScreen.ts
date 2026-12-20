@@ -283,6 +283,9 @@ export class LoadoutHangarScreen implements LoadoutHangarView {
         this.nextButton = root.getChildByPath('BottomBar/NextButton');
         this.saveButton = root.getChildByPath('BottomBar/SaveButton');
         this.mainButton = root.getChildByPath('BottomBar/MainButton');
+        if (this.mainButton) {
+            this.mainButton.active = false;
+        }
 
         this.cacheSlots();
         this.cacheTabs();
@@ -334,6 +337,24 @@ export class LoadoutHangarScreen implements LoadoutHangarView {
         }
     }
 
+    showPending(pending: boolean, message = '正在同步服务端，请稍候'): void {
+        if (pending) {
+            this.setLabel(this.statusLabel, message);
+            if (this.statusLabel) {
+                this.statusLabel.color = new Color(166, 224, 245, 255);
+            }
+        }
+        const actionable = !pending;
+        this.tintButton(this.confirmPartButton, actionable);
+        this.tintButton(this.upgradeButton, actionable);
+        this.tintButton(this.confirmChipButton, actionable);
+        this.tintButton(this.removeChipButton, actionable);
+        this.tintButton(this.saveButton, actionable);
+        if (!pending && this.currentModel) {
+            this.render(this.currentModel);
+        }
+    }
+
     private setStaticLabels(): void {
         this.setLabel(
             label(this.root, 'LeftColumn/ColumnTitle'),
@@ -363,10 +384,13 @@ export class LoadoutHangarScreen implements LoadoutHangarView {
             this.partsHint,
             '点击图标查看装备详情，确认后替换当前装备',
         );
-        this.setLabel(this.mainButton ? label(this.mainButton, 'Label') : null, '返回主城');
+        this.setLabel(
+            this.saveButton ? label(this.saveButton, 'Label') : null,
+            '返回主城',
+        );
         this.setLabel(this.previousButton ? label(this.previousButton, 'Label') : null, '上一件');
         this.setLabel(this.nextButton ? label(this.nextButton, 'Label') : null, '下一件');
-        this.setLabel(this.saveButton ? label(this.saveButton, 'Label') : null, '保存蓝图');
+        this.setLabel(this.mainButton ? label(this.mainButton, 'Label') : null, '返回主城');
     }
 
     private cacheSlots(): void {
@@ -530,7 +554,7 @@ export class LoadoutHangarScreen implements LoadoutHangarView {
         );
         this.saveButton?.on(
             Node.EventType.TOUCH_END,
-            () => actions.save(),
+            () => actions.openMain(),
         );
         this.mainButton?.on(
             Node.EventType.TOUCH_END,

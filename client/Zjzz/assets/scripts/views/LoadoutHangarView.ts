@@ -129,4 +129,5 @@ export interface LoadoutHangarViewModel {
 export interface LoadoutHangarView {
     render(model: LoadoutHangarViewModel): void;
     showStatus(message: string): void;
+    showPending?(pending: boolean, message?: string): void;
 }

@@ -394,6 +394,7 @@ export class LoadoutHangarController {
             return false;
         }
         this.mutationPending = true;
+        this.view.showPending?.(true, '正在同步服务端，请稍候');
         try {
             const result = await mutate();
             this.profile = cloneLoadoutProfile(result.profile);
@@ -404,9 +405,11 @@ export class LoadoutHangarController {
             this.view.showStatus(
                 result.message || fallbackMessage,
             );
+            this.view.showPending?.(false);
             this.refresh();
             return true;
         } catch (error: unknown) {
+            this.view.showPending?.(false);
             this.view.showStatus(
                 remoteErrorMessage(error),
             );
