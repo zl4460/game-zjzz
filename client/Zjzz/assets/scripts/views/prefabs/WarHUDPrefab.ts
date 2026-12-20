@@ -43,6 +43,14 @@ export interface WarHudStats {
     waveState: string;
     waveCountdown: number;
     formationCommand: FormationCommand;
+    commanderHp?: number;
+    commanderMaxHp?: number;
+    commanderShield?: number;
+    commanderEnergy?: number;
+    commanderMaxEnergy?: number;
+    commanderEnergyRegen?: number;
+    milestoneCount?: number;
+    milestoneTotal?: number;
 }
 
 /**
@@ -125,6 +133,7 @@ export class WarHUDPrefab extends Component {
     private lastFire = '';
     private lastStatus = '';
     private lastResult = '';
+    private telemetryMode = false;
 
     lateUpdate(): void {
         if (Math.abs(view.getVisibleSize().width - this.laidOutWidth) > 0.5) {
@@ -323,15 +332,43 @@ export class WarHUDPrefab extends Component {
         if (this.formationButton) {
             this.formationButton.active = stats.mode !== 'MISSION';
         }
+        if (this.hangarButton) {
+            this.hangarButton.active = stats.paused;
+        }
+        if (this.mainButton) {
+            this.mainButton.active = stats.paused;
+        }
+        const showTelemetry = stats.mode !== 'STRESS'
+            && stats.commanderHp !== undefined;
+        if (showTelemetry !== this.telemetryMode) {
+            this.telemetryMode = showTelemetry;
+            const debugPanel = this.node.getChildByName('DebugPanel');
+            debugPanel?.getComponent(UITransform)?.setContentSize(
+                showTelemetry ? 320 : 228,
+                104,
+            );
+            this.debugLabel?.node.getComponent(UITransform)?.setContentSize(
+                showTelemetry ? 292 : 200,
+                84,
+            );
+            if (this.debugLabel) {
+                this.debugLabel.fontSize = showTelemetry ? 13 : 11;
+            }
+            this.lastDebug = '';
+            this.laidOutWidth = 0;
+            this.layoutForViewport();
+        }
         this.debugRefreshElapsed += deltaSeconds;
         if (this.debugRefreshElapsed >= 0.25) {
             this.debugRefreshElapsed = 0;
-            const debug = [
-                `FPS ${stats.fps.toFixed(1)}  DRAW ${stats.drawCalls}  TICK ${stats.tick}`,
-                `TIME ${stats.elapsedSeconds.toFixed(1)}s  SPEED ${stats.speed}x${stats.paused ? '  PAUSED' : ''}`,
-                `PROJECTILES ${stats.projectileCount}`,
-                `POOL PROJ FREE ${stats.projectilePoolFree}  FX ${stats.effectPoolActive}/${stats.effectPoolActive + stats.effectPoolFree}`,
-            ].join('\n');
+            const debug = showTelemetry
+                ? this.commanderTelemetry(stats)
+                : [
+                    `FPS ${stats.fps.toFixed(1)}  DRAW ${stats.drawCalls}  TICK ${stats.tick}`,
+                    `TIME ${stats.elapsedSeconds.toFixed(1)}s  SPEED ${stats.speed}x${stats.paused ? '  PAUSED' : ''}`,
+                    `PROJECTILES ${stats.projectileCount}`,
+                    `POOL PROJ FREE ${stats.projectilePoolFree}  FX ${stats.effectPoolActive}/${stats.effectPoolActive + stats.effectPoolFree}`,
+                ].join('\n');
             if (debug !== this.lastDebug) {
                 this.lastDebug = debug;
                 this.setLabel(this.debugLabel, debug);
@@ -374,6 +411,38 @@ export class WarHUDPrefab extends Component {
             this.lastStatus = text;
             this.setLabel(this.statusLabel, text);
         }
+    }
+
+    private commanderTelemetry(stats: WarHudStats): string {
+        const hp = Math.ceil(stats.commanderHp ?? 0);
+        const maxHp = Math.max(1, stats.commanderMaxHp ?? 1);
+        const shield = (stats.commanderShield ?? 0) > 0
+            ? ` 护盾 ${Math.ceil(stats.commanderShield ?? 0)}`
+            : '';
+        const energy = stats.commanderEnergy === undefined
+            ? '无'
+            : `${Math.ceil(stats.commanderEnergy)} / `
+                + `${Math.ceil(stats.commanderMaxEnergy ?? 0)}`
+                + ` · 回能 ${(stats.commanderEnergyRegen ?? 0).toFixed(1)}`;
+        return [
+            `耐久 ${hp} / ${maxHp}${shield}`,
+            `${this.bar(hp, maxHp)}  ${Math.round(hp / maxHp * 100)}%`,
+            `能量 ${energy}`,
+            `里程碑 ${stats.milestoneCount ?? 0}/${stats.milestoneTotal ?? 4}`
+                + ` · 炮塔独立旋转`,
+        ].join('\n');
+    }
+
+    private bar(value: number, maximum: number): string {
+        const filled = Math.max(
+            0,
+            Math.min(10, Math.round(value / Math.max(1, maximum) * 10)),
+        );
+        let result = '';
+        for (let index = 0; index < 10; index += 1) {
+            result += index < filled ? '█' : '░';
+        }
+        return result;
     }
 
     setResult(result: BattleResultModel | null): void {

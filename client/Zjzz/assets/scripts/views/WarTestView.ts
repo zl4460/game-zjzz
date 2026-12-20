@@ -116,6 +116,7 @@ export class WarTestView {
     private groundFallback: Node | null = null;
     private sortElapsed = 0;
     private syncStatus: string | null = null;
+    private exitPrompt: string | null = null;
 
     constructor(
         root: Node,
@@ -277,6 +278,13 @@ export class WarTestView {
             this.sortElapsed = 0;
             this.sortUnits();
         }
+        const commander = field.units.get('P-COMMANDER');
+        const loadout = commander?.loadoutCombat;
+        const milestones = loadout
+            ? loadoutMilestoneCount(loadout)
+            : commander
+                ? activeSlotMilestoneCount(commander.milestones)
+                : 0;
         this.hud?.setStats({
             fps,
             tick: field.tick,
@@ -300,10 +308,20 @@ export class WarTestView {
             waveState: field.waveState,
             waveCountdown: field.waveCountdown,
             formationCommand,
+            commanderHp: commander?.hp,
+            commanderMaxHp: commander?.maxHp,
+            commanderShield: commander?.shield,
+            commanderEnergy: loadout?.energy,
+            commanderMaxEnergy: loadout?.maxEnergy,
+            commanderEnergyRegen: loadout?.armorStats.energyRegen,
+            milestoneCount: milestones,
+            milestoneTotal: loadout ? 4 : 12,
         }, deltaSeconds);
         this.hud?.setResult(field.result);
         let status = '';
-        if (field.result) {
+        if (this.exitPrompt && !field.result) {
+            status = this.exitPrompt;
+        } else if (field.result) {
             status = this.syncStatus ?? '战斗结束：点击“重开”重新开始';
         } else if (field.mode === 'CAMPAIGN') {
             if (field.waveState === 'CLEARED') {
@@ -340,6 +358,9 @@ export class WarTestView {
         if (!commander) {
             return status;
         }
+        if (commander.loadoutCombat) {
+            return status;
+        }
         const shield = commander.shield > 0
             ? `  护盾 ${Math.ceil(commander.shield)}`
             : '';
@@ -371,6 +392,7 @@ export class WarTestView {
 
     reset(): void {
         this.syncStatus = null;
+        this.exitPrompt = null;
         this.joystick?.reset();
         this.hitEffects?.reset();
         this.deathEffects?.reset();
@@ -391,6 +413,13 @@ export class WarTestView {
     setSyncStatus(text: string): void {
         this.syncStatus = text;
         this.hud?.setStatus(text);
+    }
+
+    setExitPrompt(text: string | null): void {
+        this.exitPrompt = text;
+        if (text) {
+            this.hud?.setStatus(text);
+        }
     }
 
     private syncUnit(unit: BattleUnitModel, deltaSeconds: number): void {

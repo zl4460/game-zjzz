@@ -12,6 +12,7 @@ const read = (relativePath) => readFileSync(
 const gameApp = read('GameApp.ts');
 const stageAssets = read('managers/StageAssetManager.ts');
 const controller = read('controllers/WarTestController.ts');
+const warHud = read('views/prefabs/WarHUDPrefab.ts');
 const selectionStore = read('managers/StageSelectionStore.ts');
 const legacyStage = read('managers/StageManager.ts');
 const legacyBattle = read('managers/BattleManager.ts');
@@ -49,6 +50,26 @@ assert.match(
     selectionStore,
     /ChapterStageManager\.findByConfigPath/,
     '本地关卡选择必须校验为已登记的 mission-v1 配置',
+);
+assert.match(
+    controller,
+    /pendingExit/,
+    '战斗离场必须经过二次确认状态',
+);
+assert.match(
+    controller,
+    /setPaused\(true\)/,
+    '进入离场确认时必须暂停战斗，避免确认期间继续掉血',
+);
+assert.match(
+    warHud,
+    /commanderTelemetry/,
+    '战斗 HUD 必须常驻显示主机甲耐久、能量和里程碑',
+);
+assert.match(
+    warHud,
+    /hangarButton\.active = stats\.paused/,
+    '主城和机库离场入口只能在暂停态出现',
 );
 
 assert.match(legacyStage, /@deprecated/);

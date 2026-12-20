@@ -27,6 +27,7 @@ export class WarTestController {
     private ready = false;
     private manualControl = true;
     private completedResult: BattleResultModel | null = null;
+    private pendingExit: 'Hangar' | 'Main' | null = null;
 
     constructor(
         root: Node,
@@ -45,10 +46,10 @@ export class WarTestController {
             cycleFormation: () => this.cycleFormation(),
             reset: () => this.reset(),
             openHangar: () => {
-                void director.loadScene('Hangar');
+                this.requestExit('Hangar');
             },
             openMain: () => {
-                void director.loadScene('Main');
+                this.requestExit('Main');
             },
         }, battle.stage, tiledMapAsset);
     }
@@ -87,6 +88,8 @@ export class WarTestController {
     }
 
     togglePause(): void {
+        this.pendingExit = null;
+        this.view.setExitPrompt(null);
         this.clock.togglePaused();
         this.syncView(0);
     }
@@ -112,10 +115,26 @@ export class WarTestController {
     }
 
     reset(): void {
+        this.pendingExit = null;
+        this.view.setExitPrompt(null);
         this.view.reset();
         this.battle.reset();
         this.clock.reset();
         this.completedResult = null;
+        this.syncView(0);
+    }
+
+    private requestExit(destination: 'Hangar' | 'Main'): void {
+        if (this.battle.result || this.pendingExit === destination) {
+            void director.loadScene(destination);
+            return;
+        }
+        this.pendingExit = destination;
+        this.clock.setPaused(true);
+        const label = destination === 'Hangar' ? '机库' : '主城';
+        this.view.setExitPrompt(
+            `退出确认：再次点击“${label}”离开，本局不会结算；点击“继续”取消`,
+        );
         this.syncView(0);
     }
 
