@@ -30,6 +30,7 @@ export interface LoadoutCandidateViewModel {
     readonly selected: boolean;
     readonly previewed: boolean;
     readonly valid: boolean;
+    readonly locked: boolean;
     readonly stateLabel: string;
 }
 

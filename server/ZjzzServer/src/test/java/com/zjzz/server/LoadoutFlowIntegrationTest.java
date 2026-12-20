@@ -2,6 +2,7 @@ package com.zjzz.server;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zjzz.server.repository.ProgressRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -35,6 +36,9 @@ class LoadoutFlowIntegrationTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+    @Autowired
+    private ProgressRepository progress;
+
     @Test
     void twoSlotLoadoutIsAuthoritativeForGrowthChipsBlueprintsAndBattle()
             throws Exception {
@@ -51,6 +55,15 @@ class LoadoutFlowIntegrationTest {
                 .andExpect(jsonPath("$.data.wallet.crystal").value(20))
                 .andExpect(jsonPath("$.data.calibrationChips").value(30))
                 .andExpect(jsonPath("$.data.chipInventory.length()").value(6))
+                .andExpect(jsonPath("$.data.unlockedItemIds.length()").value(2))
+                .andExpect(jsonPath("$.data.unlockedItemIds[0]")
+                        .value("armor-track-test"))
+                .andExpect(jsonPath("$.data.unlockedItemIds[1]")
+                        .value("weapon-cannon-test"))
+                .andExpect(jsonPath(
+                        "$.data.equipmentLockReasons"
+                                + "['armor-track-bulwark']"
+                ).value("通关 1-3 物资回收解锁"))
                 .andExpect(jsonPath(
                         "$.data.chipInventory['chip-armor-hp-common']"
                 ).value(2))
@@ -264,6 +277,93 @@ class LoadoutFlowIntegrationTest {
                 .andExpect(jsonPath("$.data.rewards.crystal").value(10))
                 .andExpect(jsonPath("$.data.rewards.calibrationChips").value(1));
     }
+
+    @Test
+    void equipmentUnlockTierTracksChapterProgress() throws Exception {
+        String token = login("loadout-unlocks");
+        JsonNode initial = getState(token);
+        long playerId = initial.get("id").asLong();
+        long blueprintId = initial.get("blueprint").get("id").asLong();
+
+        mvc.perform(put("/api/v1/loadout/blueprints/{id}", blueprintId)
+                        .header("Authorization", "Bearer " + token)
+                        .header("If-Match", "0")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"越级装备\","
+                                + "\"configVersion\":\"p0.2\","
+                                + "\"selection\":{\"armorId\":"
+                                + "\"armor-track-bulwark\",\"weaponId\":"
+                                + "\"weapon-cannon-test\"}}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code")
+                        .value("LOADOUT_EQUIPMENT_LOCKED"))
+                .andExpect(jsonPath("$.details.itemId")
+                        .value("armor-track-bulwark"));
+
+        progress.recordStage(
+                playerId,
+                "p0-01-highway-checkpoint",
+                "VICTORY",
+                60_000
+        );
+        mvc.perform(get("/api/v1/loadout/state")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.unlockedItemIds.length()")
+                        .value(5))
+                .andExpect(jsonPath(
+                        "$.data.equipmentLockReasons"
+                                + "['armor-wheel-dart']"
+                ).doesNotExist())
+                .andExpect(jsonPath(
+                        "$.data.equipmentLockReasons"
+                                + "['armor-track-bulwark']"
+                ).value("通关 1-3 物资回收解锁"));
+
+        mvc.perform(put("/api/v1/loadout/blueprints/{id}", blueprintId)
+                        .header("Authorization", "Bearer " + token)
+                        .header("If-Match", "0")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"早期轮式配置\","
+                                + "\"configVersion\":\"p0.2\","
+                                + "\"selection\":{\"armorId\":"
+                                + "\"armor-wheel-dart\",\"weaponId\":"
+                                + "\"weapon-autocannon-vulcan\"}}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.blueprint.selection.armorId")
+                        .value("armor-wheel-dart"))
+                .andExpect(jsonPath("$.data.blueprint.version").value(1));
+
+        progress.recordStage(
+                playerId,
+                "p1-01-wasteland-relay",
+                "VICTORY",
+                68_000
+        );
+        progress.recordStage(
+                playerId,
+                "p1-02-supply-recovery",
+                "VICTORY",
+                72_000
+        );
+        mvc.perform(put("/api/v1/loadout/blueprints/{id}", blueprintId)
+                        .header("Authorization", "Bearer " + token)
+                        .header("If-Match", "1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"重装终盘配置\","
+                                + "\"configVersion\":\"p0.2\","
+                                + "\"selection\":{\"armorId\":"
+                                + "\"armor-track-bulwark\",\"weaponId\":"
+                                + "\"weapon-energy-breaker\"}}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.unlockedItemIds.length()")
+                        .value(9))
+                .andExpect(jsonPath("$.data.equipmentLockReasons.length()")
+                        .value(0))
+                .andExpect(jsonPath("$.data.blueprint.selection.weaponId")
+                        .value("weapon-energy-breaker"));
+    }
+
 
     @Test
     void missingStarterChipsAreBackfilledAndBlueprintsArePlayerScoped()

@@ -189,6 +189,11 @@ export class LoadoutHangarController {
             this.view.showStatus('当前槽位已装备该装备');
             return false;
         }
+        const lockReason = this.unlockReason(itemId);
+        if (lockReason) {
+            this.view.showStatus(lockReason);
+            return false;
+        }
         const next = cloneLoadoutProfile(this.profile);
         setItemIdForSlot(next, this.activeSlot, itemId);
         const evaluation = this.evaluate(next);
@@ -440,9 +445,10 @@ export class LoadoutHangarController {
         let partPreview: LoadoutPartPreviewViewModel | null = null;
         if (previewItem && previewEvaluation.effective) {
             const isCurrent = previewItem.id === this.activeItemId;
+            const lockReason = this.unlockReason(previewItem.id);
             const reason = isCurrent
                 ? '当前槽位已装备该装备'
-                : previewEvaluation.errors.join('；');
+                : lockReason || previewEvaluation.errors.join('；');
             partPreview = {
                 id: previewItem.id,
                 name: previewItem.name,
@@ -450,7 +456,9 @@ export class LoadoutHangarController {
                     + ` · ${previewItem.tier} 等阶`,
                 summary: this.summarizeItem(this.activeSlot, previewItem),
                 actionLabel: '替换当前装备',
-                canConfirm: !isCurrent && previewEvaluation.errors.length === 0,
+                canConfirm: !isCurrent
+                    && !lockReason
+                    && previewEvaluation.errors.length === 0,
                 reason,
                 comparison: evaluation.effective
                     ? compareEffectiveStats(
@@ -575,6 +583,8 @@ export class LoadoutHangarController {
         const evaluation = this.evaluate(profile);
         const selected = item.id === this.activeItemId;
         const previewed = item.id === this.previewItemId;
+        const lockReason = this.unlockReason(item.id);
+        const locked = Boolean(lockReason);
         return {
             id: item.id,
             name: item.name,
@@ -586,12 +596,15 @@ export class LoadoutHangarController {
                 : (item as LoadoutWeaponDefinition).visual.southSprite,
             selected,
             previewed,
-            valid: evaluation.errors.length === 0,
+            valid: !locked && evaluation.errors.length === 0,
+            locked,
             stateLabel: selected
                 ? '已装备'
-                : evaluation.errors.length === 0
-                    ? '可替换'
-                    : '装配冲突',
+                : locked
+                    ? '未解锁'
+                    : evaluation.errors.length === 0
+                        ? '可替换'
+                        : '装配冲突',
         };
     }
 
@@ -759,6 +772,13 @@ export class LoadoutHangarController {
         return slot === 'armor'
             ? this.catalog.allArmors
             : this.catalog.allWeapons;
+    }
+
+    private unlockReason(itemId: string): string {
+        if (this.allowLocalMutations) {
+            return '';
+        }
+        return this.profile.equipmentLockReasons[itemId] ?? '';
     }
 
     private summarizeItem(

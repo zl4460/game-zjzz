@@ -44,6 +44,15 @@ export class LoadoutStore {
                     fallback.calibrationChips,
                 ),
                 chipInventory: { ...fallback.chipInventory },
+                unlockedItemIds: validUnlockedItems(
+                    saved.unlockedItemIds,
+                    catalog,
+                    fallback.unlockedItemIds,
+                ),
+                equipmentLockReasons: stringRecord(
+                    saved.equipmentLockReasons,
+                    fallback.equipmentLockReasons,
+                ),
                 blueprint: validBlueprintMeta(saved.blueprint),
             };
             if (saved.chipInventory && typeof saved.chipInventory === 'object') {
@@ -100,6 +109,19 @@ export function createDefaultLoadoutProfile(
             chipInventory[chip.id] = 2;
         }
     }
+    const unlockedItemIds = ['armor-track-test', 'weapon-cannon-test']
+        .filter((itemId) => (
+            Boolean(catalog.findArmor(itemId))
+            || Boolean(catalog.findWeapon(itemId))
+        ));
+    const equipmentLockReasons: Record<string, string> = {};
+    for (const item of [...catalog.allArmors, ...catalog.allWeapons]) {
+        if (unlockedItemIds.indexOf(item.id) >= 0) {
+            continue;
+        }
+        equipmentLockReasons[item.id]
+            = fallbackUnlockReason(item.id);
+    }
     return {
         armorId: armor.id,
         weaponId: weapon.id,
@@ -117,8 +139,68 @@ export function createDefaultLoadoutProfile(
         },
         calibrationChips: 30,
         chipInventory,
+        unlockedItemIds,
+        equipmentLockReasons,
         blueprint: null,
     };
+}
+
+function validUnlockedItems(
+    value: unknown,
+    catalog: LoadoutCatalogManager,
+    fallback: readonly string[],
+): string[] {
+    if (!Array.isArray(value)) {
+        return [...fallback];
+    }
+    const result: string[] = [];
+    for (const itemId of value) {
+        if (
+            typeof itemId === 'string'
+            && (
+                catalog.findArmor(itemId)
+                || catalog.findWeapon(itemId)
+            )
+            && result.indexOf(itemId) < 0
+        ) {
+            result.push(itemId);
+        }
+    }
+    return result;
+}
+
+function stringRecord(
+    value: unknown,
+    fallback: Record<string, string>,
+): Record<string, string> {
+    if (!value || typeof value !== 'object') {
+        return { ...fallback };
+    }
+    const result: Record<string, string> = {};
+    for (const key of Object.keys(value)) {
+        const entry = (value as Record<string, unknown>)[key];
+        if (typeof entry === 'string' && entry.trim() !== '') {
+            result[key] = entry;
+        }
+    }
+    return result;
+}
+
+function fallbackUnlockReason(itemId: string): string {
+    if (
+        itemId === 'armor-wheel-dart'
+        || itemId === 'weapon-autocannon-vulcan'
+        || itemId === 'weapon-flame-bellows'
+    ) {
+        return '通关 1-1 公路检查站解锁';
+    }
+    if (
+        itemId === 'armor-hover-kite'
+        || itemId === 'weapon-missile-swarm'
+    ) {
+        return '通关 1-2 废土中继站解锁';
+    }
+    return '通关 1-3 物资回收解锁';
 }
 
 function validChip(

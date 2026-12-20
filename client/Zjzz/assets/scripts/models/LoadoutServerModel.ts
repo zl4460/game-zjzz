@@ -40,6 +40,8 @@ export interface ServerLoadoutState {
     };
     calibrationChips: number;
     chipInventory: Record<string, number>;
+    unlockedItemIds?: string[];
+    equipmentLockReasons?: Record<string, string>;
     blueprint: ServerLoadoutBlueprint;
     message?: string;
 }
@@ -94,6 +96,22 @@ export function loadoutProfileFromServer(
             0,
         );
     }
+    const allItemIds = [
+        ...catalog.allArmors.map((item) => item.id),
+        ...catalog.allWeapons.map((item) => item.id),
+    ];
+    const unlockedItemIds = Array.isArray(state.unlockedItemIds)
+        ? state.unlockedItemIds.filter(
+            (itemId) => allItemIds.indexOf(itemId) >= 0,
+        )
+        : allItemIds;
+    const equipmentLockReasons: Record<string, string> = {};
+    for (const itemId of Object.keys(state.equipmentLockReasons ?? {})) {
+        const reason = state.equipmentLockReasons?.[itemId];
+        if (allItemIds.indexOf(itemId) >= 0 && typeof reason === 'string') {
+            equipmentLockReasons[itemId] = reason;
+        }
+    }
     return {
         armorId: armor.id,
         weaponId: weapon.id,
@@ -108,6 +126,8 @@ export function loadoutProfileFromServer(
         },
         calibrationChips: nonNegativeInteger(state.calibrationChips, 0),
         chipInventory,
+        unlockedItemIds,
+        equipmentLockReasons,
         blueprint: {
             id: blueprint.id,
             name: blueprint.name,

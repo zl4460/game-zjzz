@@ -1,6 +1,7 @@
 package com.zjzz.server.model;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class LoadoutStateResponse {
@@ -11,6 +12,8 @@ public class LoadoutStateResponse {
     private final WalletResponse wallet;
     private final int calibrationChips;
     private final Map<String, Integer> chipInventory;
+    private final List<String> unlockedItemIds;
+    private final Map<String, String> equipmentLockReasons;
     private final LoadoutBlueprintResponse blueprint;
     private final String message;
 
@@ -21,6 +24,8 @@ public class LoadoutStateResponse {
             WalletResponse wallet,
             int calibrationChips,
             Map<String, Integer> chipInventory,
+            List<String> unlockedItemIds,
+            Map<String, String> equipmentLockReasons,
             LoadoutBlueprintResponse blueprint,
             String message
     ) {
@@ -30,6 +35,8 @@ public class LoadoutStateResponse {
         this.wallet = wallet;
         this.calibrationChips = calibrationChips;
         this.chipInventory = new LinkedHashMap<>(chipInventory);
+        this.unlockedItemIds = List.copyOf(unlockedItemIds);
+        this.equipmentLockReasons = new LinkedHashMap<>(equipmentLockReasons);
         this.blueprint = blueprint;
         this.message = message;
     }
@@ -56,6 +63,14 @@ public class LoadoutStateResponse {
 
     public Map<String, Integer> getChipInventory() {
         return chipInventory;
+    }
+
+    public List<String> getUnlockedItemIds() {
+        return unlockedItemIds;
+    }
+
+    public Map<String, String> getEquipmentLockReasons() {
+        return equipmentLockReasons;
     }
 
     public LoadoutBlueprintResponse getBlueprint() {

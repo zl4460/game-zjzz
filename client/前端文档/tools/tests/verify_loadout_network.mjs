@@ -57,6 +57,13 @@ try {
             'chip-armor-hp-common': 2,
             'chip-weapon-rate-common': 2,
         },
+        unlockedItemIds: [
+            'armor-track-test',
+            'weapon-cannon-test',
+        ],
+        equipmentLockReasons: {
+            'armor-track-bulwark': '通关 1-3 物资回收解锁',
+        },
         blueprint: {
             id: 71,
             name: '服务端两槽位主机甲',
@@ -204,6 +211,14 @@ try {
     );
     assert.equal(loaded.profile.wallet.metal, 600);
     assert.equal(loaded.profile.calibrationChips, 30);
+    assert.deepEqual(loaded.profile.unlockedItemIds, [
+        'armor-track-test',
+        'weapon-cannon-test',
+    ]);
+    assert.equal(
+        loaded.profile.equipmentLockReasons['armor-track-bulwark'],
+        '通关 1-3 物资回收解锁',
+    );
 
     const saved = await backend.saveSelection(
         'armor',

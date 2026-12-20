@@ -67,6 +67,14 @@ try {
     assert.deepEqual(profile.slotLevels, { armor: 1, weapon: 1 });
     assert.deepEqual(profile.wallet, { metal: 600, crystal: 20 });
     assert.equal(profile.calibrationChips, 30);
+    assert.deepEqual(profile.unlockedItemIds, [
+        'armor-track-test',
+        'weapon-cannon-test',
+    ]);
+    assert.equal(
+        profile.equipmentLockReasons['armor-track-bulwark'],
+        '通关 1-3 物资回收解锁',
+    );
     assert.equal(
         Object.values(profile.chipInventory).reduce((sum, count) => sum + count, 0),
         12,
@@ -206,6 +214,13 @@ try {
         false,
     );
     remoteController.initialize();
+    remoteController.selectSlot('weapon');
+    remoteController.selectCandidate('weapon-energy-breaker');
+    assert.equal(lastModel.partPreview.canConfirm, false);
+    assert.match(lastModel.partPreview.reason, /1-3 物资回收/);
+    assert.equal(await remoteController.confirmCandidate(), false);
+    assert.equal(backendSaveCalls, 0);
+    remoteController.selectSlot('armor');
     remoteController.selectCandidate('armor-track-test');
     assert.equal(await remoteController.confirmCandidate(), true);
     assert.equal(backendSaveCalls, 1);

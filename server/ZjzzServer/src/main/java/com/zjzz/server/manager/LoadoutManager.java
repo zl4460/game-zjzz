@@ -38,19 +38,22 @@ public class LoadoutManager {
     private final PlayerRepository players;
     private final WalletRepository wallets;
     private final ItemInventoryRepository items;
+    private final LoadoutUnlockManager unlocks;
 
     public LoadoutManager(
             LoadoutCatalogManager catalog,
             LoadoutRepository loadouts,
             PlayerRepository players,
             WalletRepository wallets,
-            ItemInventoryRepository items
+            ItemInventoryRepository items,
+            LoadoutUnlockManager unlocks
     ) {
         this.catalog = catalog;
         this.loadouts = loadouts;
         this.players = players;
         this.wallets = wallets;
         this.items = items;
+        this.unlocks = unlocks;
     }
 
     @Transactional
@@ -97,6 +100,8 @@ public class LoadoutManager {
             );
         }
         LoadoutSelection selection = copySelection(request.getSelection());
+        LoadoutUnlockManager.Access access = unlocks.load(playerId);
+        requireUnlockedSelection(selection, access);
         LoadoutEffectiveStats stats = requireValidStats(
                 selection,
                 growth(playerId)
@@ -306,8 +311,10 @@ public class LoadoutManager {
     public LoadoutBattleContext loadForBattle(long playerId) {
         requireLockedPlayer(playerId);
         ensureStarterChips(playerId);
-        LoadoutRepository.StoredBlueprint blueprint = ensureDefaultBlueprint(
-                playerId
+        LoadoutUnlockManager.Access access = unlocks.load(playerId);
+        LoadoutRepository.StoredBlueprint blueprint = ensureAccessibleBlueprint(
+                playerId,
+                access
         );
         LoadoutGrowthSnapshot growth = growth(playerId);
         LoadoutEffectiveStats stats = requireValidStats(
@@ -330,10 +337,12 @@ public class LoadoutManager {
     }
 
     private LoadoutStateResponse state(long playerId, String message) {
-        PlayerRepository.PlayerRecord player = requirePlayer(playerId);
+        PlayerRepository.PlayerRecord player = requireLockedPlayer(playerId);
         ensureStarterChips(playerId);
-        LoadoutRepository.StoredBlueprint blueprint = ensureDefaultBlueprint(
-                playerId
+        LoadoutUnlockManager.Access access = unlocks.load(playerId);
+        LoadoutRepository.StoredBlueprint blueprint = ensureAccessibleBlueprint(
+                playerId,
+                access
         );
         LoadoutGrowthSnapshot growth = growth(playerId);
         LoadoutEffectiveStats stats = requireValidStats(
@@ -352,6 +361,8 @@ public class LoadoutManager {
                 ),
                 items.quantity(playerId, CALIBRATION_CHIP_ID),
                 loadouts.loadChipInventory(playerId),
+                access.getUnlockedItemIds(),
+                access.getLockedReasons(),
                 new LoadoutBlueprintResponse(
                         blueprint.getId(),
                         blueprint.getName(),
@@ -394,6 +405,82 @@ public class LoadoutManager {
                 catalog.catalog().getVersion(),
                 selection,
                 stats
+        );
+    }
+
+    private LoadoutRepository.StoredBlueprint ensureAccessibleBlueprint(
+            long playerId,
+            LoadoutUnlockManager.Access access
+    ) {
+        LoadoutRepository.StoredBlueprint blueprint = ensureDefaultBlueprint(
+                playerId
+        );
+        if (access.isUnlocked(blueprint.getSelection().getArmorId())
+                && access.isUnlocked(
+                blueprint.getSelection().getWeaponId()
+        )) {
+            return blueprint;
+        }
+        LoadoutSelection starter = new LoadoutSelection(
+                "armor-track-test",
+                "weapon-cannon-test"
+        );
+        LoadoutEffectiveStats stats = requireValidStats(
+                starter,
+                growth(playerId)
+        );
+        boolean updated = loadouts.update(
+                playerId,
+                blueprint.getId(),
+                blueprint.getVersion(),
+                blueprint.getName(),
+                catalog.catalog().getVersion(),
+                starter,
+                stats
+        );
+        if (!updated) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    "LOADOUT_BLUEPRINT_VERSION_CONFLICT",
+                    "装备权限变更时蓝图已被其他请求更新"
+            );
+        }
+        return loadouts.findById(playerId, blueprint.getId());
+    }
+
+    private void requireUnlockedSelection(
+            LoadoutSelection selection,
+            LoadoutUnlockManager.Access access
+    ) {
+        requireUnlockedItem(
+                selection == null ? null : selection.getArmorId(),
+                access
+        );
+        requireUnlockedItem(
+                selection == null ? null : selection.getWeaponId(),
+                access
+        );
+    }
+
+    private void requireUnlockedItem(
+            String itemId,
+            LoadoutUnlockManager.Access access
+    ) {
+        if (itemId == null || access.isUnlocked(itemId)) {
+            return;
+        }
+        String reason = access.lockedReason(itemId);
+        if (reason == null) {
+            return;
+        }
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("itemId", itemId);
+        details.put("requirement", reason);
+        throw new ApiException(
+                HttpStatus.FORBIDDEN,
+                "LOADOUT_EQUIPMENT_LOCKED",
+                reason,
+                details
         );
     }
 

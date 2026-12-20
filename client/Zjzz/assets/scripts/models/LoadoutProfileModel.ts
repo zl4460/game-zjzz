@@ -21,6 +21,8 @@ export interface LoadoutProfileData {
     };
     calibrationChips: number;
     chipInventory: Record<string, number>;
+    unlockedItemIds: string[];
+    equipmentLockReasons: Record<string, string>;
     blueprint: LoadoutBlueprintMeta | null;
 }
 
@@ -43,6 +45,8 @@ export function cloneLoadoutProfile(
         wallet: { ...profile.wallet },
         calibrationChips: profile.calibrationChips,
         chipInventory: { ...profile.chipInventory },
+        unlockedItemIds: [...profile.unlockedItemIds],
+        equipmentLockReasons: { ...profile.equipmentLockReasons },
         blueprint: profile.blueprint ? { ...profile.blueprint } : null,
     };
 }

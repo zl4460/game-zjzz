@@ -630,7 +630,7 @@ export class LoadoutHangarScreen implements LoadoutHangarView {
                 card.slot.active = false;
             }
             if (card.lock) {
-                card.lock.active = false;
+                card.lock.active = candidate.locked;
             }
             if (card.icon) {
                 card.icon.spriteFrame = null;
