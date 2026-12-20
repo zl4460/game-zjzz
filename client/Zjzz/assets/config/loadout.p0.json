@@ -1,5 +1,5 @@
 {
-  "version": "p0.1",
+  "version": "p0.2",
   "armors": [
     {
       "id": "armor-track-test",
@@ -38,6 +38,120 @@
         "turretPivot": { "x": 0.5, "y": 0.5 },
         "footprintRadius": 224
       }
+    },
+    {
+      "id": "armor-wheel-dart",
+      "kind": "ARMOR",
+      "name": "轮式飞镖装甲",
+      "quality": "STANDARD",
+      "tier": "I",
+      "movementType": "WHEELED",
+      "weaponMountMode": "ROTATING",
+      "mountCapacity": "LIGHT",
+      "base": {
+        "maxHp": 850,
+        "armorRating": 22,
+        "moveSpeed": 155,
+        "energyCapacity": 75,
+        "energyRegen": 15
+      },
+      "visual": {
+        "assetState": "READY",
+        "displaySouth": "ui/Loadout/Armor/armor-wheel-dart/s",
+        "eightDirectionAtlas": "ui/Loadout/Armor/armor-wheel-dart/armor-wheel-dart-8dir",
+        "directionFrames": {
+          "S": "ui/Loadout/Armor/armor-wheel-dart/s",
+          "SE": "ui/Loadout/Armor/armor-wheel-dart/se",
+          "E": "ui/Loadout/Armor/armor-wheel-dart/e",
+          "NE": "ui/Loadout/Armor/armor-wheel-dart/ne",
+          "N": "ui/Loadout/Armor/armor-wheel-dart/n",
+          "NW": "ui/Loadout/Armor/armor-wheel-dart/nw",
+          "W": "ui/Loadout/Armor/armor-wheel-dart/w",
+          "SW": "ui/Loadout/Armor/armor-wheel-dart/sw"
+        },
+        "directionOrder": ["S", "SE", "E", "NE", "N", "NW", "W", "SW"],
+        "frameWidth": 512,
+        "frameHeight": 512,
+        "bodyPivot": { "x": 0.5, "y": 0.5 },
+        "turretPivot": { "x": 0.5, "y": 0.5 },
+        "footprintRadius": 172
+      }
+    },
+    {
+      "id": "armor-hover-kite",
+      "kind": "ARMOR",
+      "name": "悬浮游隼装甲",
+      "quality": "IMPROVED",
+      "tier": "I",
+      "movementType": "FLYING",
+      "weaponMountMode": "ROTATING",
+      "mountCapacity": "STANDARD",
+      "base": {
+        "maxHp": 760,
+        "armorRating": 16,
+        "moveSpeed": 165,
+        "energyCapacity": 22,
+        "energyRegen": 8
+      },
+      "visual": {
+        "assetState": "READY",
+        "displaySouth": "ui/Loadout/Armor/armor-hover-kite/s",
+        "eightDirectionAtlas": "ui/Loadout/Armor/armor-hover-kite/armor-hover-kite-8dir",
+        "directionFrames": {
+          "S": "ui/Loadout/Armor/armor-hover-kite/s",
+          "SE": "ui/Loadout/Armor/armor-hover-kite/se",
+          "E": "ui/Loadout/Armor/armor-hover-kite/e",
+          "NE": "ui/Loadout/Armor/armor-hover-kite/ne",
+          "N": "ui/Loadout/Armor/armor-hover-kite/n",
+          "NW": "ui/Loadout/Armor/armor-hover-kite/nw",
+          "W": "ui/Loadout/Armor/armor-hover-kite/w",
+          "SW": "ui/Loadout/Armor/armor-hover-kite/sw"
+        },
+        "directionOrder": ["S", "SE", "E", "NE", "N", "NW", "W", "SW"],
+        "frameWidth": 512,
+        "frameHeight": 512,
+        "bodyPivot": { "x": 0.5, "y": 0.5 },
+        "turretPivot": { "x": 0.5, "y": 0.5 },
+        "footprintRadius": 196
+      }
+    },
+    {
+      "id": "armor-track-bulwark",
+      "kind": "ARMOR",
+      "name": "履带壁垒重装",
+      "quality": "REFINED",
+      "tier": "II",
+      "movementType": "TRACKED",
+      "weaponMountMode": "ROTATING",
+      "mountCapacity": "HEAVY",
+      "base": {
+        "maxHp": 1600,
+        "armorRating": 50,
+        "moveSpeed": 90,
+        "energyCapacity": 160,
+        "energyRegen": 14
+      },
+      "visual": {
+        "assetState": "READY",
+        "displaySouth": "ui/Loadout/Armor/armor-track-bulwark/s",
+        "eightDirectionAtlas": "ui/Loadout/Armor/armor-track-bulwark/armor-track-bulwark-8dir",
+        "directionFrames": {
+          "S": "ui/Loadout/Armor/armor-track-bulwark/s",
+          "SE": "ui/Loadout/Armor/armor-track-bulwark/se",
+          "E": "ui/Loadout/Armor/armor-track-bulwark/e",
+          "NE": "ui/Loadout/Armor/armor-track-bulwark/ne",
+          "N": "ui/Loadout/Armor/armor-track-bulwark/n",
+          "NW": "ui/Loadout/Armor/armor-track-bulwark/nw",
+          "W": "ui/Loadout/Armor/armor-track-bulwark/w",
+          "SW": "ui/Loadout/Armor/armor-track-bulwark/sw"
+        },
+        "directionOrder": ["S", "SE", "E", "NE", "N", "NW", "W", "SW"],
+        "frameWidth": 512,
+        "frameHeight": 512,
+        "bodyPivot": { "x": 0.5, "y": 0.5 },
+        "turretPivot": { "x": 0.5, "y": 0.5 },
+        "footprintRadius": 232
+      }
     }
   ],
   "weapons": [
@@ -64,6 +178,110 @@
         "frameSize": 512,
         "pivot": { "x": 0.493869, "y": 0.643959 },
         "muzzleOffset": { "x": 1.63, "y": -280.98 },
+        "displayScale": 1
+      }
+    },
+    {
+      "id": "weapon-autocannon-vulcan",
+      "kind": "WEAPON",
+      "name": "双联火神机炮",
+      "quality": "STANDARD",
+      "tier": "I",
+      "weaponKind": "BULLET",
+      "requiredMount": "LIGHT",
+      "base": {
+        "damage": 26,
+        "attackInterval": 0.36,
+        "attackRange": 240,
+        "penetration": 12,
+        "energyCostPerShot": 4,
+        "projectileSpeed": 460,
+        "projectileRadius": 3
+      },
+      "visual": {
+        "assetState": "READY",
+        "southSprite": "ui/Loadout/Weapon/weapon-autocannon-vulcan/weapon-autocannon-vulcan",
+        "frameSize": 512,
+        "pivot": { "x": 0.5, "y": 0.5 },
+        "muzzleOffset": { "x": -4.7, "y": -212.1 },
+        "displayScale": 1
+      }
+    },
+    {
+      "id": "weapon-flame-bellows",
+      "kind": "WEAPON",
+      "name": "近距喷火器",
+      "quality": "STANDARD",
+      "tier": "I",
+      "weaponKind": "FLAME",
+      "requiredMount": "LIGHT",
+      "base": {
+        "damage": 17,
+        "attackInterval": 0.22,
+        "attackRange": 150,
+        "penetration": 8,
+        "energyCostPerShot": 3,
+        "projectileSpeed": 180,
+        "projectileRadius": 6
+      },
+      "visual": {
+        "assetState": "READY",
+        "southSprite": "ui/Loadout/Weapon/weapon-flame-bellows/weapon-flame-bellows",
+        "frameSize": 512,
+        "pivot": { "x": 0.5, "y": 0.5 },
+        "muzzleOffset": { "x": 0.1, "y": -212.6 },
+        "displayScale": 1
+      }
+    },
+    {
+      "id": "weapon-missile-swarm",
+      "kind": "WEAPON",
+      "name": "蜂群导弹舱",
+      "quality": "IMPROVED",
+      "tier": "I",
+      "weaponKind": "MISSILE",
+      "requiredMount": "STANDARD",
+      "base": {
+        "damage": 85,
+        "attackInterval": 1.7,
+        "attackRange": 390,
+        "penetration": 20,
+        "energyCostPerShot": 26,
+        "projectileSpeed": 240,
+        "projectileRadius": 9
+      },
+      "visual": {
+        "assetState": "READY",
+        "southSprite": "ui/Loadout/Weapon/weapon-missile-swarm/weapon-missile-swarm",
+        "frameSize": 512,
+        "pivot": { "x": 0.5, "y": 0.5 },
+        "muzzleOffset": { "x": 0.9, "y": -14.3 },
+        "displayScale": 1
+      }
+    },
+    {
+      "id": "weapon-energy-breaker",
+      "kind": "WEAPON",
+      "name": "破城能量炮",
+      "quality": "ADVANCED",
+      "tier": "II",
+      "weaponKind": "ENERGY",
+      "requiredMount": "HEAVY",
+      "base": {
+        "damage": 180,
+        "attackInterval": 1.7,
+        "attackRange": 330,
+        "penetration": 44,
+        "energyCostPerShot": 52,
+        "projectileSpeed": 260,
+        "projectileRadius": 10
+      },
+      "visual": {
+        "assetState": "READY",
+        "southSprite": "ui/Loadout/Weapon/weapon-energy-breaker/weapon-energy-breaker",
+        "frameSize": 512,
+        "pivot": { "x": 0.5, "y": 0.5 },
+        "muzzleOffset": { "x": 1.6, "y": -227.0 },
         "displayScale": 1
       }
     }

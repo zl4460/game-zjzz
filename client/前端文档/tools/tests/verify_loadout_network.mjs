@@ -50,7 +50,7 @@ try {
     const baseState = {
         id: 9,
         nickname: '网络测试机师',
-        configVersion: 'p0.1',
+        configVersion: 'p0.2',
         wallet: { metal: 600, crystal: 20, version: 0 },
         calibrationChips: 30,
         chipInventory: {
@@ -60,7 +60,7 @@ try {
         blueprint: {
             id: 71,
             name: '服务端两槽位主机甲',
-            configVersion: 'p0.1',
+            configVersion: 'p0.2',
             version: 3,
             selection: {
                 armorId: 'armor-track-test',
@@ -106,7 +106,7 @@ try {
         }
         if (pathname.endsWith('/loadout/blueprints/71')) {
             assert.equal(headers.get('If-Match'), '3');
-            assert.equal(body.configVersion, 'p0.1');
+            assert.equal(body.configVersion, 'p0.2');
             assert.equal(body.selection.armorId, 'armor-track-test');
             assert.equal(body.selection.weaponId, 'weapon-cannon-test');
             return json({

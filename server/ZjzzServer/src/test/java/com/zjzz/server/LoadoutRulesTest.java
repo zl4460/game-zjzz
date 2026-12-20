@@ -34,7 +34,9 @@ class LoadoutRulesTest {
 
     @Test
     void loadsTheVerticalSliceAndKeepsLegacyTermsOut() {
-        assertEquals("p0.1", catalog.catalog().getVersion());
+        assertEquals("p0.2", catalog.catalog().getVersion());
+        assertEquals(4, catalog.catalog().getArmors().size());
+        assertEquals(5, catalog.catalog().getWeapons().size());
         assertNotNull(armor);
         assertNotNull(weapon);
         assertEquals("TRACKED", armor.getMovementType());
@@ -64,6 +66,38 @@ class LoadoutRulesTest {
                 weapon,
                 LoadoutRules.resolveArmorStats(armor, 1, List.of())
         ).isEmpty());
+    }
+
+    @Test
+    void enforcesTheFirstExpansionCompatibilityMatrix() {
+        ArmorDefinition wheel = catalog.findArmor("armor-wheel-dart");
+        ArmorDefinition hover = catalog.findArmor("armor-hover-kite");
+        ArmorDefinition bulwark = catalog.findArmor("armor-track-bulwark");
+        ArmorWeaponDefinition vulcan =
+                catalog.findWeapon("weapon-autocannon-vulcan");
+        ArmorWeaponDefinition flame =
+                catalog.findWeapon("weapon-flame-bellows");
+        ArmorWeaponDefinition missile =
+                catalog.findWeapon("weapon-missile-swarm");
+        ArmorWeaponDefinition breaker =
+                catalog.findWeapon("weapon-energy-breaker");
+        assertNotNull(wheel);
+        assertNotNull(hover);
+        assertNotNull(bulwark);
+        assertNotNull(vulcan);
+        assertNotNull(flame);
+        assertNotNull(missile);
+        assertNotNull(breaker);
+
+        assertTrue(valid(wheel, vulcan));
+        assertTrue(valid(wheel, flame));
+        assertTrue(valid(hover, weapon));
+        assertTrue(valid(bulwark, breaker));
+        assertTrue(codes(wheel, weapon).contains("MOUNT_TOO_LOW"));
+        assertTrue(codes(hover, breaker).contains("MOUNT_TOO_LOW"));
+        assertTrue(codes(hover, missile)
+                .contains("ENERGY_CAPACITY_TOO_LOW"));
+        assertTrue(codes(armor, breaker).contains("MOUNT_TOO_LOW"));
     }
 
     @Test
@@ -323,6 +357,33 @@ class LoadoutRulesTest {
                 .findFirst()
                 .orElseThrow();
         assertClose(expected, actual);
+    }
+
+    private boolean valid(
+            ArmorDefinition armorDefinition,
+            ArmorWeaponDefinition weaponDefinition
+    ) {
+        LoadoutEffectiveStats.ArmorStats stats =
+                LoadoutRules.resolveArmorStats(armorDefinition, 1, List.of());
+        return LoadoutRules.validateLoadout(
+                armorDefinition,
+                weaponDefinition,
+                stats
+        ).isEmpty();
+    }
+
+    private List<String> codes(
+            ArmorDefinition armorDefinition,
+            ArmorWeaponDefinition weaponDefinition
+    ) {
+        LoadoutEffectiveStats.ArmorStats stats =
+                LoadoutRules.resolveArmorStats(armorDefinition, 1, List.of());
+        return LoadoutRules.validateLoadout(
+                armorDefinition,
+                weaponDefinition,
+                stats
+        ).stream().map(LoadoutCompatibilityIssue::getCode)
+                .collect(Collectors.toList());
     }
 
     private void assertIssue(

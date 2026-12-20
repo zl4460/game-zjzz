@@ -1,0 +1,146 @@
+{
+  "armors": [
+    {
+      "id": "armor-wheel-dart",
+      "source": "armor-wheel-dart-south.jpg",
+      "directions": [
+        "S",
+        "SE",
+        "E",
+        "NE",
+        "N",
+        "NW",
+        "W",
+        "SW"
+      ],
+      "frameSize": 512,
+      "atlasSize": [
+        2048,
+        1024
+      ],
+      "footprintRadius": 172,
+      "bodyPivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "turretPivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "armor-hover-kite",
+      "source": "armor-hover-kite-south.jpg",
+      "directions": [
+        "S",
+        "SE",
+        "E",
+        "NE",
+        "N",
+        "NW",
+        "W",
+        "SW"
+      ],
+      "frameSize": 512,
+      "atlasSize": [
+        2048,
+        1024
+      ],
+      "footprintRadius": 196,
+      "bodyPivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "turretPivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "armor-track-bulwark",
+      "source": "armor-track-bulwark-south.jpg",
+      "directions": [
+        "S",
+        "SE",
+        "E",
+        "NE",
+        "N",
+        "NW",
+        "W",
+        "SW"
+      ],
+      "frameSize": 512,
+      "atlasSize": [
+        2048,
+        1024
+      ],
+      "footprintRadius": 232,
+      "bodyPivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "turretPivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    }
+  ],
+  "weapons": [
+    {
+      "id": "weapon-autocannon-vulcan",
+      "source": "weapon-autocannon-vulcan-south.jpg",
+      "frameSize": 512,
+      "targetDiameter": 432,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "muzzleOffset": {
+        "x": -4.73,
+        "y": -212.08
+      }
+    },
+    {
+      "id": "weapon-flame-bellows",
+      "source": "weapon-flame-bellows-south.jpg",
+      "frameSize": 512,
+      "targetDiameter": 420,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "muzzleOffset": {
+        "x": 0.15,
+        "y": -212.63
+      }
+    },
+    {
+      "id": "weapon-missile-swarm",
+      "source": "weapon-missile-swarm-south.jpg",
+      "frameSize": 512,
+      "targetDiameter": 440,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "muzzleOffset": {
+        "x": 0.89,
+        "y": -14.26
+      }
+    },
+    {
+      "id": "weapon-energy-breaker",
+      "source": "weapon-energy-breaker-south.jpg",
+      "frameSize": 512,
+      "targetDiameter": 456,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "muzzleOffset": {
+        "x": 1.6,
+        "y": -227.02
+      }
+    }
+  ]
+}

@@ -178,6 +178,122 @@ def main() -> None:
     )
     assert weapon_preview_path.is_file(), "缺少旋转重炮枢轴验收图"
 
+    batch_preview_root = (
+        REPO_ROOT
+        / "client"
+        / "前端文档"
+        / "holopix_sessions"
+        / "loadout_batch_01"
+        / "previews"
+    )
+    batch_raw_root = batch_preview_root.parent / "raw"
+    for armor_id in (
+        "armor-wheel-dart",
+        "armor-hover-kite",
+        "armor-track-bulwark",
+    ):
+        root = ARMOR_ROOT.parent / armor_id
+        assert root.is_dir(), f"缺少扩展装甲目录：{root}"
+        batch_frames: list[np.ndarray] = []
+        for direction in DIRECTIONS:
+            path = root / f"{direction}.png"
+            assert path.is_file(), f"缺少扩展装甲方向帧：{path}"
+            rgba = np.asarray(Image.open(path).convert("RGBA"))
+            assert rgba.shape == (FRAME_SIZE, FRAME_SIZE, 4)
+            alpha = rgba[:, :, 3]
+            assert alpha.min() == 0 and alpha.max() == 255
+            assert alpha[0, :].max() == 0
+            assert alpha[-1, :].max() == 0
+            assert alpha[:, 0].max() == 0
+            assert alpha[:, -1].max() == 0
+            x0, y0, x1, y1 = bbox(alpha)
+            assert x0 >= 24 and y0 >= 24 and x1 <= 488 and y1 <= 488
+            assert alpha[256, 256] >= 250, (
+                f"{armor_id}/{direction} 炮塔安装中心必须保持固定"
+            )
+            count, _, stats, _ = cv2.connectedComponentsWithStats(
+                (alpha > 24).astype(np.uint8),
+                8,
+            )
+            major = [
+                int(stats[index, cv2.CC_STAT_AREA])
+                for index in range(1, count)
+                if stats[index, cv2.CC_STAT_AREA] >= 24
+            ]
+            assert len(major) == 1, (
+                f"{armor_id}/{direction} 只能保留一个主体，实际 {major}"
+            )
+            meta = json.loads(
+                path.with_name(path.name + ".meta").read_text("utf-8")
+            )
+            sprite = meta["subMetas"]["f9941"]["userData"]
+            assert sprite["trimType"] == "custom"
+            assert sprite["width"] == 512 and sprite["height"] == 512
+            assert sprite["pivotX"] == 0.5 and sprite["pivotY"] == 0.5
+            batch_frames.append(rgba)
+
+        atlas_path = root / f"{armor_id}-8dir.png"
+        assert atlas_path.is_file(), f"缺少扩展装甲图集：{atlas_path}"
+        atlas = np.asarray(Image.open(atlas_path).convert("RGBA"))
+        assert atlas.shape[:2] == (ATLAS_SIZE[1], ATLAS_SIZE[0])
+        for index, frame in enumerate(batch_frames):
+            col = index % 4
+            row = index // 4
+            cell = atlas[
+                row * FRAME_SIZE:(row + 1) * FRAME_SIZE,
+                col * FRAME_SIZE:(col + 1) * FRAME_SIZE,
+            ]
+            assert np.array_equal(cell, frame)
+        assert (
+            batch_preview_root / f"{armor_id}-8dir-preview.jpg"
+        ).is_file(), f"缺少扩展装甲验收预览：{armor_id}"
+        assert (batch_raw_root / f"{armor_id}-south.jpg").is_file()
+
+    batch_weapons = (
+        ("weapon-autocannon-vulcan", 0.5, 0.5),
+        ("weapon-flame-bellows", 0.5, 0.5),
+        ("weapon-missile-swarm", 0.5, 0.5),
+        ("weapon-energy-breaker", 0.5, 0.5),
+    )
+    for weapon_id, pivot_x, pivot_y in batch_weapons:
+        root = PROJECT_ROOT / "assets" / "resources" / "ui" / "Loadout" / "Weapon" / weapon_id
+        path = root / f"{weapon_id}.png"
+        assert path.is_file(), f"缺少扩展武器图：{path}"
+        rgba = np.asarray(Image.open(path).convert("RGBA"))
+        assert rgba.shape == (FRAME_SIZE, FRAME_SIZE, 4)
+        alpha = rgba[:, :, 3]
+        assert alpha.min() == 0 and alpha.max() == 255
+        assert alpha[0, :].max() == 0
+        assert alpha[-1, :].max() == 0
+        assert alpha[:, 0].max() == 0
+        assert alpha[:, -1].max() == 0
+        x0, y0, x1, y1 = bbox(alpha)
+        assert x0 >= 24 and y0 >= 24 and x1 <= 488 and y1 <= 488
+        assert y1 > 350, f"{weapon_id} 炮口/发射端必须朝下"
+        count, _, stats, _ = cv2.connectedComponentsWithStats(
+            (alpha > 24).astype(np.uint8),
+            8,
+        )
+        major = [
+            int(stats[index, cv2.CC_STAT_AREA])
+            for index in range(1, count)
+            if stats[index, cv2.CC_STAT_AREA] >= 24
+        ]
+        assert len(major) == 1, f"{weapon_id} 只能保留一个主体"
+        assert alpha[256, 256] > 0, f"{weapon_id} 旋转中心像素不能为空"
+        meta = json.loads(
+            path.with_name(path.name + ".meta").read_text("utf-8")
+        )
+        sprite = meta["subMetas"]["f9941"]["userData"]
+        assert sprite["trimType"] == "custom"
+        assert sprite["width"] == 512 and sprite["height"] == 512
+        assert abs(sprite["pivotX"] - pivot_x) < 0.00001
+        assert abs(sprite["pivotY"] - pivot_y) < 0.00001
+        assert (
+            batch_preview_root / f"{weapon_id}-pivot-preview.jpg"
+        ).is_file(), f"缺少武器枢轴预览：{weapon_id}"
+        assert (batch_raw_root / f"{weapon_id}-south.jpg").is_file()
+
     icon_root = PROJECT_ROOT / "assets" / "resources" / "ui" / "ItemIcons"
     for icon_name in ("chip-rate", "chip-penetration"):
         icon_path = icon_root / f"{icon_name}.png"
@@ -208,7 +324,7 @@ def main() -> None:
     )
     assert chip_preview_path.is_file(), "缺少两枚新芯片图标验收预览"
     print(
-        "履带测试装甲八方向帧、图集、旋转重炮枢轴与两枚新芯片图标校验通过"
+        "两槽位垂直切片、首批 3 件装甲八方向图、4 门武器枢轴与芯片图标校验通过"
     )
 
 

@@ -57,22 +57,6 @@ try {
         path.join(projectRoot, 'assets/config/loadout.p0.json'),
         'utf8',
     ));
-    raw.armors.push({
-        ...raw.armors[0],
-        id: 'armor-track-test-2',
-        name: '履带测试装甲 II',
-    });
-    raw.armors.push({
-        ...raw.armors[0],
-        id: 'armor-light-test',
-        name: '轻型测试装甲',
-        mountCapacity: 'LIGHT',
-        visual: {
-            ...raw.armors[0].visual,
-            displaySouth: 'ui/Loadout/Armor/armor-track-test/s',
-            eightDirectionAtlas: 'ui/Loadout/Armor/armor-track-test/armor-track-test-8dir',
-        },
-    });
     const catalog = new LoadoutCatalogManager();
     catalog.load(raw);
     const storage = new MemoryStorage();
@@ -111,7 +95,7 @@ try {
     );
     controller.initialize();
     assert.equal(lastModel.activeSlot, 'armor');
-    assert.equal(lastModel.candidates.length, 3);
+    assert.equal(lastModel.candidates.length, 4);
     assert.match(lastModel.statsLines.join('\n'), /耐久 1000/);
     assert.equal(lastModel.upgrade.level, 1);
     assert.equal(lastModel.upgrade.cost.metal, 60);
@@ -119,16 +103,16 @@ try {
     assert.equal(lastModel.sockets[0].unlocked, false);
     assert.equal(preview.armor.id, 'armor-track-test');
 
-    controller.selectCandidate('armor-light-test');
+    controller.selectCandidate('armor-wheel-dart');
     assert.equal(lastModel.partPreview.canConfirm, false);
     assert.match(lastModel.partPreview.reason, /炮塔座|承载/);
     assert.equal(await controller.confirmCandidate(), false);
 
-    controller.selectCandidate('armor-track-test-2');
+    controller.selectCandidate('armor-track-bulwark');
     assert.equal(lastModel.partPreview.canConfirm, true);
     assert.equal(await controller.confirmCandidate(), true);
-    assert.equal(controller.currentProfile.armorId, 'armor-track-test-2');
-    assert.equal(preview.armor.id, 'armor-track-test-2');
+    assert.equal(controller.currentProfile.armorId, 'armor-track-bulwark');
+    assert.equal(preview.armor.id, 'armor-track-bulwark');
 
     controller.selectSlot('armor');
     assert.equal(await controller.upgradeActiveSlot(), true);
@@ -148,23 +132,23 @@ try {
     assert.equal(lastModel.chipDetail.canConfirm, true);
     assert.equal(await controller.confirmChip(), true);
     assert.equal(
-        controller.currentProfile.itemSockets['armor-track-test-2'][0],
+        controller.currentProfile.itemSockets['armor-track-bulwark'][0],
         hpChip.id,
     );
     assert.equal(controller.currentProfile.chipInventory[hpChip.id], 1);
-    assert.match(lastModel.statsLines[0], /耐久 1210/);
+    assert.match(lastModel.statsLines[0], /耐久 2341\.79/);
     assert.equal(await controller.removeChip(), true);
     assert.equal(controller.currentProfile.chipInventory[hpChip.id], 2);
-    assert.equal(controller.currentProfile.itemSockets['armor-track-test-2'][0], null);
+    assert.equal(controller.currentProfile.itemSockets['armor-track-bulwark'][0], null);
 
     controller.selectChip(hpChip.id);
     assert.equal(await controller.confirmChip(), true);
     assert.equal(await controller.save(), true);
 
     const restored = new LoadoutStore(storage).load(catalog);
-    assert.equal(restored.armorId, 'armor-track-test-2');
+    assert.equal(restored.armorId, 'armor-track-bulwark');
     assert.equal(restored.slotLevels.armor, 3);
-    assert.equal(restored.itemSockets['armor-track-test-2'][0], hpChip.id);
+    assert.equal(restored.itemSockets['armor-track-bulwark'][0], hpChip.id);
     assert.equal(restored.chipInventory[hpChip.id], 1);
     assert.ok(statuses.some((message) => message.includes('保存')));
 
@@ -175,7 +159,7 @@ try {
         id: 88,
         name: '服务端权威蓝图',
         version: 2,
-        configVersion: 'p0.1',
+        configVersion: 'p0.2',
     };
     let backendSaveCalls = 0;
     const backend = {

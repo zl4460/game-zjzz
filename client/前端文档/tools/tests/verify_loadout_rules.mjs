@@ -65,9 +65,9 @@ try {
 
     const catalog = new LoadoutCatalogManager();
     catalog.load(JSON.parse(clientConfigText));
-    assert.equal(catalog.version, 'p0.1');
-    assert.equal(catalog.allArmors.length, 1);
-    assert.equal(catalog.allWeapons.length, 1);
+    assert.equal(catalog.version, 'p0.2');
+    assert.equal(catalog.allArmors.length, 4);
+    assert.equal(catalog.allWeapons.length, 5);
     const armor = catalog.findArmor('armor-track-test');
     const weapon = catalog.findWeapon('weapon-cannon-test');
     assert.ok(armor);
@@ -93,13 +93,15 @@ try {
         `${runtimePath}.png`,
     );
     const runtimePaths = [
-        armor.visual.displaySouth,
-        armor.visual.eightDirectionAtlas,
-        ...Object.values(armor.visual.directionFrames),
-        weapon.visual.southSprite,
+        ...catalog.allArmors.flatMap((item) => [
+            item.visual.displaySouth,
+            item.visual.eightDirectionAtlas,
+            ...Object.values(item.visual.directionFrames),
+        ]),
+        ...catalog.allWeapons.map((item) => item.visual.southSprite),
     ];
-    assert.equal(runtimePaths.length, 11);
-    assert.equal(new Set(runtimePaths).size, 10);
+    assert.equal(runtimePaths.length, 45);
+    assert.equal(new Set(runtimePaths).size, 41);
     for (const runtimePath of runtimePaths) {
         assert.ok(runtimePath.startsWith('ui/'), `资源路径应位于 ui/：${runtimePath}`);
         assert.equal(
@@ -356,6 +358,33 @@ try {
             basicArmor,
         ).some((issue) => issue.code === 'ENERGY_CAPACITY_TOO_LOW'),
     );
+
+    const wheel = catalog.findArmor('armor-wheel-dart');
+    const hover = catalog.findArmor('armor-hover-kite');
+    const bulwark = catalog.findArmor('armor-track-bulwark');
+    const vulcan = catalog.findWeapon('weapon-autocannon-vulcan');
+    const flame = catalog.findWeapon('weapon-flame-bellows');
+    const missile = catalog.findWeapon('weapon-missile-swarm');
+    const breaker = catalog.findWeapon('weapon-energy-breaker');
+    for (const item of [wheel, hover, bulwark, vulcan, flame, missile, breaker]) {
+        assert.ok(item, '首批扩展装备缺少目录项');
+        assert.equal(item.visual.assetState, 'READY');
+    }
+    const issueCodes = (armorItem, weaponItem) => rules
+        .validateLoadoutCompatibility(
+            armorItem,
+            weaponItem,
+            rules.resolveLoadoutArmorStats(armorItem, 1),
+        )
+        .map((issue) => issue.code);
+    assert.deepEqual(issueCodes(wheel, vulcan), []);
+    assert.deepEqual(issueCodes(wheel, flame), []);
+    assert.deepEqual(issueCodes(hover, weapon), []);
+    assert.deepEqual(issueCodes(bulwark, breaker), []);
+    assert.ok(issueCodes(wheel, weapon).includes('MOUNT_TOO_LOW'));
+    assert.ok(issueCodes(hover, breaker).includes('MOUNT_TOO_LOW'));
+    assert.ok(issueCodes(hover, missile).includes('ENERGY_CAPACITY_TOO_LOW'));
+    assert.ok(issueCodes(armor, breaker).includes('MOUNT_TOO_LOW'));
     const bipedArmor = {
         ...armor,
         movementType: 'BIPED',

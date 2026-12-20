@@ -46,7 +46,7 @@ class LoadoutFlowIntegrationTest {
         mvc.perform(get("/api/v1/loadout/state")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.configVersion").value("p0.1"))
+                .andExpect(jsonPath("$.data.configVersion").value("p0.2"))
                 .andExpect(jsonPath("$.data.wallet.metal").value(600))
                 .andExpect(jsonPath("$.data.wallet.crystal").value(20))
                 .andExpect(jsonPath("$.data.calibrationChips").value(30))
@@ -95,7 +95,7 @@ class LoadoutFlowIntegrationTest {
                 ).value(3));
 
         String saveBody = "{\"name\":\"两槽位权威蓝图\","
-                + "\"configVersion\":\"p0.1\","
+                + "\"configVersion\":\"p0.2\","
                 + "\"selection\":{\"armorId\":\"armor-track-test\","
                 + "\"weaponId\":\"weapon-cannon-test\"}}";
         mvc.perform(put("/api/v1/loadout/blueprints/{id}", blueprintId)
@@ -124,7 +124,7 @@ class LoadoutFlowIntegrationTest {
                         .header("If-Match", "1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"非法蓝图\","
-                                + "\"configVersion\":\"p0.1\","
+                                + "\"configVersion\":\"p0.2\","
                                 + "\"selection\":{\"armorId\":\"missing-armor\","
                                 + "\"weaponId\":\"weapon-cannon-test\"}}"))
                 .andExpect(status().isUnprocessableEntity())
@@ -231,11 +231,11 @@ class LoadoutFlowIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"stageId\":\"p0-stage-01\","
                                 + "\"blueprintId\":" + blueprintId + ","
-                                + "\"configVersion\":\"p0.1\"}"))
+                                + "\"configVersion\":\"p0.2\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.rulesVersion")
                         .value("loadout-2slot-v1"))
-                .andExpect(jsonPath("$.data.configVersion").value("p0.1"));
+                .andExpect(jsonPath("$.data.configVersion").value("p0.2"));
 
         String battleId = jdbc.queryForObject(
                 "SELECT id FROM battle_session "
@@ -287,7 +287,7 @@ class LoadoutFlowIntegrationTest {
                 ).value(2));
 
         String saveBody = "{\"name\":\"越权蓝图\","
-                + "\"configVersion\":\"p0.1\","
+                + "\"configVersion\":\"p0.2\","
                 + "\"selection\":{\"armorId\":\"armor-track-test\","
                 + "\"weaponId\":\"weapon-cannon-test\"}}";
         mvc.perform(put("/api/v1/loadout/blueprints/{id}", blueprintId)
