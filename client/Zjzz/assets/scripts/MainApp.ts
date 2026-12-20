@@ -102,6 +102,16 @@ export class MainApp extends Component {
         this.feedback = feedbackNode.getComponent(UiFeedback)
             ?? feedbackNode.addComponent(UiFeedback);
         this.network = new NetworkManager(sys.localStorage);
+        try {
+            ChapterStageManager.configureRewards(
+                await this.network.loadBattleRewardCatalog(),
+            );
+        } catch (error: unknown) {
+            console.warn(
+                '[Main] 未能读取服务端奖励目录，使用内置奖励快照',
+                error,
+            );
+        }
         mainUi.bindActions({
             openHangar: () => director.loadScene('Hangar'),
             launchCampaign: () => this.launchSelectedChapterStage(),

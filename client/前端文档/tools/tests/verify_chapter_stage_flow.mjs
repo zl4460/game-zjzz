@@ -64,6 +64,33 @@ try {
         '1-2 废土中继站',
         '1-3 应显示前置关卡',
     );
+    assert.deepEqual(initialStates[0].rewards, {
+        metal: 100,
+        crystal: 10,
+        calibrationChips: 1,
+    });
+    assert.deepEqual(initialStates[2].rewards, {
+        metal: 80,
+        crystal: 5,
+        calibrationChips: 1,
+    });
+
+    ChapterStageManager.configureRewards({
+        version: 'server-test',
+        rules: [
+            {
+                prefix: '',
+                victory: { metal: 111, crystal: 12, calibrationChips: 3 },
+                defeat: { metal: 31, crystal: 0, calibrationChips: 0 },
+            },
+        ],
+    });
+    assert.deepEqual(
+        ChapterStageManager.stages()[0].rewards,
+        { metal: 111, crystal: 12, calibrationChips: 3 },
+        '在线主城预览必须读取服务端奖励目录',
+    );
+    ChapterStageManager.clearRewardCatalog();
 
     const lockedSelection = ChapterStageManager.states(
         initial,

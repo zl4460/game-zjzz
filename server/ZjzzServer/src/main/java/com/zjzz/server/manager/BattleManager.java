@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zjzz.server.api.ApiException;
 import com.zjzz.server.model.AssemblyValidationResult;
 import com.zjzz.server.model.AssemblyStats;
+import com.zjzz.server.model.BattleReward;
 import com.zjzz.server.model.BattleSettleRequest;
 import com.zjzz.server.model.BattleSettleResponse;
 import com.zjzz.server.model.BattleStartRequest;
@@ -13,6 +14,7 @@ import com.zjzz.server.model.RewardResponse;
 import com.zjzz.server.model.PartGrowthSnapshot;
 import com.zjzz.server.repository.BattleRepository;
 import com.zjzz.server.repository.BlueprintRepository;
+import com.zjzz.server.repository.ItemInventoryRepository;
 import com.zjzz.server.repository.PlayerRepository;
 import com.zjzz.server.repository.WalletRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,14 +32,13 @@ import java.util.UUID;
 public class BattleManager {
 
     private static final String RULES_VERSION = "p0-rules-2";
-    private static final long VICTORY_METAL = 100;
-    private static final long VICTORY_CRYSTAL = 10;
-    private static final long DEFEAT_METAL = 30;
 
     private final BattleRepository battles;
     private final BlueprintRepository blueprints;
     private final PlayerRepository players;
     private final WalletRepository wallets;
+    private final ItemInventoryRepository items;
+    private final BattleRewardManager rewardManager;
     private final AssemblyManager assembly;
     private final PlayerStateManager playerState;
     private final ProgressManager progress;
@@ -51,6 +52,8 @@ public class BattleManager {
             BlueprintRepository blueprints,
             PlayerRepository players,
             WalletRepository wallets,
+            ItemInventoryRepository items,
+            BattleRewardManager rewardManager,
             AssemblyManager assembly,
             PlayerStateManager playerState,
             ProgressManager progress,
@@ -65,6 +68,8 @@ public class BattleManager {
         this.blueprints = blueprints;
         this.players = players;
         this.wallets = wallets;
+        this.items = items;
+        this.rewardManager = rewardManager;
         this.assembly = assembly;
         this.playerState = playerState;
         this.progress = progress;
@@ -189,8 +194,12 @@ public class BattleManager {
             );
         }
 
-        long metal = stageRewardMetal(battle.getStageId(), result);
-        long crystal = stageRewardCrystal(battle.getStageId(), result);
+        BattleReward reward = rewardManager.rewardFor(
+                battle.getStageId(),
+                result
+        );
+        long metal = reward.getMetal();
+        long crystal = reward.getCrystal();
         wallets.credit(playerId, metal, crystal);
         PlayerRepository.WalletSnapshot wallet = players.loadWallet(playerId);
         wallets.addLedger(
@@ -211,12 +220,35 @@ public class BattleManager {
                 "BATTLE",
                 battleId
         );
+        if (reward.getCalibrationChips() > 0) {
+            items.credit(
+                    playerId,
+                    BattleRewardManager.CALIBRATION_CHIP_ID,
+                    reward.getCalibrationChips()
+            );
+            wallets.addLedger(
+                    playerId,
+                    "CALIBRATION_CHIP",
+                    reward.getCalibrationChips(),
+                    items.quantity(
+                            playerId,
+                            BattleRewardManager.CALIBRATION_CHIP_ID
+                    ),
+                    "BATTLE_REWARD",
+                    "BATTLE",
+                    battleId
+            );
+        }
 
         Instant settledAt = Instant.now();
         BattleSettleResponse response = new BattleSettleResponse(
                 battleId,
                 result,
-                new RewardResponse(metal, crystal),
+                new RewardResponse(
+                        metal,
+                        crystal,
+                        reward.getCalibrationChips()
+                ),
                 settledAt
         );
         battles.settle(playerId, battleId, writeJson(response), settledAt);
@@ -227,30 +259,6 @@ public class BattleManager {
                 request.getDurationMs()
         );
         return response;
-    }
-
-    private long stageRewardMetal(String stageId, String result) {
-        boolean victory = "VICTORY".equals(result);
-        if (stageId.startsWith("p1-arena-")) {
-            return victory ? 60 : 25;
-        }
-        if (stageId.startsWith("p1-")) {
-            return victory ? 80 : 35;
-        }
-        return victory ? VICTORY_METAL : DEFEAT_METAL;
-    }
-
-    private long stageRewardCrystal(String stageId, String result) {
-        if (!"VICTORY".equals(result)) {
-            return 0;
-        }
-        if (stageId.startsWith("p1-arena-")) {
-            return 4;
-        }
-        if (stageId.startsWith("p1-")) {
-            return 5;
-        }
-        return VICTORY_CRYSTAL;
     }
 
     private String snapshot(

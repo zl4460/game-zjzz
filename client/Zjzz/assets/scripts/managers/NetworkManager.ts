@@ -4,6 +4,7 @@ import {
     BattleSettlementRequest,
     ServerBattleSettlement,
     ServerBattleStart,
+    ServerBattleRewardCatalog,
     ServerBlueprint,
     ServerErrorBody,
     ServerLogin,
@@ -122,6 +123,13 @@ export class NetworkManager {
             '/player/state',
             { method: 'GET' },
             true,
+        );
+    }
+
+    async loadBattleRewardCatalog(): Promise<ServerBattleRewardCatalog> {
+        return this.requestNoAuth<ServerBattleRewardCatalog>(
+            '/catalog/battle-rewards',
+            { method: 'GET' },
         );
     }
 

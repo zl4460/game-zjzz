@@ -261,7 +261,8 @@ class LoadoutFlowIntegrationTest {
                                 + "\"waveReached\":3,\"bossDefeated\":true}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.rewards.metal").value(100))
-                .andExpect(jsonPath("$.data.rewards.crystal").value(10));
+                .andExpect(jsonPath("$.data.rewards.crystal").value(10))
+                .andExpect(jsonPath("$.data.rewards.calibrationChips").value(1));
     }
 
     @Test

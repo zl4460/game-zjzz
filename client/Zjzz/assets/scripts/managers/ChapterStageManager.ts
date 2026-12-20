@@ -3,6 +3,10 @@ import {
     ChapterStageState,
 } from '../models/ChapterStageModel';
 import { ServerProgress } from '../models/P1Model';
+import type {
+    ServerBattleRewardCatalog,
+    ServerBattleRewardRule,
+} from '../models/ServerModel';
 
 const CHAPTER_ONE: readonly ChapterStageDefinition[] = [
     {
@@ -19,8 +23,9 @@ const CHAPTER_ONE: readonly ChapterStageDefinition[] = [
             '可选：消灭侧翼巡逻队',
         ],
         rewards: {
-            metal: 80,
-            crystal: 2,
+            metal: 100,
+            crystal: 10,
+            calibrationChips: 1,
         },
     },
     {
@@ -40,6 +45,7 @@ const CHAPTER_ONE: readonly ChapterStageDefinition[] = [
         rewards: {
             metal: 80,
             crystal: 5,
+            calibrationChips: 1,
         },
     },
     {
@@ -59,21 +65,37 @@ const CHAPTER_ONE: readonly ChapterStageDefinition[] = [
             '消灭山道守卫',
             '消灭仓库守卫',
         ],
-        rewards: null,
+        rewards: {
+            metal: 80,
+            crystal: 5,
+            calibrationChips: 1,
+        },
     },
 ];
 
 const CHAPTERS: ReadonlyMap<string, readonly ChapterStageDefinition[]> = new Map([
     ['chapter-1', CHAPTER_ONE],
 ]);
+let rewardCatalog: ServerBattleRewardCatalog | null = null;
 
 /**
  * Chapter ordering, server stage IDs and unlock rules. This manager stays
  * independent from Cocos so the same rules can run in tests and UI code.
  */
 export class ChapterStageManager {
+    static configureRewards(catalog: ServerBattleRewardCatalog): void {
+        rewardCatalog = catalog;
+    }
+
+    static clearRewardCatalog(): void {
+        rewardCatalog = null;
+    }
+
     static stages(chapterId = 'chapter-1'): readonly ChapterStageDefinition[] {
-        return CHAPTERS.get(chapterId) ?? [];
+        return (CHAPTERS.get(chapterId) ?? []).map((stage) => ({
+            ...stage,
+            rewards: this.rewardsFor(stage.battleStageId, stage.rewards),
+        }));
     }
 
     static findById(stageId: string): ChapterStageDefinition | null {
@@ -149,4 +171,31 @@ export class ChapterStageManager {
             (state) => state.id === stageId,
         ) ?? null;
     }
+
+    private static rewardsFor(
+        battleStageId: string,
+        fallback: ChapterStageDefinition['rewards'],
+    ): ChapterStageDefinition['rewards'] {
+        if (!rewardCatalog) {
+            return fallback;
+        }
+        const matched = matchingRule(rewardCatalog.rules, battleStageId);
+        return matched ? matched.victory : fallback;
+    }
+}
+
+function matchingRule(
+    rules: readonly ServerBattleRewardRule[],
+    stageId: string,
+): ServerBattleRewardRule | null {
+    let matched: ServerBattleRewardRule | null = null;
+    for (const rule of rules) {
+        if (!stageId.startsWith(rule.prefix)) {
+            continue;
+        }
+        if (!matched || rule.prefix.length > matched.prefix.length) {
+            matched = rule;
+        }
+    }
+    return matched;
 }

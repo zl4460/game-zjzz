@@ -88,7 +88,9 @@ export class GameApp extends Component {
                     waveReached,
                     bossDefeated,
                 ).then((settlement) => settlement
-                    ? `战斗已结算：金属 +${settlement.rewards.metal} / 晶体 +${settlement.rewards.crystal}`
+                    ? `战斗已结算：金属 +${settlement.rewards.metal}`
+                        + ` / 晶体 +${settlement.rewards.crystal}`
+                        + ` / 校准芯片 +${settlement.rewards.calibrationChips}`
                     : null);
             },
             loadedMission.tiledMapAsset,

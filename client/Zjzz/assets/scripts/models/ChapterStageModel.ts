@@ -11,6 +11,7 @@ export interface ChapterStageDefinition {
     rewards: {
         metal: number;
         crystal: number;
+        calibrationChips: number;
     } | null;
 }
 

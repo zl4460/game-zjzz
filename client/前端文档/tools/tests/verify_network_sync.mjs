@@ -71,6 +71,29 @@ try {
                 requestId: `login-${loginCount}`,
             });
         }
+        if (pathname === '/api/v1/catalog/battle-rewards') {
+            return json({
+                data: {
+                    version: 'p0.3',
+                    rules: [
+                        {
+                            prefix: '',
+                            victory: {
+                                metal: 100,
+                                crystal: 10,
+                                calibrationChips: 1,
+                            },
+                            defeat: {
+                                metal: 30,
+                                crystal: 0,
+                                calibrationChips: 0,
+                            },
+                        },
+                    ],
+                },
+                requestId: 'rewards',
+            });
+        }
         if (pathname.endsWith('/player/state')) {
             stateCount += 1;
             if (stateCount === 1) {
@@ -140,7 +163,11 @@ try {
                 data: {
                     battleId: 'battle-1',
                     result: 'VICTORY',
-                    rewards: { metal: 100, crystal: 10 },
+                    rewards: {
+                        metal: 100,
+                        crystal: 10,
+                        calibrationChips: 1,
+                    },
                     settledAt: '2026-12-08T00:01:00Z',
                 },
                 requestId: 'settle',
@@ -153,6 +180,14 @@ try {
         baseUrl: 'http://127.0.0.1:8080/api/v1',
         fetchImpl,
     });
+    const rewardCatalog = await network.loadBattleRewardCatalog();
+    assert.equal(rewardCatalog.version, 'p0.3');
+    assert.equal(rewardCatalog.rules[0].victory.calibrationChips, 1);
+    assert.equal(
+        requests.at(-1).headers.get('Authorization'),
+        null,
+        '公开奖励目录不应要求先登录',
+    );
     const state = await network.loadPlayerState();
     assert.equal(loginCount, 2, '401 后必须重新登录一次');
     assert.equal(state.blueprint.id, 42);
@@ -212,6 +247,7 @@ try {
     assert.equal(settleCount, 1, '本地缓存必须阻止重复结算请求');
     assert.deepEqual(first, second);
     assert.equal(first.rewards.metal, 100);
+    assert.equal(first.rewards.calibrationChips, 1);
 
     const settleRequest = requests.find((request) => (
         request.pathname.endsWith('/battles/battle-1/settle')

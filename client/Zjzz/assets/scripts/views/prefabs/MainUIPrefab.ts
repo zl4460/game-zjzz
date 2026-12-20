@@ -383,6 +383,7 @@ export class MainUIPrefab extends Component {
             this.missionRewardValueLabel,
             selected?.rewards
                 ? `金属 +${selected.rewards.metal}   晶体 +${selected.rewards.crystal}`
+                    + `   校准芯片 +${selected.rewards.calibrationChips}`
                 : '待配置',
         );
         this.renderMissionRows(objectives, completedCount);

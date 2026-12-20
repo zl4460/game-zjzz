@@ -76,8 +76,26 @@ export interface ServerBattleSettlement {
     rewards: {
         metal: number;
         crystal: number;
+        calibrationChips: number;
     };
     settledAt: string;
+}
+
+export interface ServerBattleReward {
+    metal: number;
+    crystal: number;
+    calibrationChips: number;
+}
+
+export interface ServerBattleRewardRule {
+    prefix: string;
+    victory: ServerBattleReward;
+    defeat: ServerBattleReward;
+}
+
+export interface ServerBattleRewardCatalog {
+    version: string;
+    rules: ServerBattleRewardRule[];
 }
 
 export interface ServerSuccess<T> {

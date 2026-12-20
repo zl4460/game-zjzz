@@ -108,13 +108,15 @@ class P0FlowIntegrationTest {
                         .content(settleBody))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.rewards.metal").value(100))
-                .andExpect(jsonPath("$.data.rewards.crystal").value(10));
+                .andExpect(jsonPath("$.data.rewards.crystal").value(10))
+                .andExpect(jsonPath("$.data.rewards.calibrationChips").value(1));
         mvc.perform(post("/api/v1/battles/{id}/settle", battleId)
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(settleBody))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.rewards.metal").value(100));
+                .andExpect(jsonPath("$.data.rewards.metal").value(100))
+                .andExpect(jsonPath("$.data.rewards.calibrationChips").value(1));
 
         PlayerRepository.WalletSnapshot wallet = players.loadWallet(playerId);
         assertEquals(700, wallet.getMetal());
@@ -126,7 +128,14 @@ class P0FlowIntegrationTest {
                 playerId,
                 battleId
         );
-        assertEquals(2, ledgerCount);
+        assertEquals(3, ledgerCount);
+        Integer calibrationChips = jdbc.queryForObject(
+                "SELECT quantity FROM player_item_inventory "
+                        + "WHERE player_id = ? AND item_id = 'calibration_chip'",
+                Integer.class,
+                playerId
+        );
+        assertEquals(31, calibrationChips);
     }
 
     @Test
@@ -196,6 +205,15 @@ class P0FlowIntegrationTest {
                 .andExpect(jsonPath("$.items.length()").value(44))
                 .andExpect(jsonPath("$.items[0].icon")
                         .value("calibration_chip"));
+
+        mvc.perform(get("/api/v1/catalog/battle-rewards"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.version").value("p0.3"))
+                .andExpect(jsonPath("$.data.rules[1].prefix").value("p1-"))
+                .andExpect(jsonPath("$.data.rules[1].victory.metal").value(80))
+                .andExpect(jsonPath("$.data.rules[1].victory.crystal").value(5))
+                .andExpect(jsonPath("$.data.rules[1].victory.calibrationChips")
+                        .value(1));
     }
 
     @Test
