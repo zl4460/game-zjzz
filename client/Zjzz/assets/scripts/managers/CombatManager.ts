@@ -21,6 +21,7 @@ interface PendingDamage {
     rawDamage: number;
     source: BattleUnitModel;
     weaponKind: WeaponKind;
+    incomingDirection?: number;
 }
 
 /**
@@ -160,6 +161,10 @@ export class CombatManager {
                     rawDamage: unit.attack,
                     source: unit,
                     weaponKind: 'BULLET',
+                    incomingDirection: Math.atan2(
+                        target.position.y - unit.position.y,
+                        target.position.x - unit.position.x,
+                    ),
                 });
             }
         }
@@ -171,6 +176,7 @@ export class CombatManager {
                 hit.source,
                 hit.weaponKind,
                 events,
+                hit.incomingDirection,
             );
         }
         return events;
@@ -244,6 +250,10 @@ export class CombatManager {
                             rawDamage: projectile.damage,
                             source: owner,
                             weaponKind: projectile.kind,
+                            incomingDirection: Math.atan2(
+                                target.position.y - owner.position.y,
+                                target.position.x - owner.position.x,
+                            ),
                         });
                     }
                 }
@@ -281,6 +291,7 @@ export class CombatManager {
                         rawDamage: projectile.damage,
                         source: owner,
                         weaponKind: projectile.kind,
+                        incomingDirection: projectile.facingRadians,
                     });
                 } else if (arrived && projectile.kind === 'MISSILE') {
                     events.push({
@@ -428,6 +439,7 @@ export class CombatManager {
         source: BattleUnitModel,
         weaponKind: WeaponKind,
         events: BattleEventModel[],
+        incomingDirection?: number,
     ): void {
         if (!target.alive) {
             return;
@@ -436,7 +448,11 @@ export class CombatManager {
         if (source.loadoutCombat) {
             damage = Math.max(1, rawDamage);
         } else if (target.loadoutCombat) {
-            damage = target.loadoutCombat.mitigateIncomingDamage(rawDamage);
+            damage = target.loadoutCombat.mitigateIncomingDamage(
+                rawDamage,
+                0,
+                incomingDirection,
+            );
         } else {
             damage = Math.max(1, rawDamage - target.armor);
             if (target.milestones.upper >= 3) {

@@ -17,6 +17,14 @@ export const LOADOUT_DIRECTION_ORDER: readonly LoadoutDirection[] =
 export const LOADOUT_SOUTH_RADIANS = -Math.PI / 2;
 export const LOADOUT_BATTLE_FRAME_SIZE = 72;
 export const LOADOUT_DUST_INTERVAL_SECONDS = 0.18;
+export type LoadoutArmorFacing = 'FRONT' | 'SIDE' | 'REAR';
+export const LOADOUT_FACING_ARMOR_SCALE: Readonly<
+    Record<LoadoutArmorFacing, number>
+> = Object.freeze({
+    FRONT: 1.25,
+    SIDE: 1,
+    REAR: 0.85,
+});
 
 const DIRECTION_STEP = Math.PI / 4;
 const NEUTRAL_MILESTONES: LoadoutMilestoneSnapshot = Object.freeze({
@@ -65,6 +73,23 @@ export function loadoutWeaponRotationRadians(aimRadians: number): number {
     return normalizeSigned(aimRadians - LOADOUT_SOUTH_RADIANS);
 }
 
+export function loadoutArmorFacing(
+    bodyFacingRadians: number,
+    incomingDirectionRadians: number,
+): LoadoutArmorFacing {
+    const relative = normalizeSigned(
+        incomingDirectionRadians - bodyFacingRadians,
+    );
+    const absolute = Math.abs(relative);
+    if (absolute >= Math.PI * 3 / 4) {
+        return 'FRONT';
+    }
+    if (absolute <= Math.PI / 4) {
+        return 'REAR';
+    }
+    return 'SIDE';
+}
+
 /**
  * 新两槽位主机甲的战斗状态。
  * 车体只从八方向帧中选帧，炮塔保持独立连续瞄准，节点本身不旋转装甲。
@@ -80,6 +105,7 @@ export class LoadoutCombatModel {
     energy: number;
     shotCount = 0;
     emergencyShieldUsed = false;
+    lastIncomingFacing: LoadoutArmorFacing | null = null;
 
     private dustAccumulator = 0;
     private dustSide = 1;
@@ -160,10 +186,22 @@ export class LoadoutCombatModel {
     mitigateIncomingDamage(
         rawDamage: number,
         attackerPenetration = 0,
+        incomingDirectionRadians?: number,
     ): number {
+        const facing = incomingDirectionRadians === undefined
+            ? 'SIDE'
+            : loadoutArmorFacing(
+                this.bodyFacingRadians,
+                incomingDirectionRadians,
+            );
+        if (incomingDirectionRadians !== undefined) {
+            this.lastIncomingFacing = facing;
+        }
+        const facingArmor = this.armorStats.armorRating
+            * LOADOUT_FACING_ARMOR_SCALE[facing];
         const effectiveArmor = Math.max(
             0,
-            this.armorStats.armorRating - Math.max(0, attackerPenetration),
+            facingArmor - Math.max(0, attackerPenetration),
         );
         const mitigation = effectiveArmor / (effectiveArmor + 100);
         return Math.max(

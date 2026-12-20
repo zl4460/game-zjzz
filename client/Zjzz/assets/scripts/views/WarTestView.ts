@@ -314,6 +314,7 @@ export class WarTestView {
             commanderEnergy: loadout?.energy,
             commanderMaxEnergy: loadout?.maxEnergy,
             commanderEnergyRegen: loadout?.armorStats.energyRegen,
+            commanderIncomingFacing: loadout?.lastIncomingFacing ?? null,
             milestoneCount: milestones,
             milestoneTotal: loadout ? 4 : 12,
         }, deltaSeconds);

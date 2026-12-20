@@ -49,6 +49,7 @@ export interface WarHudStats {
     commanderEnergy?: number;
     commanderMaxEnergy?: number;
     commanderEnergyRegen?: number;
+    commanderIncomingFacing?: 'FRONT' | 'SIDE' | 'REAR' | null;
     milestoneCount?: number;
     milestoneTotal?: number;
 }
@@ -424,12 +425,17 @@ export class WarHUDPrefab extends Component {
             : `${Math.ceil(stats.commanderEnergy)} / `
                 + `${Math.ceil(stats.commanderMaxEnergy ?? 0)}`
                 + ` · 回能 ${(stats.commanderEnergyRegen ?? 0).toFixed(1)}`;
+        const facing = {
+            FRONT: '正面',
+            SIDE: '侧面',
+            REAR: '背面',
+        }[stats.commanderIncomingFacing ?? 'SIDE'];
         return [
             `耐久 ${hp} / ${maxHp}${shield}`,
             `${this.bar(hp, maxHp)}  ${Math.round(hp / maxHp * 100)}%`,
             `能量 ${energy}`,
             `里程碑 ${stats.milestoneCount ?? 0}/${stats.milestoneTotal ?? 4}`
-                + ` · 炮塔独立旋转`,
+                + ` · 最近受击 ${facing}`,
         ].join('\n');
     }
 

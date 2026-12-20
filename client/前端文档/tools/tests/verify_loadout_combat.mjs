@@ -44,6 +44,7 @@ try {
     );
     const {
         LoadoutCombatModel,
+        loadoutArmorFacing,
         quantizeLoadoutDirection,
         loadoutDirectionRadians,
         loadoutWeaponRotationRadians,
@@ -119,6 +120,32 @@ try {
         38.46,
         '基础装甲减伤',
     );
+    const directional = new LoadoutCombatModel(input);
+    directional.setMovementVector(0, 1);
+    assert.equal(directional.direction, 'N');
+    assert.equal(
+        loadoutArmorFacing(Math.PI / 2, -Math.PI / 2),
+        'FRONT',
+    );
+    assert.equal(
+        loadoutArmorFacing(Math.PI / 2, Math.PI),
+        'SIDE',
+    );
+    assert.equal(
+        loadoutArmorFacing(Math.PI / 2, Math.PI / 2),
+        'REAR',
+    );
+    const frontDamage = directional.mitigateIncomingDamage(50, 0, -Math.PI / 2);
+    const sideDamage = directional.mitigateIncomingDamage(50, 0, Math.PI);
+    const rearDamage = directional.mitigateIncomingDamage(50, 0, Math.PI / 2);
+    closeTo(frontDamage, 36.36, '正面受击减伤');
+    closeTo(sideDamage, 38.46, '侧面受击减伤');
+    closeTo(rearDamage, 39.84, '背面受击减伤');
+    assert.ok(
+        rearDamage / frontDamage >= 1.08,
+        '正背面受击差异必须达到可感知阈值',
+    );
+    assert.equal(directional.lastIncomingFacing, 'REAR');
     const levelFiveStats = resolveLoadoutStats(armor, weapon, {
         slotLevels: { armor: 5, weapon: 5 },
         itemSockets: {},
@@ -218,6 +245,37 @@ try {
         ),
         '履带移动必须产生独立尘土事件',
     );
+
+    const directionField = new BattlefieldModel();
+    const directionPlayer = units
+        .createCampaignPlayerArmy({ loadoutCombat: input })[0];
+    directionPlayer.targetId = null;
+    directionPlayer.position = { x: 0, y: 0 };
+    directionPlayer.loadoutCombat.energy = 0;
+    directionPlayer.setMoveFacing(0, 1);
+    const northAttacker = new BattleUnitModel({
+        id: 'E-NORTH',
+        faction: 'ENEMY',
+        role: 'CANNON',
+        displayName: '正面靶机',
+        x: 0,
+        y: 100,
+        maxHp: 100,
+        armor: 0,
+        attack: 50,
+        attackRange: 200,
+        moveSpeed: 0,
+        aggroRange: 200,
+        attackInterval: 10,
+        radius: 5,
+        initialCooldown: 0,
+    });
+    northAttacker.targetId = directionPlayer.id;
+    directionField.units.set(directionPlayer.id, directionPlayer);
+    directionField.units.set(northAttacker.id, northAttacker);
+    new CombatManager().update(directionField, 0.01);
+    closeTo(directionPlayer.hp, 963.64, '战斗管理器必须按来袭方向结算正面护甲');
+    assert.equal(directionPlayer.loadoutCombat.lastIncomingFacing, 'FRONT');
 
     console.log('两槽位战斗模型、独立炮塔、能量、减伤与履带尘土校验通过');
 } finally {
