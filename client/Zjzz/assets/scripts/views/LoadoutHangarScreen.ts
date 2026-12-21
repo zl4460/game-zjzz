@@ -421,7 +421,7 @@ export class LoadoutHangarScreen implements LoadoutHangarView {
         );
         this.setLabel(
             this.previewHint,
-            '装甲八方向 · 武器独立旋转',
+            '装甲与武器八方向',
         );
         this.setLabel(
             this.partsHint,

@@ -23,6 +23,7 @@ const MOVEMENT_TYPES = new Set([
     'BIPED',
 ]);
 const MOUNT_MODES = new Set(['ROTATING', 'FIXED_EIGHT_DIR']);
+const WEAPON_RENDER_MODES = new Set(['ROTATING', 'EIGHT_DIR']);
 const MOUNT_CAPACITIES = new Set(['LIGHT', 'STANDARD', 'HEAVY']);
 const WEAPON_KINDS = new Set([
     'BULLET',
@@ -303,13 +304,101 @@ function validateWeaponVisual(
     validateNormalizedPoint(value.pivot, `${path}.pivot`);
     validatePoint(value.muzzleOffset, `${path}.muzzleOffset`);
     requirePositive(value.displayScale, `${path}.displayScale`);
+    const renderMode = value.renderMode ?? 'ROTATING';
+    if (!WEAPON_RENDER_MODES.has(renderMode)) {
+        throw new Error(`${path}.renderMode 无效`);
+    }
+    let eightDirectionAtlas: string | null = null;
+    let directionFrames: Readonly<
+        Record<LoadoutDirection, string>
+    > | null = null;
+    let directionOrder: readonly LoadoutDirection[] | null = null;
+    let directionMuzzleOffsets: Readonly<
+        Record<LoadoutDirection, LoadoutVisualPoint>
+    > | null = null;
+    if (renderMode === 'EIGHT_DIR') {
+        requireText(
+            value.eightDirectionAtlas,
+            `${path}.eightDirectionAtlas`,
+        );
+        directionFrames = validateDirectionFrames(
+            value.directionFrames,
+            `${path}.directionFrames`,
+        );
+        if (
+            !Array.isArray(value.directionOrder)
+            || value.directionOrder.length !== DIRECTION_ORDER.length
+            || value.directionOrder.some(
+                (direction, index) => direction !== DIRECTION_ORDER[index],
+            )
+        ) {
+            throw new Error(`${path}.directionOrder 必须为固定八方向顺序`);
+        }
+        directionOrder = [...DIRECTION_ORDER];
+        directionMuzzleOffsets = validateDirectionMuzzleOffsets(
+            value.directionMuzzleOffsets,
+            `${path}.directionMuzzleOffsets`,
+        );
+        eightDirectionAtlas = value.eightDirectionAtlas;
+    }
     return {
         assetState: value.assetState,
+        renderMode,
         southSprite: value.southSprite,
+        eightDirectionAtlas,
+        directionFrames,
+        directionOrder,
+        directionMuzzleOffsets,
         frameSize: value.frameSize,
         pivot: { ...value.pivot },
         muzzleOffset: { ...value.muzzleOffset },
         displayScale: value.displayScale,
+    };
+}
+
+function validateDirectionFrames(
+    value: Readonly<Record<LoadoutDirection, string>> | null,
+    path: string,
+): Readonly<Record<LoadoutDirection, string>> {
+    if (!value || typeof value !== 'object') {
+        throw new Error(`${path} 必须是对象`);
+    }
+    for (const direction of DIRECTION_ORDER) {
+        requireText(value[direction], `${path}.${direction}`);
+    }
+    return {
+        S: value.S,
+        SE: value.SE,
+        E: value.E,
+        NE: value.NE,
+        N: value.N,
+        NW: value.NW,
+        W: value.W,
+        SW: value.SW,
+    };
+}
+
+function validateDirectionMuzzleOffsets(
+    value: Readonly<
+        Record<LoadoutDirection, LoadoutVisualPoint>
+    > | null,
+    path: string,
+): Readonly<Record<LoadoutDirection, LoadoutVisualPoint>> {
+    if (!value || typeof value !== 'object') {
+        throw new Error(`${path} 必须是对象`);
+    }
+    for (const direction of DIRECTION_ORDER) {
+        validatePoint(value[direction], `${path}.${direction}`);
+    }
+    return {
+        S: { ...value.S },
+        SE: { ...value.SE },
+        E: { ...value.E },
+        NE: { ...value.NE },
+        N: { ...value.N },
+        NW: { ...value.NW },
+        W: { ...value.W },
+        SW: { ...value.SW },
     };
 }
 

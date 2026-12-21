@@ -1,0 +1,83 @@
+{
+  "source": "Holopix generated 3x3 sheets; crop and scaling only",
+  "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "armors": [
+    {
+      "id": "armor-wheel-dart",
+      "source": "armor-wheel-dart-8dir.jpg",
+      "frameSize": 512,
+      "atlas": "ui/Loadout/Armor/armor-wheel-dart/armor-wheel-dart-8dir",
+      "directionFrames": {
+        "S": "ui/Loadout/Armor/armor-wheel-dart/s",
+        "SE": "ui/Loadout/Armor/armor-wheel-dart/se",
+        "E": "ui/Loadout/Armor/armor-wheel-dart/e",
+        "NE": "ui/Loadout/Armor/armor-wheel-dart/ne",
+        "N": "ui/Loadout/Armor/armor-wheel-dart/n",
+        "NW": "ui/Loadout/Armor/armor-wheel-dart/nw",
+        "W": "ui/Loadout/Armor/armor-wheel-dart/w",
+        "SW": "ui/Loadout/Armor/armor-wheel-dart/sw"
+      }
+    }
+  ],
+  "weapons": [
+    {
+      "id": "weapon-cannon-rail",
+      "source": "weapon-cannon-rail-8dir.png",
+      "frameSize": 512,
+      "atlas": "ui/Loadout/Weapon/weapon-cannon-rail/weapon-cannon-rail-8dir",
+      "directionFrames": {
+        "S": "ui/Loadout/Weapon/weapon-cannon-rail/s",
+        "SE": "ui/Loadout/Weapon/weapon-cannon-rail/se",
+        "E": "ui/Loadout/Weapon/weapon-cannon-rail/e",
+        "NE": "ui/Loadout/Weapon/weapon-cannon-rail/ne",
+        "N": "ui/Loadout/Weapon/weapon-cannon-rail/n",
+        "NW": "ui/Loadout/Weapon/weapon-cannon-rail/nw",
+        "W": "ui/Loadout/Weapon/weapon-cannon-rail/w",
+        "SW": "ui/Loadout/Weapon/weapon-cannon-rail/sw"
+      },
+      "muzzleOffsets": {
+        "S": {
+          "x": 0.0,
+          "y": -182.36
+        },
+        "SE": {
+          "x": 145.92,
+          "y": -116.92
+        },
+        "E": {
+          "x": 203.39,
+          "y": 6.48
+        },
+        "NE": {
+          "x": 147.46,
+          "y": 132.09
+        },
+        "N": {
+          "x": 0.0,
+          "y": 180.4
+        },
+        "NW": {
+          "x": -148.98,
+          "y": 131.83
+        },
+        "W": {
+          "x": -204.41,
+          "y": 6.38
+        },
+        "SW": {
+          "x": -147.89,
+          "y": -116.89
+        }
+      }
+    }
+  ]
+}

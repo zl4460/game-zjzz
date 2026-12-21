@@ -438,6 +438,121 @@ def main() -> None:
         assert (batch_02_preview_root / f"{weapon_id}-pivot-preview.jpg").is_file()
         assert (batch_02_raw_root / raw_name).is_file()
 
+    rail_root = (
+        PROJECT_ROOT
+        / "assets"
+        / "resources"
+        / "ui"
+        / "Loadout"
+        / "Weapon"
+        / "weapon-cannon-rail"
+    )
+    rail_frames: list[np.ndarray] = []
+    for direction in DIRECTIONS:
+        path = rail_root / f"{direction}.png"
+        assert path.is_file(), f"缺少磁轨炮八方向帧：{path}"
+        rgba = np.asarray(Image.open(path).convert("RGBA"))
+        assert rgba.shape == (FRAME_SIZE, FRAME_SIZE, 4)
+        alpha = rgba[:, :, 3]
+        assert alpha.min() == 0 and alpha.max() == 255
+        assert alpha[0, :].max() == 0
+        assert alpha[-1, :].max() == 0
+        assert alpha[:, 0].max() == 0
+        assert alpha[:, -1].max() == 0
+        x0, y0, x1, y1 = bbox(alpha)
+        assert x0 >= 24 and y0 >= 24 and x1 <= 488 and y1 <= 488
+        assert alpha[256, 256] > 0, (
+            f"weapon-cannon-rail/{direction} 圆形底座中心不能为空"
+        )
+        count, _, stats, _ = cv2.connectedComponentsWithStats(
+            (alpha > 24).astype(np.uint8),
+            8,
+        )
+        major = [
+            int(stats[index, cv2.CC_STAT_AREA])
+            for index in range(1, count)
+            if stats[index, cv2.CC_STAT_AREA] >= 24
+        ]
+        assert len(major) == 1, (
+            f"weapon-cannon-rail/{direction} 只能保留一个主体，实际 {major}"
+        )
+        meta = json.loads(
+            path.with_name(path.name + ".meta").read_text("utf-8")
+        )
+        sprite = meta["subMetas"]["f9941"]["userData"]
+        assert sprite["trimType"] == "custom"
+        assert sprite["width"] == 512 and sprite["height"] == 512
+        assert sprite["pivotX"] == 0.5 and sprite["pivotY"] == 0.5
+        rail_frames.append(rgba)
+
+    rail_atlas_path = rail_root / "weapon-cannon-rail-8dir.png"
+    rail_atlas = np.asarray(Image.open(rail_atlas_path).convert("RGBA"))
+    assert rail_atlas.shape[:2] == (ATLAS_SIZE[1], ATLAS_SIZE[0])
+    for index, frame in enumerate(rail_frames):
+        col = index % 4
+        row = index // 4
+        assert np.array_equal(
+            rail_atlas[
+                row * FRAME_SIZE:(row + 1) * FRAME_SIZE,
+                col * FRAME_SIZE:(col + 1) * FRAME_SIZE,
+            ],
+            frame,
+        )
+
+    generated_session = (
+        REPO_ROOT
+        / "client"
+        / "前端文档"
+        / "holopix_sessions"
+        / "loadout_generated_8dir"
+    )
+    assert (
+        generated_session / "raw" / "armor-wheel-dart-8dir.jpg"
+    ).is_file()
+    assert (
+        generated_session / "raw" / "weapon-cannon-rail-8dir.png"
+    ).is_file()
+    assert (
+        generated_session / "previews" / "armor-wheel-dart-8dir-preview.jpg"
+    ).is_file()
+    assert (
+        generated_session / "previews" / "weapon-cannon-rail-8dir-preview.jpg"
+    ).is_file()
+
+    catalog = json.loads(
+        (PROJECT_ROOT / "assets" / "config" / "loadout.p0.json").read_text(
+            "utf-8"
+        )
+    )
+    rail_visual = next(
+        weapon["visual"]
+        for weapon in catalog["weapons"]
+        if weapon["id"] == "weapon-cannon-rail"
+    )
+    assert rail_visual["renderMode"] == "EIGHT_DIR"
+    assert rail_visual["eightDirectionAtlas"].endswith(
+        "/weapon-cannon-rail-8dir"
+    )
+    assert list(rail_visual["directionFrames"].keys()) == [
+        "S",
+        "SE",
+        "E",
+        "NE",
+        "N",
+        "NW",
+        "W",
+        "SW",
+    ]
+    offsets = rail_visual["directionMuzzleOffsets"]
+    assert offsets["S"]["y"] < -150
+    assert offsets["N"]["y"] > 150
+    assert offsets["E"]["x"] > 150
+    assert offsets["W"]["x"] < -150
+    assert offsets["SE"]["x"] > 100 and offsets["SE"]["y"] < -80
+    assert offsets["NE"]["x"] > 100 and offsets["NE"]["y"] > 100
+    assert offsets["NW"]["x"] < -100 and offsets["NW"]["y"] > 100
+    assert offsets["SW"]["x"] < -100 and offsets["SW"]["y"] < -80
+
     manifest = json.loads(
         (batch_02_preview_root.parent / "manifest.json").read_text("utf-8")
     )
@@ -445,7 +560,7 @@ def main() -> None:
     assert manifest["weapons"][0]["source"] == "weapon-laser-helix-south-c6.jpg"
     assert manifest["weapons"][1]["source"] == "weapon-cannon-rail-south-c6.jpg"
     print(
-        "两槽位垂直切片、两批装甲八方向图、武器枢轴与芯片图标校验通过"
+        "两槽位装甲/武器八方向图、旋转武器枢轴与芯片图标校验通过"
     )
 
 

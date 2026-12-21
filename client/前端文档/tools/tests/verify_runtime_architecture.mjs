@@ -17,6 +17,10 @@ const loadoutHangarScreen = read('views/LoadoutHangarScreen.ts');
 const loadoutHangarController = read(
     'controllers/LoadoutHangarController.ts',
 );
+const loadoutCombatModel = read('models/LoadoutCombatModel.ts');
+const battleCommanderPrefab = read(
+    'views/prefabs/BattleCommanderPrefab.ts',
+);
 const selectionStore = read('managers/StageSelectionStore.ts');
 const legacyStage = read('managers/StageManager.ts');
 const legacyBattle = read('managers/BattleManager.ts');
@@ -109,6 +113,16 @@ assert.match(
     loadoutHangarController,
     /compactConflictLabel/,
     '候选卡必须直接显示承载或能量冲突类型',
+);
+assert.match(
+    loadoutCombatModel,
+    /renderMode === 'EIGHT_DIR'/,
+    '战斗模型必须为八方向武器切换方向帧并停止节点旋转',
+);
+assert.match(
+    battleCommanderPrefab,
+    /loadoutWeaponFrames/,
+    '战斗视图必须缓存并应用武器八方向 SpriteFrame',
 );
 
 assert.match(legacyStage, /@deprecated/);

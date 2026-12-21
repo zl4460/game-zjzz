@@ -1,0 +1,47 @@
+{
+  "version": "1.1",
+  "run_id": "20261221T155003Z-8dir-armor",
+  "round": 1,
+  "created_at": "2026-12-21T15:50:03Z",
+  "shot_id": null,
+  "brand_lock_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_generated_8dir/brand-lock.snapshot.md",
+  "brand_lock_sha256": "bccc1b9ab95617fca71828ca4b905df310ada8f16644645d4ebb7bb3017d3da8",
+  "image_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_generated_8dir/raw/armor-wheel-dart-8dir.jpg",
+  "image_sha256": "123ed2c5bd0affd46df00507490e572689e56f9a8f6fd5156367255a195ad599",
+  "prompt_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_generated_8dir/prompts/armor-wheel-dart-8dir.txt",
+  "prompt_sha256": "989d104b96d0090836424e373391f29dd9dccaae3a3f33617e03bf352be8b853",
+  "generator": "holopix",
+  "model_version": "HOLO-A3 · 科幻机甲扁平UI界面模型",
+  "seed": null,
+  "verdict": "ACCEPT",
+  "confidence": "MEDIUM",
+  "working": [
+    "一张图内得到八个独立车体朝向，没有炮塔、炮管、人物或额外武器。",
+    "中央圆形空炮座、四个越野轮、蓝灰磨损金属、青蓝前灯和暗橙尾灯保持统一。",
+    "高俯视正交构图适合战术俯视战斗；没有火焰、烟雾、尾迹和粒子。",
+    "生成后的裁切只按实际朝向重新归类、透明化和统一缩放，没有旋转源图冒充方向。"
+  ],
+  "issues": [
+    {
+      "layer": "Shot Spec",
+      "severity": "minor",
+      "note": "模型格子位置未按提示词罗盘顺序排列，需要根据车头与前后灯实际朝向重新归类。",
+      "fix_type": "post-level",
+      "fix": "按车头、青蓝前灯和暗橙尾灯判定方向并重排为 S/SE/E/NE/N/NW/W/SW；已处理。"
+    },
+    {
+      "layer": "Continuity",
+      "severity": "minor",
+      "note": "少数轮胎外沿贴近生成格边界，局部细纹和轮拱有轻微方向漂移。",
+      "fix_type": "post-level",
+      "fix": "按用户确认的样片容差接受；后续批次提高轮胎边界与对称要求。"
+    },
+    {
+      "layer": "Technical",
+      "severity": "minor",
+      "note": "源图带深色背景和接触阴影，透明化后个别深色胎纹边缘略硬。",
+      "fix_type": "post-level",
+      "fix": "逐格 GrabCut、连通域清理、补洞和统一缩放；已完成。"
+    }
+  ]
+}

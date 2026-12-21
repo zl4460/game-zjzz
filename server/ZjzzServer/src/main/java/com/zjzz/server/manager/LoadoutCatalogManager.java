@@ -252,11 +252,49 @@ public class LoadoutCatalogManager {
             String path
     ) {
         requireAssetState(visual.getAssetState(), path + ".assetState");
+        String renderMode = visual.getRenderMode();
+        if (!"ROTATING".equals(renderMode)
+                && !"EIGHT_DIR".equals(renderMode)) {
+            throw new IllegalStateException(path + ".renderMode 无效");
+        }
         requireText(visual.getSouthSprite(), path + ".southSprite");
         requirePositive(visual.getFrameSize(), path + ".frameSize");
         requireNormalizedPoint(visual.getPivot(), path + ".pivot");
         requirePoint(visual.getMuzzleOffset(), path + ".muzzleOffset");
         requirePositive(visual.getDisplayScale(), path + ".displayScale");
+        if ("EIGHT_DIR".equals(renderMode)) {
+            requireText(
+                    visual.getEightDirectionAtlas(),
+                    path + ".eightDirectionAtlas"
+            );
+            if (!DIRECTION_ORDER.equals(visual.getDirectionOrder())) {
+                throw new IllegalStateException(
+                        path + ".directionOrder 必须为固定八方向顺序"
+                );
+            }
+            if (!visual.getDirectionFrames().keySet()
+                    .containsAll(DIRECTION_ORDER)) {
+                throw new IllegalStateException(
+                        path + ".directionFrames 缺少方向帧"
+                );
+            }
+            if (!visual.getDirectionMuzzleOffsets().keySet()
+                    .containsAll(DIRECTION_ORDER)) {
+                throw new IllegalStateException(
+                        path + ".directionMuzzleOffsets 缺少炮口偏移"
+                );
+            }
+            for (String direction : DIRECTION_ORDER) {
+                requireText(
+                        visual.getDirectionFrames().get(direction),
+                        path + ".directionFrames." + direction
+                );
+                requirePoint(
+                        visual.getDirectionMuzzleOffsets().get(direction),
+                        path + ".directionMuzzleOffsets." + direction
+                );
+            }
+        }
     }
 
     private void requireAssetState(String value, String path) {

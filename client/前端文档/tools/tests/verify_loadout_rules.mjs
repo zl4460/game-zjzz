@@ -87,6 +87,22 @@ try {
     closeTo(weapon.visual.pivot.y, 0.643959, '武器枢轴 Y');
     closeTo(weapon.visual.muzzleOffset.x, 1.63, '炮口偏移 X');
     closeTo(weapon.visual.muzzleOffset.y, -280.98, '炮口偏移 Y');
+    const railWeapon = catalog.findWeapon('weapon-cannon-rail');
+    assert.ok(railWeapon);
+    assert.equal(railWeapon.visual.renderMode, 'EIGHT_DIR');
+    assert.equal(
+        Object.keys(railWeapon.visual.directionFrames).length,
+        8,
+    );
+    assert.equal(
+        Object.keys(railWeapon.visual.directionMuzzleOffsets).length,
+        8,
+    );
+    closeTo(
+        railWeapon.visual.directionMuzzleOffsets.S.y,
+        -182.36,
+        '磁轨炮 S 炮口偏移 Y',
+    );
     const resourcePath = (runtimePath) => path.join(
         projectRoot,
         'assets/resources',
@@ -98,10 +114,18 @@ try {
             item.visual.eightDirectionAtlas,
             ...Object.values(item.visual.directionFrames),
         ]),
-        ...catalog.allWeapons.map((item) => item.visual.southSprite),
+        ...catalog.allWeapons.flatMap((item) => (
+            item.visual.renderMode === 'EIGHT_DIR'
+                ? [
+                    item.visual.southSprite,
+                    item.visual.eightDirectionAtlas,
+                    ...Object.values(item.visual.directionFrames),
+                ]
+                : [item.visual.southSprite]
+        )),
     ];
-    assert.equal(runtimePaths.length, 57);
-    assert.equal(new Set(runtimePaths).size, 52);
+    assert.equal(runtimePaths.length, 66);
+    assert.equal(new Set(runtimePaths).size, 61);
     for (const runtimePath of runtimePaths) {
         assert.ok(runtimePath.startsWith('ui/'), `资源路径应位于 ui/：${runtimePath}`);
         assert.equal(

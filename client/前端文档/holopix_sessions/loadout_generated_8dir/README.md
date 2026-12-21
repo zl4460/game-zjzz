@@ -1,0 +1,20 @@
+# 两槽位装甲与武器独立八方向样片
+
+更新时间：2026-12-21
+
+本会话验证“由 Holopix 一次生成多个方向，再裁切归类”的流程。后续脚本只做
+背景透明化、统一缩放、方向归类、图集拼版和炮口偏移测量，不旋转生成方向。
+
+- 装甲：`HOLO-A3` 生成 `armor-wheel-dart-8dir.jpg`。模型的格子顺序与提示词
+  罗盘位置不一致，按车头、前灯和尾灯实际朝向重新归类。
+- 武器：`G2.5精绘` 生成 `weapon-cannon-rail-8dir.png`。源图自带透明背景，
+  八个方向均为单根前伸炮管，生成后直接按画面方向裁切。
+- 重建命令：
+
+```bash
+python3 client/前端文档/tools/images/build_loadout_holopix_sheets.py
+python3 client/前端文档/tools/tests/verify_loadout_assets.py
+```
+
+装甲底盘按 Holopix 工具用途测试后确认，“八方动画”仅适用于人形角色，不能用于
+载具或武器。本会话只使用普通图片生成。

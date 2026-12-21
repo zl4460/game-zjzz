@@ -113,7 +113,7 @@ export function loadoutArmorFacing(
 
 /**
  * 新两槽位主机甲的战斗状态。
- * 车体只从八方向帧中选帧，炮塔保持独立连续瞄准，节点本身不旋转装甲。
+ * 车体始终按八方向选帧；武器可按资源模式连续旋转或切换八方向帧。
  */
 export class LoadoutCombatModel {
     readonly armorStats: EffectiveArmorStats;
@@ -166,7 +166,14 @@ export class LoadoutCombatModel {
     }
 
     get weaponRotationRadians(): number {
+        if (this.input.weapon.visual.renderMode === 'EIGHT_DIR') {
+            return 0;
+        }
         return loadoutWeaponRotationRadians(this.weaponAimRadians);
+    }
+
+    get weaponDirection(): LoadoutDirection {
+        return quantizeLoadoutDirection(this.weaponAimRadians);
     }
 
     setMovementVector(x: number, y: number): boolean {
@@ -366,11 +373,20 @@ export class LoadoutCombatModel {
         const weaponScale = LOADOUT_BATTLE_FRAME_SIZE
             / weaponVisual.frameSize
             * weaponVisual.displayScale;
-        const rotated = rotateVector(
-            weaponVisual.muzzleOffset.x * weaponScale,
-            weaponVisual.muzzleOffset.y * weaponScale,
-            this.weaponRotationRadians,
-        );
+        const muzzleOffset = weaponVisual.renderMode === 'EIGHT_DIR'
+            ? weaponVisual.directionMuzzleOffsets?.[this.weaponDirection]
+                ?? weaponVisual.muzzleOffset
+            : weaponVisual.muzzleOffset;
+        const rotated = weaponVisual.renderMode === 'EIGHT_DIR'
+            ? {
+                x: muzzleOffset.x * weaponScale,
+                y: muzzleOffset.y * weaponScale,
+            }
+            : rotateVector(
+                muzzleOffset.x * weaponScale,
+                muzzleOffset.y * weaponScale,
+                this.weaponRotationRadians,
+            );
         return {
             x: position.x + turretX + rotated.x,
             y: position.y + turretY + rotated.y,

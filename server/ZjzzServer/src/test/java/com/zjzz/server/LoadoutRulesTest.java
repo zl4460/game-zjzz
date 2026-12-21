@@ -61,6 +61,20 @@ class LoadoutRulesTest {
                 weapon.getVisual().getMuzzleOffset().getY(),
                 0.01
         );
+        ArmorWeaponDefinition rail =
+                catalog.findWeapon("weapon-cannon-rail");
+        assertNotNull(rail);
+        assertEquals("EIGHT_DIR", rail.getVisual().getRenderMode());
+        assertEquals(8, rail.getVisual().getDirectionFrames().size());
+        assertEquals(8, rail.getVisual().getDirectionMuzzleOffsets().size());
+        assertEquals(
+                List.of("S", "SE", "E", "NE", "N", "NW", "W", "SW"),
+                rail.getVisual().getDirectionOrder()
+        );
+        assertTrue(
+                rail.getVisual().getDirectionMuzzleOffsets().get("S")
+                        .getY() < -150
+        );
         assertTrue(LoadoutRules.validateLoadout(
                 armor,
                 weapon,

@@ -69,8 +69,14 @@ try {
     )));
     const armor = catalog.findArmor('armor-track-test');
     const weapon = catalog.findWeapon('weapon-cannon-test');
+    const railWeapon = catalog.findWeapon('weapon-cannon-rail');
     assert.ok(armor);
     assert.ok(weapon);
+    assert.ok(railWeapon);
+    assert.equal(weapon.visual.renderMode, 'ROTATING');
+    assert.equal(railWeapon.visual.renderMode, 'EIGHT_DIR');
+    assert.ok(railWeapon.visual.directionFrames);
+    assert.ok(railWeapon.visual.directionMuzzleOffsets);
     const growth = {
         slotLevels: { armor: 1, weapon: 1 },
         itemSockets: {},
@@ -105,6 +111,28 @@ try {
     const muzzle = combat.muzzlePoint({ x: 0, y: 0 });
     closeTo(muzzle.x, 27.78, 'NE 炮口 X', 0.05);
     closeTo(muzzle.y, 28.10, 'NE 炮口 Y', 0.05);
+
+    const railEffective = resolveLoadoutStats(armor, railWeapon, growth);
+    const railCombat = new LoadoutCombatModel({
+        armor,
+        weapon: railWeapon,
+        effective: railEffective,
+    });
+    assert.equal(railCombat.weaponDirection, 'S');
+    assert.equal(
+        railCombat.weaponRotationRadians,
+        0,
+        '八方向武器节点不得再连续旋转',
+    );
+    const railSouthMuzzle = railCombat.muzzlePoint({ x: 0, y: 0 });
+    closeTo(railSouthMuzzle.x, 0, '磁轨炮 S 炮口 X', 0.02);
+    closeTo(railSouthMuzzle.y, -25.64, '磁轨炮 S 炮口 Y', 0.03);
+    railCombat.aimAt({ x: 0, y: 0 }, { x: 100, y: 100 });
+    assert.equal(railCombat.weaponDirection, 'NE');
+    assert.equal(railCombat.weaponRotationRadians, 0);
+    const railNorthEastMuzzle = railCombat.muzzlePoint({ x: 0, y: 0 });
+    closeTo(railNorthEastMuzzle.x, 20.74, '磁轨炮 NE 炮口 X', 0.03);
+    closeTo(railNorthEastMuzzle.y, 18.58, '磁轨炮 NE 炮口 Y', 0.03);
 
     assert.equal(combat.energy, 100);
     assert.equal(combat.beginShot(), 1);

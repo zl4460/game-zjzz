@@ -22,11 +22,13 @@ import { loadLoadoutSprite } from '../../managers/LoadoutSpriteManager';
 import {
     LOADOUT_BATTLE_FRAME_SIZE,
     LoadoutCombatModel,
+    quantizeLoadoutDirection,
     loadoutWeaponRotationRadians,
 } from '../../models/LoadoutCombatModel';
 import {
     ArmorVisualDefinition,
     LoadoutDirection,
+    LoadoutWeaponRenderMode,
     LoadoutWeaponVisualDefinition,
 } from '../../models/LoadoutModel';
 import { TrimmedSpriteLayout } from './TrimmedSpriteLayout';
@@ -120,7 +122,13 @@ export class BattleCommanderPrefab extends Component {
     private loadoutWeaponNode: Node | null = null;
     private loadoutWeaponSprite: Sprite | null = null;
     private loadoutDirection: LoadoutDirection = 'S';
+    private loadoutWeaponDirection: LoadoutDirection = 'S';
+    private loadoutWeaponRenderMode: LoadoutWeaponRenderMode = 'ROTATING';
     private readonly loadoutArmorFrames = new Map<
+        LoadoutDirection,
+        SpriteFrame
+    >();
+    private readonly loadoutWeaponFrames = new Map<
         LoadoutDirection,
         SpriteFrame
     >();
@@ -220,7 +228,9 @@ export class BattleCommanderPrefab extends Component {
         const armorVisual = model.input.armor.visual;
         const weaponVisual = model.input.weapon.visual;
         this.configureLoadoutNodes(armorVisual, weaponVisual);
+        this.loadoutWeaponRenderMode = weaponVisual.renderMode;
         this.loadoutArmorFrames.clear();
+        this.loadoutWeaponFrames.clear();
         this.loadoutArmorSprite && (this.loadoutArmorSprite.spriteFrame = null);
         this.loadoutWeaponSprite && (this.loadoutWeaponSprite.spriteFrame = null);
         this.setLoadoutState(model.direction, model.weaponAimRadians);
@@ -245,16 +255,44 @@ export class BattleCommanderPrefab extends Component {
                 },
             );
         }
-        loadLoadoutSprite(weaponVisual.southSprite, (frame) => {
-            if (
-                frame
-                && revision === this.loadoutRevision
-                && this.loadoutMode
-                && this.loadoutWeaponSprite
-            ) {
-                this.loadoutWeaponSprite.spriteFrame = frame;
+        if (
+            weaponVisual.renderMode === 'EIGHT_DIR'
+            && weaponVisual.directionFrames
+            && weaponVisual.directionOrder
+        ) {
+            for (const direction of weaponVisual.directionOrder) {
+                loadLoadoutSprite(
+                    weaponVisual.directionFrames[direction],
+                    (frame) => {
+                        if (
+                            !frame
+                            || revision !== this.loadoutRevision
+                            || !this.loadoutMode
+                        ) {
+                            return;
+                        }
+                        this.loadoutWeaponFrames.set(direction, frame);
+                        if (
+                            direction === this.loadoutWeaponDirection
+                            && this.loadoutWeaponSprite
+                        ) {
+                            this.loadoutWeaponSprite.spriteFrame = frame;
+                        }
+                    },
+                );
             }
-        });
+        } else {
+            loadLoadoutSprite(weaponVisual.southSprite, (frame) => {
+                if (
+                    frame
+                    && revision === this.loadoutRevision
+                    && this.loadoutMode
+                    && this.loadoutWeaponSprite
+                ) {
+                    this.loadoutWeaponSprite.spriteFrame = frame;
+                }
+            });
+        }
     }
 
     setLoadoutState(
@@ -269,10 +307,23 @@ export class BattleCommanderPrefab extends Component {
         if (frame && this.loadoutArmorSprite) {
             this.loadoutArmorSprite.spriteFrame = frame;
         }
+        this.loadoutWeaponDirection = quantizeLoadoutDirection(
+            weaponAimRadians,
+        );
         if (this.loadoutWeaponNode) {
-            this.loadoutWeaponNode.angle = loadoutWeaponRotationRadians(
-                weaponAimRadians,
-            ) * 180 / Math.PI;
+            if (this.loadoutWeaponRenderMode === 'EIGHT_DIR') {
+                this.loadoutWeaponNode.angle = 0;
+                const weaponFrame = this.loadoutWeaponFrames.get(
+                    this.loadoutWeaponDirection,
+                );
+                if (weaponFrame && this.loadoutWeaponSprite) {
+                    this.loadoutWeaponSprite.spriteFrame = weaponFrame;
+                }
+            } else {
+                this.loadoutWeaponNode.angle = loadoutWeaponRotationRadians(
+                    weaponAimRadians,
+                ) * 180 / Math.PI;
+            }
         }
     }
 
@@ -382,10 +433,15 @@ export class BattleCommanderPrefab extends Component {
             LOADOUT_BATTLE_FRAME_SIZE,
             LOADOUT_BATTLE_FRAME_SIZE,
         );
-        weaponTransform?.setAnchorPoint(
-            weaponVisual.pivot.x,
-            weaponVisual.pivot.y,
-        );
+        if (weaponVisual.renderMode === 'EIGHT_DIR') {
+            weaponTransform?.setAnchorPoint(0.5, 0.5);
+            this.loadoutWeaponNode.angle = 0;
+        } else {
+            weaponTransform?.setAnchorPoint(
+                weaponVisual.pivot.x,
+                weaponVisual.pivot.y,
+            );
+        }
         const turretX = (
             armorVisual.turretPivot.x - armorVisual.bodyPivot.x
         ) * LOADOUT_BATTLE_FRAME_SIZE;
