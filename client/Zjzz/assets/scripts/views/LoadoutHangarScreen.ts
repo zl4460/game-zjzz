@@ -294,6 +294,7 @@ export class LoadoutHangarScreen implements LoadoutHangarView {
         ]) {
             this.ensureTouchHeight(button, 88, 8);
         }
+        this.moveCandidateNavigationToRow();
 
         this.cacheSlots();
         this.cacheTabs();
@@ -317,6 +318,23 @@ export class LoadoutHangarScreen implements LoadoutHangarView {
             node.position.y + verticalOffset,
             node.position.z,
         );
+    }
+
+    private moveCandidateNavigationToRow(): void {
+        const row = this.root.getChildByPath(
+            'RightPanel/PartsTab/CandidateRow',
+        );
+        if (!row || !this.previousButton || !this.nextButton) {
+            return;
+        }
+        const rowWidth = row.getComponent(UITransform)?.width ?? 420;
+        this.previousButton.setParent(row);
+        this.nextButton.setParent(row);
+        this.previousButton.setPosition(-rowWidth / 2 - 24, 0, 0);
+        this.nextButton.setPosition(rowWidth / 2 + 24, 0, 0);
+        for (const button of [this.previousButton, this.nextButton]) {
+            button.getComponent(UITransform)?.setContentSize(72, 72);
+        }
     }
 
     render(model: LoadoutHangarViewModel): void {
@@ -413,8 +431,8 @@ export class LoadoutHangarScreen implements LoadoutHangarView {
             this.saveButton ? label(this.saveButton, 'Label') : null,
             '返回主城',
         );
-        this.setLabel(this.previousButton ? label(this.previousButton, 'Label') : null, '上一件');
-        this.setLabel(this.nextButton ? label(this.nextButton, 'Label') : null, '下一件');
+        this.setLabel(this.previousButton ? label(this.previousButton, 'Label') : null, '‹');
+        this.setLabel(this.nextButton ? label(this.nextButton, 'Label') : null, '›');
         this.setLabel(this.mainButton ? label(this.mainButton, 'Label') : null, '返回主城');
     }
 
@@ -463,14 +481,24 @@ export class LoadoutHangarScreen implements LoadoutHangarView {
                 `RightPanel/PartsTab/CandidateRow/CandidateCard${index}`,
             );
             if (node) {
+                const cardName = label(node, 'CardName');
+                const cardMeta = label(node, 'CardMeta');
+                const cardStats = label(node, 'CardStats');
+                if (cardStats) {
+                    cardStats.fontSize = 11;
+                    cardStats.lineHeight = 14;
+                }
+                if (cardMeta) {
+                    cardMeta.fontSize = 11;
+                }
                 this.candidateCards.push({
                     node,
                     glow: node.getChildByName('CandidateGlow'),
                     background: sprite(node, 'CardBg'),
                     icon: sprite(node, 'CardIcon'),
-                    name: label(node, 'CardName'),
-                    meta: label(node, 'CardMeta'),
-                    stats: label(node, 'CardStats'),
+                    name: cardName,
+                    meta: cardMeta,
+                    stats: cardStats,
                     lock: node.getChildByName('LockIcon'),
                     slot: node.getChildByName('CardSlot'),
                 });
@@ -642,10 +670,6 @@ export class LoadoutHangarScreen implements LoadoutHangarView {
     }
 
     private renderCandidates(model: LoadoutHangarViewModel): void {
-        this.setLabel(
-            this.candidateLabel,
-            `装备 ${model.candidateIndex + 1}/${Math.max(1, model.candidates.length)}`,
-        );
         const pageStart = Math.max(
             0,
             Math.min(
@@ -656,6 +680,13 @@ export class LoadoutHangarScreen implements LoadoutHangarView {
         const visible = model.candidates.slice(
             pageStart,
             pageStart + this.candidateCards.length,
+        );
+        const total = Math.max(1, model.candidates.length);
+        this.setLabel(
+            this.candidateLabel,
+            `装备 ${model.candidateIndex + 1}/${total}`
+                + ` · 显示 ${pageStart + 1}-`
+                + `${pageStart + Math.max(1, visible.length)}/${total}`,
         );
         const spacing = visible.length >= 3 ? 136 : 142;
         const startX = -((visible.length - 1) * spacing) / 2;

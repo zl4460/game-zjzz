@@ -1,9 +1,14 @@
 import {
     _decorator,
+    BlockInputEvents,
+    Color,
     Component,
+    Graphics,
+    HorizontalTextAlignment,
     Label,
     Node,
     UITransform,
+    VerticalTextAlignment,
     view,
 } from 'cc';
 import { BattleResultModel } from '../../models/BattleResultModel';
@@ -20,6 +25,14 @@ export interface WarHudActions {
     reset(): void;
     openHangar(): void;
     openMain(): void;
+}
+
+function clamp01(value: number): number {
+    return Math.max(0, Math.min(1, value));
+}
+
+function childLabel(node: Node, name: string): Label | null {
+    return node.getChildByName(name)?.getComponent(Label) ?? null;
 }
 
 export interface WarHudStats {
@@ -135,6 +148,16 @@ export class WarHUDPrefab extends Component {
     private lastStatus = '';
     private lastResult = '';
     private telemetryMode = false;
+    private telemetryBars: Node | null = null;
+    private telemetryHpBar: Graphics | null = null;
+    private telemetryEnergyBar: Graphics | null = null;
+    private lastMilestoneCount = -1;
+    private milestoneFlashSeconds = 0;
+    private pauseMenu: Node | null = null;
+    private pauseContinueLabel: Label | null = null;
+    private pauseMainLabel: Label | null = null;
+    private pauseHangarLabel: Label | null = null;
+    private pauseConfirmTarget: 'Main' | 'Hangar' | null = null;
 
     lateUpdate(): void {
         if (Math.abs(view.getVisibleSize().width - this.laidOutWidth) > 0.5) {
@@ -151,6 +174,7 @@ export class WarHUDPrefab extends Component {
         this.bindPressFeedback(this.mainButton);
         this.bindPressFeedback(this.manualButton);
         this.bindPressFeedback(this.formationButton);
+        this.createPauseMenu(actions);
         this.pauseButton?.on(Node.EventType.TOUCH_END, actions.togglePause);
         this.speedButton?.on(Node.EventType.TOUCH_END, actions.toggleSpeed);
         this.resetButton?.on(Node.EventType.TOUCH_END, actions.reset);
@@ -161,6 +185,190 @@ export class WarHUDPrefab extends Component {
             Node.EventType.TOUCH_END,
             actions.cycleFormation,
         );
+    }
+
+    private createPauseMenu(actions: WarHudActions): void {
+        if (this.pauseMenu) {
+            return;
+        }
+        const menu = new Node('PauseMenu');
+        menu.layer = this.node.layer;
+        menu.parent = this.node;
+        menu.setPosition(0, 0, 0);
+        menu.addComponent(UITransform).setContentSize(1334, 750);
+        menu.addComponent(BlockInputEvents);
+        const graphics = menu.addComponent(Graphics);
+        graphics.fillColor = new Color(3, 9, 14, 185);
+        graphics.rect(-667, -375, 1334, 750);
+        graphics.fill();
+        graphics.fillColor = new Color(12, 31, 44, 250);
+        graphics.rect(-270, -205, 540, 410);
+        graphics.fill();
+        graphics.lineWidth = 2;
+        graphics.strokeColor = new Color(104, 196, 225, 230);
+        graphics.rect(-270, -205, 540, 410);
+        graphics.stroke();
+
+        this.createPauseLabel(
+            menu,
+            '暂停',
+            30,
+            new Color(236, 247, 252, 255),
+            146,
+        );
+        this.createPauseLabel(
+            menu,
+            '本局不会自动结算',
+            16,
+            new Color(151, 190, 207, 255),
+            105,
+        );
+
+        const continueButton = this.createPauseButton(
+            menu,
+            '继续战斗',
+            40,
+            true,
+        );
+        this.pauseContinueLabel = childLabel(continueButton, 'Label');
+        this.bindPressFeedback(continueButton);
+        continueButton.on(Node.EventType.TOUCH_END, () => {
+            this.resetPauseConfirm();
+            actions.togglePause();
+        });
+
+        const mainButton = this.createPauseButton(
+            menu,
+            '返回主城',
+            -42,
+            false,
+        );
+        this.pauseMainLabel = childLabel(mainButton, 'Label');
+        this.bindPressFeedback(mainButton);
+        mainButton.on(Node.EventType.TOUCH_END, () => {
+            this.handlePauseExit(
+                'Main',
+                actions,
+            );
+        });
+
+        const hangarButton = this.createPauseButton(
+            menu,
+            '返回机库',
+            -124,
+            false,
+        );
+        this.pauseHangarLabel = childLabel(hangarButton, 'Label');
+        this.bindPressFeedback(hangarButton);
+        hangarButton.on(Node.EventType.TOUCH_END, () => {
+            this.handlePauseExit(
+                'Hangar',
+                actions,
+            );
+        });
+
+        menu.active = false;
+        menu.setSiblingIndex(this.node.children.length - 1);
+        this.pauseMenu = menu;
+    }
+
+    private createPauseLabel(
+        parent: Node,
+        text: string,
+        fontSize: number,
+        color: Color,
+        y: number,
+    ): Label {
+        const node = new Node(`PauseLabel:${text}`);
+        node.layer = parent.layer;
+        node.parent = parent;
+        node.setPosition(0, y, 0);
+        node.addComponent(UITransform).setContentSize(480, 42);
+        const result = node.addComponent(Label);
+        result.string = text;
+        result.fontSize = fontSize;
+        result.lineHeight = fontSize + 6;
+        result.color = color;
+        result.horizontalAlign = HorizontalTextAlignment.CENTER;
+        result.verticalAlign = VerticalTextAlignment.CENTER;
+        return result;
+    }
+
+    private createPauseButton(
+        parent: Node,
+        text: string,
+        y: number,
+        primary: boolean,
+    ): Node {
+        const node = new Node(`PauseButton:${text}`);
+        node.layer = parent.layer;
+        node.parent = parent;
+        node.setPosition(0, y, 0);
+        node.addComponent(UITransform).setContentSize(320, 64);
+        const graphics = node.addComponent(Graphics);
+        graphics.fillColor = primary
+            ? new Color(205, 126, 54, 255)
+            : new Color(25, 57, 75, 255);
+        graphics.rect(-160, -32, 320, 64);
+        graphics.fill();
+        graphics.lineWidth = 2;
+        graphics.strokeColor = primary
+            ? new Color(255, 208, 128, 255)
+            : new Color(102, 177, 205, 255);
+        graphics.rect(-160, -32, 320, 64);
+        graphics.stroke();
+
+        const labelNode = new Node('Label');
+        labelNode.layer = node.layer;
+        labelNode.parent = node;
+        labelNode.setPosition(0, 0, 0);
+        labelNode.addComponent(UITransform).setContentSize(286, 42);
+        const result = labelNode.addComponent(Label);
+        result.string = text;
+        result.fontSize = 20;
+        result.lineHeight = 28;
+        result.color = primary
+            ? new Color(34, 22, 12, 255)
+            : new Color(229, 243, 249, 255);
+        result.horizontalAlign = HorizontalTextAlignment.CENTER;
+        result.verticalAlign = VerticalTextAlignment.CENTER;
+        return node;
+    }
+
+    private handlePauseExit(
+        target: 'Main' | 'Hangar',
+        actions: WarHudActions,
+    ): void {
+        const confirmed = this.pauseConfirmTarget === target;
+        if (!confirmed) {
+            this.pauseConfirmTarget = target;
+            this.setPauseExitLabels();
+        } else {
+            this.resetPauseConfirm();
+        }
+        if (target === 'Main') {
+            actions.openMain();
+        } else {
+            actions.openHangar();
+        }
+    }
+
+    private setPauseExitLabels(): void {
+        if (this.pauseMainLabel) {
+            this.pauseMainLabel.string = this.pauseConfirmTarget === 'Main'
+                ? '再次点击确认返回主城'
+                : '返回主城';
+        }
+        if (this.pauseHangarLabel) {
+            this.pauseHangarLabel.string = this.pauseConfirmTarget === 'Hangar'
+                ? '再次点击确认返回机库'
+                : '返回机库';
+        }
+    }
+
+    private resetPauseConfirm(): void {
+        this.pauseConfirmTarget = null;
+        this.setPauseExitLabels();
     }
 
     private layoutForViewport(): void {
@@ -340,10 +548,16 @@ export class WarHUDPrefab extends Component {
             this.formationButton.active = stats.mode !== 'MISSION';
         }
         if (this.hangarButton) {
-            this.hangarButton.active = stats.paused;
+            this.hangarButton.active = false;
         }
         if (this.mainButton) {
-            this.mainButton.active = stats.paused;
+            this.mainButton.active = false;
+        }
+        if (this.pauseMenu) {
+            this.pauseMenu.active = stats.paused;
+        }
+        if (!stats.paused && this.pauseConfirmTarget) {
+            this.resetPauseConfirm();
         }
         const showTelemetry = stats.mode !== 'STRESS'
             && stats.commanderHp !== undefined;
@@ -352,19 +566,42 @@ export class WarHUDPrefab extends Component {
             const debugPanel = this.node.getChildByName('DebugPanel');
             debugPanel?.getComponent(UITransform)?.setContentSize(
                 showTelemetry ? 380 : 228,
-                104,
+                showTelemetry ? 128 : 104,
             );
             this.debugLabel?.node.getComponent(UITransform)?.setContentSize(
                 showTelemetry ? 350 : 200,
-                84,
+                showTelemetry ? 68 : 84,
+            );
+            this.debugLabel?.node.setPosition(
+                0,
+                showTelemetry ? 22 : -4,
+                0,
             );
             if (this.debugLabel) {
                 this.debugLabel.fontSize = showTelemetry ? 14 : 11;
                 this.debugLabel.lineHeight = showTelemetry ? 19 : 14;
             }
+            this.configureTelemetryBars(showTelemetry);
             this.lastDebug = '';
             this.laidOutWidth = 0;
             this.layoutForViewport();
+        }
+        const milestoneCount = stats.milestoneCount ?? 0;
+        if (
+            this.lastMilestoneCount >= 0
+            && milestoneCount > this.lastMilestoneCount
+        ) {
+            this.milestoneFlashSeconds = 1.2;
+        }
+        this.lastMilestoneCount = milestoneCount;
+        this.milestoneFlashSeconds = Math.max(
+            0,
+            this.milestoneFlashSeconds - deltaSeconds,
+        );
+        if (this.debugLabel) {
+            this.debugLabel.color = this.milestoneFlashSeconds > 0
+                ? new Color(255, 220, 120, 255)
+                : new Color(206, 228, 239, 255);
         }
         this.debugRefreshElapsed += deltaSeconds;
         if (this.debugRefreshElapsed >= 0.25) {
@@ -380,6 +617,9 @@ export class WarHUDPrefab extends Component {
             if (debug !== this.lastDebug) {
                 this.lastDebug = debug;
                 this.setLabel(this.debugLabel, debug);
+            }
+            if (showTelemetry) {
+                this.updateTelemetryBars(stats);
             }
         }
         const pause = stats.paused ? '继续' : '暂停';
@@ -421,6 +661,90 @@ export class WarHUDPrefab extends Component {
         }
     }
 
+    private configureTelemetryBars(showTelemetry: boolean): void {
+        if (!this.telemetryBars) {
+            const debugPanel = this.node.getChildByName('DebugPanel');
+            if (!debugPanel) {
+                return;
+            }
+            const root = new Node('TelemetryBars');
+            root.layer = debugPanel.layer;
+            root.parent = debugPanel;
+            root.setPosition(0, 0, 0);
+            root.addComponent(UITransform).setContentSize(340, 64);
+            this.telemetryBars = root;
+            this.telemetryHpBar = this.createTelemetryBar(root, 'HpBar', -24);
+            this.telemetryEnergyBar = this.createTelemetryBar(
+                root,
+                'EnergyBar',
+                -48,
+            );
+        }
+        this.telemetryBars.active = showTelemetry;
+    }
+
+    private createTelemetryBar(
+        parent: Node,
+        name: string,
+        y: number,
+    ): Graphics {
+        const node = new Node(name);
+        node.layer = parent.layer;
+        node.parent = parent;
+        node.setPosition(0, y, 0);
+        node.addComponent(UITransform).setContentSize(340, 10);
+        return node.addComponent(Graphics);
+    }
+
+    private updateTelemetryBars(stats: WarHudStats): void {
+        const hpRatio = clamp01(
+            (stats.commanderHp ?? 0)
+                / Math.max(1, stats.commanderMaxHp ?? 1),
+        );
+        const energyRatio = stats.commanderEnergy === undefined
+            ? 0
+            : clamp01(
+                stats.commanderEnergy
+                    / Math.max(1, stats.commanderMaxEnergy ?? 1),
+            );
+        this.drawTelemetryBar(
+            this.telemetryHpBar,
+            hpRatio,
+            hpRatio <= 0.35
+                ? new Color(239, 116, 82, 255)
+                : new Color(103, 224, 153, 255),
+        );
+        this.drawTelemetryBar(
+            this.telemetryEnergyBar,
+            energyRatio,
+            energyRatio <= 0.15
+                ? new Color(247, 170, 78, 255)
+                : new Color(93, 207, 242, 255),
+        );
+    }
+
+    private drawTelemetryBar(
+        graphics: Graphics | null,
+        ratio: number,
+        fillColor: Color,
+    ): void {
+        if (!graphics) {
+            return;
+        }
+        graphics.clear();
+        graphics.fillColor = new Color(5, 15, 22, 235);
+        graphics.rect(-170, -5, 340, 10);
+        graphics.fill();
+        graphics.fillColor = fillColor;
+        const width = Math.max(2, 340 * clamp01(ratio));
+        graphics.rect(-170, -5, width, 10);
+        graphics.fill();
+        graphics.lineWidth = 1;
+        graphics.strokeColor = new Color(111, 166, 187, 180);
+        graphics.rect(-170, -5, 340, 10);
+        graphics.stroke();
+    }
+
     private commanderTelemetry(stats: WarHudStats): string {
         const hp = Math.ceil(stats.commanderHp ?? 0);
         const maxHp = Math.max(1, stats.commanderMaxHp ?? 1);
@@ -439,23 +763,10 @@ export class WarHUDPrefab extends Component {
         }[stats.commanderIncomingFacing ?? 'SIDE'];
         return [
             `耐久 ${hp} / ${maxHp}${shield}`,
-            `${this.bar(hp, maxHp)}  ${Math.round(hp / maxHp * 100)}%`,
             `能量 ${energy}`,
             `里程碑 ${stats.milestoneCount ?? 0}/${stats.milestoneTotal ?? 4}`
                 + ` · 最近受击 ${facing}`,
         ].join('\n');
-    }
-
-    private bar(value: number, maximum: number): string {
-        const filled = Math.max(
-            0,
-            Math.min(10, Math.round(value / Math.max(1, maximum) * 10)),
-        );
-        let result = '';
-        for (let index = 0; index < 10; index += 1) {
-            result += index < filled ? '█' : '░';
-        }
-        return result;
     }
 
     setResult(result: BattleResultModel | null): void {

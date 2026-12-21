@@ -49,6 +49,11 @@ const SLOT_LABELS: Readonly<Record<EquipmentSlot, string>> = Object.freeze({
 });
 const SLOT_ORDER: readonly EquipmentSlot[] = ['armor', 'weapon'];
 const CHIP_PAGE_SIZE = 4;
+const MOUNT_LABELS: Readonly<Record<string, string>> = Object.freeze({
+    LIGHT: '轻型座',
+    STANDARD: '标准座',
+    HEAVY: '重型座',
+});
 
 const ARMOR_MILESTONES: readonly {
     level: 3 | 5;
@@ -607,7 +612,7 @@ export class LoadoutHangarController {
                     ? '未解锁'
                     : evaluation.errors.length === 0
                         ? '可替换'
-                        : '装配冲突',
+                        : compactConflictLabel(evaluation.errors),
         };
     }
 
@@ -790,12 +795,14 @@ export class LoadoutHangarController {
     ): string {
         if (slot === 'armor') {
             const armor = item as ArmorEquipmentDefinition;
-            return `耐久 ${armor.base.maxHp} · 装甲 ${armor.base.armorRating}`
-                + ` · 速度 ${armor.base.moveSpeed}`;
+            return `耐久 ${armor.base.maxHp} · 装甲 ${armor.base.armorRating}\n`
+                + `速度 ${armor.base.moveSpeed} · `
+                + `${MOUNT_LABELS[armor.mountCapacity] ?? armor.mountCapacity}`;
         }
         const weapon = item as LoadoutWeaponDefinition;
-        return `伤害 ${weapon.base.damage} · 间隔 ${weapon.base.attackInterval}s`
-            + ` · 射程 ${weapon.base.attackRange}`;
+        return `伤害 ${weapon.base.damage} · 间隔 ${weapon.base.attackInterval}s\n`
+            + `射程 ${weapon.base.attackRange} · `
+            + `耗能 ${weapon.base.energyCostPerShot}`;
     }
 }
 
@@ -809,6 +816,16 @@ function remoteErrorMessage(error: unknown): string {
         return error.message;
     }
     return '服务端同步失败，请稍后重试';
+}
+
+function compactConflictLabel(errors: readonly string[]): string {
+    if (errors.some((message) => message.includes('炮塔座'))) {
+        return '承载不足';
+    }
+    if (errors.some((message) => message.includes('能量上限'))) {
+        return '能量不足';
+    }
+    return '装配冲突';
 }
 
 function effectiveStatsLines(effective: LoadoutEffectiveStats): string[] {

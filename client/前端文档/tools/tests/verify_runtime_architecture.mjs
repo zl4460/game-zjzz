@@ -14,6 +14,9 @@ const stageAssets = read('managers/StageAssetManager.ts');
 const controller = read('controllers/WarTestController.ts');
 const warHud = read('views/prefabs/WarHUDPrefab.ts');
 const loadoutHangarScreen = read('views/LoadoutHangarScreen.ts');
+const loadoutHangarController = read(
+    'controllers/LoadoutHangarController.ts',
+);
 const selectionStore = read('managers/StageSelectionStore.ts');
 const legacyStage = read('managers/StageManager.ts');
 const legacyBattle = read('managers/BattleManager.ts');
@@ -74,8 +77,18 @@ assert.match(
 );
 assert.match(
     warHud,
-    /hangarButton\.active = stats\.paused/,
-    '主城和机库离场入口只能在暂停态出现',
+    /createPauseMenu/,
+    '暂停必须显示正式操作面板',
+);
+assert.match(
+    warHud,
+    /再次点击确认返回主城/,
+    '暂停面板离场必须保留二次确认',
+);
+assert.match(
+    warHud,
+    /drawTelemetryBar/,
+    '战斗耐久与能量必须使用真实状态条',
 );
 assert.match(
     warHud,
@@ -86,6 +99,16 @@ assert.match(
     loadoutHangarScreen,
     /ensureTouchHeight\([\s\S]*?88/,
     '机库底部核心动作必须有 88 高的触控区',
+);
+assert.match(
+    loadoutHangarScreen,
+    /moveCandidateNavigationToRow/,
+    '候选翻页必须移动到候选卡片区两侧',
+);
+assert.match(
+    loadoutHangarController,
+    /compactConflictLabel/,
+    '候选卡必须直接显示承载或能量冲突类型',
 );
 
 assert.match(legacyStage, /@deprecated/);
