@@ -790,13 +790,16 @@ export class BattleAiManager {
                 if (unit.actionLocked && other.actionLocked) {
                     continue;
                 }
-                if (unit.isStructure && other.isStructure) {
+                // 碰撞分离不得改写主机甲位置；玩家输入和自动推进仍可正常移动它。
+                const unitImmovable = unit.isStructure || unit.isCommander;
+                const otherImmovable = other.isStructure || other.isCommander;
+                if (unitImmovable && otherImmovable) {
                     continue;
                 }
-                if (unit.isStructure) {
+                if (unitImmovable) {
                     other.position.x += nx * overlap;
                     other.position.y += ny * overlap;
-                } else if (other.isStructure) {
+                } else if (otherImmovable) {
                     unit.position.x -= nx * overlap;
                     unit.position.y -= ny * overlap;
                 } else if (unit.actionLocked) {

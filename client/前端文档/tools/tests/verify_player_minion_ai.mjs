@@ -181,6 +181,23 @@ try {
         assert.equal(minion.state, 'ATTACK');
     }
 
+    {
+        const { field, commander, minion, ai } = scene();
+        commander.position = { x: 0, y: 0 };
+        minion.position = { x: 0, y: 5 };
+        const before = { ...commander.position };
+        ai.update(field, 1 / 15, 'P-COMMANDER');
+        assert.deepEqual(
+            commander.position,
+            before,
+            '小兵与主机甲重叠时只能移开小兵，不能推动主机甲',
+        );
+        assert.ok(
+            minion.position.y > 5,
+            '重叠分离必须把玩家小兵推向远离主机甲的一侧',
+        );
+    }
+
     console.log('玩家小兵 400 跟随 / 800 警戒 / 脱战归队逻辑校验通过');
 } finally {
     rmSync(output, { recursive: true, force: true });

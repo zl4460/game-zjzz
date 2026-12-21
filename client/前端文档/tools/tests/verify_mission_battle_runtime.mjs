@@ -79,6 +79,25 @@ try {
     checkpoint.update(1.0);
     assert.equal(checkpoint.result?.winner, 'PLAYER');
 
+    const controlMission = MissionStageManager.create(
+        checkpointConfig,
+        checkpointRuntime,
+    );
+    const controlBattle = new MissionBattleManager(controlMission);
+    const controlCommander = controlBattle.battlefield.units.get('P-COMMANDER');
+    assert.ok(controlCommander);
+    const beforeControl = { ...controlCommander.position };
+    controlBattle.update(
+        0.25,
+        { moveX: 1, moveY: 0, fireHeld: false },
+        true,
+    );
+    assert.ok(
+        controlCommander.position.x > beforeControl.x + 1,
+        '碰撞分离修复不得冻结玩家对主机甲的正常移动控制',
+    );
+    assert.equal(controlCommander.state, 'MOVE');
+
     const leashMission = MissionStageManager.create(
         checkpointConfig,
         checkpointRuntime,
