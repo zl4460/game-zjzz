@@ -149,7 +149,10 @@ export class CombatManager {
                         7,
                     );
                 }
-                if (weapon.definition.kind === 'LASER') {
+                if (
+                    weapon.definition.kind === 'LASER'
+                    && !unit.loadoutCombat
+                ) {
                     unit.actionLockSeconds = Math.max(
                         unit.actionLockSeconds,
                         weapon.definition.maxAge,

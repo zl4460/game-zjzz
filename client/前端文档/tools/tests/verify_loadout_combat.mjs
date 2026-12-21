@@ -228,6 +228,60 @@ try {
     assert.equal(field.projectiles.length, 0, '能量不足时不能发射');
     closeTo(commander.weapons[0].cooldown, 0, '能量不足时不进入冷却');
 
+    const laserWeapon = catalog.findWeapon('weapon-laser-helix');
+    assert.ok(laserWeapon, '第二批必须提供棱镜激光炮');
+    const laserEffective = resolveLoadoutStats(armor, laserWeapon, growth);
+    const laserInput = {
+        armor,
+        weapon: laserWeapon,
+        effective: laserEffective,
+    };
+    const laserCommander = units
+        .createCampaignPlayerArmy({ loadoutCombat: laserInput })[0];
+    const laserTarget = new BattleUnitModel({
+        id: 'E-LASER-TARGET',
+        faction: 'ENEMY',
+        role: 'BOSS',
+        displayName: '激光靶机',
+        x: Math.max(40, laserEffective.weapon.attackRange - 20),
+        y: 0,
+        maxHp: 12000,
+        armor: 32,
+        attack: 1,
+        attackRange: 1,
+        moveSpeed: 0,
+        aggroRange: 0,
+        attackInterval: 10,
+        radius: 24,
+        initialCooldown: 999,
+    });
+    const laserField = new BattlefieldModel();
+    laserCommander.position = { x: 0, y: 0 };
+    laserCommander.targetId = laserTarget.id;
+    laserCommander.weapons[0].cooldown = 0;
+    laserField.units.set(laserCommander.id, laserCommander);
+    laserField.units.set(laserTarget.id, laserTarget);
+    const laserCombat = new CombatManager();
+    laserCombat.update(laserField, 0.01);
+    closeTo(
+        laserCommander.weapons[0].cooldown,
+        0.28,
+        '两槽位激光必须按 attackInterval 射击',
+    );
+    closeTo(
+        laserCommander.actionLockSeconds,
+        0,
+        '两槽位激光不得套用旧版长光束动作锁',
+    );
+    for (let index = 0; index < 600; index += 1) {
+        laserCombat.update(laserField, 1 / 15);
+    }
+    assert.ok(
+        laserCommander.loadoutCombat.telemetrySnapshot()
+            .energyBlockedSeconds > 0,
+        '棱镜激光连续射击必须形成真实空能等待',
+    );
+
     const dustField = new BattlefieldModel();
     const dustUnit = units.createCampaignPlayerArmy({ loadoutCombat: input })[0];
     dustUnit.loadoutCombat.energy = 0;
