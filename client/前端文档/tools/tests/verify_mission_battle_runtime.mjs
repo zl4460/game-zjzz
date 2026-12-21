@@ -39,6 +39,9 @@ try {
     const { MissionStageManager } = require(
         path.join(output, 'managers/MissionStageManager.js'),
     );
+    const { resolveLoadoutStats } = require(
+        path.join(output, 'managers/LoadoutRules.js'),
+    );
     const load = (name) => JSON.parse(readFileSync(
         path.join(missionRoot, name),
         'utf8',
@@ -54,6 +57,24 @@ try {
     const checkpointConfig = load('chapter-1-01-highway-checkpoint.json');
     const relayConfig = load('chapter-1-02-wasteland-relay.json');
     const checkpointRuntime = runtimeFor(checkpointConfig);
+    const loadoutCatalog = JSON.parse(readFileSync(
+        path.join(projectRoot, 'assets/config/loadout.p0.json'),
+        'utf8',
+    ));
+    const controlArmor = loadoutCatalog.armors.find(
+        (item) => item.id === 'armor-track-test',
+    );
+    const controlWeapon = loadoutCatalog.weapons.find(
+        (item) => item.id === 'weapon-cannon-test',
+    );
+    const controlEffective = resolveLoadoutStats(
+        controlArmor,
+        controlWeapon,
+        {
+            slotLevels: { armor: 1, weapon: 1 },
+            itemSockets: {},
+        },
+    );
 
     const checkpointMission = MissionStageManager.create(
         checkpointConfig,
@@ -83,7 +104,13 @@ try {
         checkpointConfig,
         checkpointRuntime,
     );
-    const controlBattle = new MissionBattleManager(controlMission);
+    const controlBattle = new MissionBattleManager(controlMission, {
+        loadoutCombat: {
+            armor: controlArmor,
+            weapon: controlWeapon,
+            effective: controlEffective,
+        },
+    });
     const controlCommander = controlBattle.battlefield.units.get('P-COMMANDER');
     assert.ok(controlCommander);
     const beforeControl = { ...controlCommander.position };
@@ -97,6 +124,66 @@ try {
         '碰撞分离修复不得冻结玩家对主机甲的正常移动控制',
     );
     assert.equal(controlCommander.state, 'MOVE');
+
+    const autoTarget = [...controlBattle.battlefield.units.values()].find(
+        (unit) => unit.faction === 'ENEMY'
+            && unit.alive
+            && !unit.isStructure,
+    );
+    assert.ok(autoTarget);
+    for (const unit of controlBattle.battlefield.units.values()) {
+        if (unit.faction === 'ENEMY') {
+            unit.position.x = controlCommander.position.x + 5000;
+            unit.position.y = controlCommander.position.y;
+        }
+    }
+    autoTarget.position = {
+        x: controlCommander.position.x + 40,
+        y: controlCommander.position.y,
+    };
+    controlBattle.update(
+        0.1,
+        { moveX: 0, moveY: 0, fireHeld: false },
+        true,
+    );
+    assert.equal(
+        controlCommander.targetId,
+        autoTarget.id,
+        '手动移动模式下主机甲也必须自动索敌攻击',
+    );
+    assert.equal(controlCommander.state, 'ATTACK');
+    assert.equal(controlCommander.loadoutCombat.weaponAttackActive, true);
+    assert.equal(controlCommander.loadoutCombat.weaponDirection, 'E');
+
+    autoTarget.hp = 0;
+    autoTarget.state = 'DEAD';
+    controlBattle.update(
+        0.25,
+        { moveX: 0, moveY: 1, fireHeld: false },
+        true,
+    );
+    assert.equal(
+        controlCommander.loadoutCombat.weaponAttackActive,
+        true,
+        '目标死亡后的 500ms 宽限期内仍保持攻击瞄准',
+    );
+    assert.equal(controlCommander.loadoutCombat.direction, 'N');
+    assert.equal(
+        controlCommander.loadoutCombat.weaponDirection,
+        'E',
+        '攻击宽限期内车体转向时武器继续保持在原瞄准方向',
+    );
+    controlBattle.update(
+        0.3,
+        { moveX: 0, moveY: 0, fireHeld: false },
+        true,
+    );
+    assert.equal(controlCommander.loadoutCombat.weaponAttackActive, false);
+    assert.equal(
+        controlCommander.loadoutCombat.weaponDirection,
+        'N',
+        '500ms 后仍无敌人时武器必须与车体方向一致',
+    );
 
     const leashMission = MissionStageManager.create(
         checkpointConfig,

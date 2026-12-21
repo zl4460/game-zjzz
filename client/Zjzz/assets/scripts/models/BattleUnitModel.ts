@@ -180,8 +180,11 @@ export class BattleUnitModel {
         return this.weapons.filter((weapon) => weapon.definition.kind === kind);
     }
 
-    tickWeapons(deltaSeconds: number): void {
-        this.loadoutCombat?.tick(deltaSeconds);
+    tickWeapons(
+        deltaSeconds: number,
+        weaponHasTarget = false,
+    ): void {
+        this.loadoutCombat?.tick(deltaSeconds, weaponHasTarget);
         for (const weapon of this.weapons) {
             weapon.tick(deltaSeconds);
         }

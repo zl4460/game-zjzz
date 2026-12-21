@@ -21,6 +21,7 @@ const loadoutCombatModel = read('models/LoadoutCombatModel.ts');
 const battleCommanderPrefab = read(
     'views/prefabs/BattleCommanderPrefab.ts',
 );
+const missionBattleManager = read('managers/MissionBattleManager.ts');
 const selectionStore = read('managers/StageSelectionStore.ts');
 const legacyStage = read('managers/StageManager.ts');
 const legacyBattle = read('managers/BattleManager.ts');
@@ -123,6 +124,16 @@ assert.match(
     battleCommanderPrefab,
     /loadoutWeaponFrames/,
     '战斗视图必须缓存并应用武器八方向 SpriteFrame',
+);
+assert.match(
+    loadoutCombatModel,
+    /LOADOUT_WEAPON_ATTACK_RELEASE_SECONDS = 0\.5/,
+    '无目标退出攻击状态必须保留 500ms 宽限期',
+);
+assert.doesNotMatch(
+    missionBattleManager,
+    /if \(!input\.fireHeld\)/,
+    '手动移动模式的主机甲攻击不得依赖开火键',
 );
 
 assert.match(legacyStage, /@deprecated/);

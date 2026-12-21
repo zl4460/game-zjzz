@@ -70,11 +70,14 @@ try {
     const armor = catalog.findArmor('armor-track-test');
     const weapon = catalog.findWeapon('weapon-cannon-test');
     const railWeapon = catalog.findWeapon('weapon-cannon-rail');
+    const flameWeapon = catalog.findWeapon('weapon-flame-bellows');
     assert.ok(armor);
     assert.ok(weapon);
     assert.ok(railWeapon);
+    assert.ok(flameWeapon);
     assert.equal(weapon.visual.renderMode, 'ROTATING');
     assert.equal(railWeapon.visual.renderMode, 'EIGHT_DIR');
+    assert.equal(flameWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.ok(railWeapon.visual.directionFrames);
     assert.ok(railWeapon.visual.directionMuzzleOffsets);
     const growth = {
@@ -133,6 +136,40 @@ try {
     const railNorthEastMuzzle = railCombat.muzzlePoint({ x: 0, y: 0 });
     closeTo(railNorthEastMuzzle.x, 20.74, '磁轨炮 NE 炮口 X', 0.03);
     closeTo(railNorthEastMuzzle.y, 18.58, '磁轨炮 NE 炮口 Y', 0.03);
+    assert.equal(railCombat.weaponAttackActive, true);
+    railCombat.setMovementVector(1, 0);
+    assert.equal(railCombat.direction, 'E');
+    assert.equal(
+        railCombat.weaponDirection,
+        'NE',
+        '攻击状态移动时武器必须继续对准敌人',
+    );
+    railCombat.tick(0.49, false);
+    assert.equal(
+        railCombat.weaponAttackActive,
+        true,
+        '射程内无敌人 500ms 内仍保持攻击瞄准',
+    );
+    assert.equal(railCombat.weaponDirection, 'NE');
+    railCombat.tick(0.02, false);
+    assert.equal(railCombat.weaponAttackActive, false);
+    assert.equal(
+        railCombat.weaponDirection,
+        'E',
+        '退出攻击状态后武器方向必须与车体方向一致',
+    );
+    railCombat.setMovementVector(0, 1);
+    assert.equal(railCombat.direction, 'N');
+    assert.equal(railCombat.weaponDirection, 'N');
+    railCombat.aimAt({ x: 0, y: 0 }, { x: 100, y: 0 });
+    railCombat.tick(0.4, false);
+    railCombat.aimAt({ x: 0, y: 0 }, { x: 100, y: -100 });
+    railCombat.tick(0.4, false);
+    assert.equal(
+        railCombat.weaponAttackActive,
+        true,
+        '500ms 宽限期内重新发现敌人必须延续攻击状态',
+    );
 
     assert.equal(combat.energy, 100);
     assert.equal(combat.beginShot(), 1);

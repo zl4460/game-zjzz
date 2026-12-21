@@ -246,10 +246,6 @@ export class MissionBattleManager implements BattleRuntime {
         } else {
             commander.state = 'IDLE';
         }
-        if (!input.fireHeld) {
-            commander.targetId = null;
-            return;
-        }
         const target = this.query.findNearestEnemy(
             commander,
             commander.attackRange,

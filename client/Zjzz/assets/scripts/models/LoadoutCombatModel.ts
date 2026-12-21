@@ -17,6 +17,7 @@ export const LOADOUT_DIRECTION_ORDER: readonly LoadoutDirection[] =
 export const LOADOUT_SOUTH_RADIANS = -Math.PI / 2;
 export const LOADOUT_BATTLE_FRAME_SIZE = 72;
 export const LOADOUT_DUST_INTERVAL_SECONDS = 0.18;
+export const LOADOUT_WEAPON_ATTACK_RELEASE_SECONDS = 0.5;
 export type LoadoutArmorFacing = 'FRONT' | 'SIDE' | 'REAR';
 export const LOADOUT_FACING_ARMOR_SCALE: Readonly<
     Record<LoadoutArmorFacing, number>
@@ -123,6 +124,7 @@ export class LoadoutCombatModel {
     direction: LoadoutDirection = 'S';
     bodyFacingRadians = LOADOUT_SOUTH_RADIANS;
     weaponAimRadians = LOADOUT_SOUTH_RADIANS;
+    weaponAttackActive = false;
     energy: number;
     shotCount = 0;
     emergencyShieldUsed = false;
@@ -135,6 +137,7 @@ export class LoadoutCombatModel {
     private energySampleSeconds = 0;
     private energyIntegral = 0;
     private minimumEnergy = 0;
+    private weaponAttackReleaseSeconds = 0;
     private outgoingDamage = 0;
     private movementDistance = 0;
     private movingSeconds = 0;
@@ -183,6 +186,9 @@ export class LoadoutCombatModel {
         const radians = Math.atan2(y, x);
         this.direction = quantizeLoadoutDirection(radians);
         this.bodyFacingRadians = loadoutDirectionRadians(this.direction);
+        if (!this.weaponAttackActive) {
+            this.weaponAimRadians = this.bodyFacingRadians;
+        }
         return true;
     }
 
@@ -191,10 +197,15 @@ export class LoadoutCombatModel {
             target.y - origin.y,
             target.x - origin.x,
         );
+        this.weaponAttackActive = true;
+        this.weaponAttackReleaseSeconds = 0;
         return this.weaponAimRadians;
     }
 
-    tick(deltaSeconds: number): void {
+    tick(
+        deltaSeconds: number,
+        weaponHasTarget = false,
+    ): void {
         if (!Number.isFinite(deltaSeconds) || deltaSeconds <= 0) {
             return;
         }
@@ -205,6 +216,7 @@ export class LoadoutCombatModel {
         this.minimumEnergy = Math.min(this.minimumEnergy, this.energy);
         this.energySampleSeconds += deltaSeconds;
         this.energyIntegral += this.energy * deltaSeconds;
+        this.updateWeaponAttackState(weaponHasTarget, deltaSeconds);
     }
 
     beginShot(): number | null {
@@ -397,6 +409,31 @@ export class LoadoutCombatModel {
         return this.input.armor.visual.footprintRadius
             * LOADOUT_BATTLE_FRAME_SIZE
             / this.input.armor.visual.frameWidth;
+    }
+
+    private updateWeaponAttackState(
+        weaponHasTarget: boolean,
+        deltaSeconds: number,
+    ): void {
+        if (weaponHasTarget) {
+            this.weaponAttackActive = true;
+            this.weaponAttackReleaseSeconds = 0;
+            return;
+        }
+        if (!this.weaponAttackActive) {
+            this.weaponAimRadians = this.bodyFacingRadians;
+            return;
+        }
+        this.weaponAttackReleaseSeconds += deltaSeconds;
+        if (
+            this.weaponAttackReleaseSeconds
+            < LOADOUT_WEAPON_ATTACK_RELEASE_SECONDS
+        ) {
+            return;
+        }
+        this.weaponAttackActive = false;
+        this.weaponAttackReleaseSeconds = 0;
+        this.weaponAimRadians = this.bodyFacingRadians;
     }
 }
 

@@ -44,9 +44,6 @@ ARMOR_CELLS = {
 }
 ARMOR_TARGET_CELL = 448
 
-WEAPON_SOURCE = RAW_ROOT / "weapon-cannon-rail-8dir.png"
-WEAPON_ID = "weapon-cannon-rail"
-WEAPON_OUTPUT_ROOT = UI_ROOT / "Loadout" / "Weapon" / WEAPON_ID
 WEAPON_CELLS = {
     "S": (2, 1),
     "SE": (2, 2),
@@ -57,7 +54,18 @@ WEAPON_CELLS = {
     "W": (1, 0),
     "SW": (2, 0),
 }
-WEAPON_TARGET_CELL = 468
+WEAPON_SHEETS = (
+    {
+        "id": "weapon-cannon-rail",
+        "source": RAW_ROOT / "weapon-cannon-rail-8dir.png",
+        "target_cell": 468,
+    },
+    {
+        "id": "weapon-flame-bellows",
+        "source": RAW_ROOT / "weapon-flame-bellows-8dir.png",
+        "target_cell": 468,
+    },
+)
 
 DIRECTION_VECTORS = {
     "S": (0.0, -1.0),
@@ -73,12 +81,15 @@ DIRECTION_VECTORS = {
 
 def main() -> None:
     armor_manifest = build_armor()
-    weapon_manifest = build_weapon()
+    weapon_manifests = [
+        build_weapon(sheet)
+        for sheet in WEAPON_SHEETS
+    ]
     manifest = {
         "source": "Holopix generated 3x3 sheets; crop and scaling only",
         "directions": list(DIRECTIONS),
         "armors": [armor_manifest],
-        "weapons": [weapon_manifest],
+        "weapons": weapon_manifests,
     }
     (SESSION_ROOT / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
@@ -121,34 +132,38 @@ def build_armor() -> dict:
     }
 
 
-def build_weapon() -> dict:
-    source = np.asarray(Image.open(WEAPON_SOURCE).convert("RGBA"))
+def build_weapon(sheet: dict) -> dict:
+    weapon_id = str(sheet["id"])
+    source_path = Path(sheet["source"])
+    target_cell = int(sheet["target_cell"])
+    output_root = UI_ROOT / "Loadout" / "Weapon" / weapon_id
+    source = np.asarray(Image.open(source_path).convert("RGBA"))
     frames = []
     muzzle_offsets = {}
     for direction in DIRECTIONS:
         row, col = WEAPON_CELLS[direction]
         cell = crop_grid_cell(source, row, col)
-        frame = fit_cell(cell, WEAPON_TARGET_CELL)
+        frame = fit_cell(cell, target_cell)
         frames.append(frame)
-        write_frame(WEAPON_OUTPUT_ROOT / f"{direction.lower()}.png", frame)
+        write_frame(output_root / f"{direction.lower()}.png", frame)
         muzzle_offsets[direction] = measure_muzzle_offset(frame, direction)
 
     atlas = build_atlas(frames)
-    atlas_path = WEAPON_OUTPUT_ROOT / f"{WEAPON_ID}-8dir.png"
+    atlas_path = output_root / f"{weapon_id}-8dir.png"
     write_frame(atlas_path, atlas)
     write_preview(
         atlas,
-        PREVIEW_ROOT / f"{WEAPON_ID}-8dir-preview.jpg",
+        PREVIEW_ROOT / f"{weapon_id}-8dir-preview.jpg",
     )
-    write_frame(WEAPON_OUTPUT_ROOT / f"{WEAPON_ID}.png", frames[0])
+    write_frame(output_root / f"{weapon_id}.png", frames[0])
     return {
-        "id": WEAPON_ID,
-        "source": WEAPON_SOURCE.name,
+        "id": weapon_id,
+        "source": source_path.name,
         "frameSize": FRAME_SIZE,
-        "atlas": f"ui/Loadout/Weapon/{WEAPON_ID}/{WEAPON_ID}-8dir",
+        "atlas": f"ui/Loadout/Weapon/{weapon_id}/{weapon_id}-8dir",
         "directionFrames": {
             direction: (
-                f"ui/Loadout/Weapon/{WEAPON_ID}/{direction.lower()}"
+                f"ui/Loadout/Weapon/{weapon_id}/{direction.lower()}"
             )
             for direction in DIRECTIONS
         },

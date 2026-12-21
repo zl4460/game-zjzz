@@ -81,7 +81,15 @@ export class CombatManager {
                 0,
                 unit.actionLockSeconds - deltaSeconds,
             );
-            unit.tickWeapons(deltaSeconds);
+            const activeTarget = unit.targetId
+                ? field.units.get(unit.targetId)
+                : undefined;
+            const weaponHasTarget = Boolean(
+                activeTarget?.alive
+                && unit.distanceTo(activeTarget)
+                    <= unit.attackRange + activeTarget.radius,
+            );
+            unit.tickWeapons(deltaSeconds, weaponHasTarget);
             if (unit.actionLocked) {
                 unit.state = 'ATTACK';
                 continue;

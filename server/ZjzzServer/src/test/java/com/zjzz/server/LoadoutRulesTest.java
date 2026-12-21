@@ -75,6 +75,12 @@ class LoadoutRulesTest {
                 rail.getVisual().getDirectionMuzzleOffsets().get("S")
                         .getY() < -150
         );
+        ArmorWeaponDefinition flame =
+                catalog.findWeapon("weapon-flame-bellows");
+        assertNotNull(flame);
+        assertEquals("EIGHT_DIR", flame.getVisual().getRenderMode());
+        assertEquals(8, flame.getVisual().getDirectionFrames().size());
+        assertEquals(8, flame.getVisual().getDirectionMuzzleOffsets().size());
         assertTrue(LoadoutRules.validateLoadout(
                 armor,
                 weapon,

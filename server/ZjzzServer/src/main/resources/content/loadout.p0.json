@@ -351,15 +351,71 @@
       },
       "visual": {
         "assetState": "READY",
+        "renderMode": "EIGHT_DIR",
         "southSprite": "ui/Loadout/Weapon/weapon-flame-bellows/weapon-flame-bellows",
+        "eightDirectionAtlas": "ui/Loadout/Weapon/weapon-flame-bellows/weapon-flame-bellows-8dir",
+        "directionFrames": {
+          "S": "ui/Loadout/Weapon/weapon-flame-bellows/s",
+          "SE": "ui/Loadout/Weapon/weapon-flame-bellows/se",
+          "E": "ui/Loadout/Weapon/weapon-flame-bellows/e",
+          "NE": "ui/Loadout/Weapon/weapon-flame-bellows/ne",
+          "N": "ui/Loadout/Weapon/weapon-flame-bellows/n",
+          "NW": "ui/Loadout/Weapon/weapon-flame-bellows/nw",
+          "W": "ui/Loadout/Weapon/weapon-flame-bellows/w",
+          "SW": "ui/Loadout/Weapon/weapon-flame-bellows/sw"
+        },
+        "directionOrder": [
+          "S",
+          "SE",
+          "E",
+          "NE",
+          "N",
+          "NW",
+          "W",
+          "SW"
+        ],
+        "directionMuzzleOffsets": {
+          "S": {
+            "x": -0.25,
+            "y": -169.44
+          },
+          "SE": {
+            "x": 122.71,
+            "y": -113.15
+          },
+          "E": {
+            "x": 188.43,
+            "y": 17.62
+          },
+          "NE": {
+            "x": 124.78,
+            "y": 143.87
+          },
+          "N": {
+            "x": -0.12,
+            "y": 200.45
+          },
+          "NW": {
+            "x": -125.3,
+            "y": 143.18
+          },
+          "W": {
+            "x": -189.33,
+            "y": 17.56
+          },
+          "SW": {
+            "x": -123.92,
+            "y": -112.88
+          }
+        },
         "frameSize": 512,
         "pivot": {
           "x": 0.5,
           "y": 0.5
         },
         "muzzleOffset": {
-          "x": 0.1,
-          "y": -212.6
+          "x": -0.25,
+          "y": -169.44
         },
         "displayScale": 1
       }
