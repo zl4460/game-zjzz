@@ -18,6 +18,11 @@ const legacyStage = read('managers/StageManager.ts');
 const legacyBattle = read('managers/BattleManager.ts');
 
 assert.match(gameApp, /MissionBattleManager/);
+assert.match(
+    gameApp,
+    /BattleTelemetryStore/,
+    '每局结算必须把两槽位构筑与战斗采样写入本地遥测仓库',
+);
 assert.doesNotMatch(
     gameApp,
     /from ['"]\.\/managers\/BattleManager['"]/,

@@ -23,6 +23,10 @@ import {
 import { NetworkManager } from './managers/NetworkManager';
 import { BattleSessionStore } from './managers/BattleSessionStore';
 import { BattleSyncManager } from './managers/BattleSyncManager';
+import {
+    BattleTelemetryStore,
+    createBattleTelemetryReport,
+} from './managers/BattleTelemetryStore';
 import { StageSelectionStore } from './managers/StageSelectionStore';
 import { LoadoutCatalogManager } from './managers/LoadoutCatalogManager';
 import {
@@ -36,6 +40,7 @@ import {
     LoadoutProfileData,
 } from './models/LoadoutProfileModel';
 import { loadoutProfileFromServer } from './models/LoadoutServerModel';
+import { BattleResultModel } from './models/BattleResultModel';
 
 const { ccclass } = _decorator;
 
@@ -53,6 +58,9 @@ interface BattleLoadoutState {
 export class GameApp extends Component {
     private controller: WarTestController | null = null;
     private battleSync: BattleSyncManager | null = null;
+    private activeBattle: BattleRuntime | null = null;
+    private activeProfile: LoadoutProfileData | null = null;
+    private activeStageId: string | null = null;
 
     onLoad(): void {
         view.setDesignResolutionSize(1334, 750, ResolutionPolicy.FIXED_HEIGHT);
@@ -67,6 +75,7 @@ export class GameApp extends Component {
 
     onDestroy(): void {
         this.controller = null;
+        this.activeBattle = null;
     }
 
     private async initialize(): Promise<void> {
@@ -80,6 +89,11 @@ export class GameApp extends Component {
             this.node,
             battle,
             (result, waveReached, bossDefeated) => {
+                this.recordBattleTelemetry(
+                    result,
+                    waveReached,
+                    bossDefeated,
+                );
                 if (!this.battleSync) {
                     return '服务端未连接，战斗结果仅保存在本地';
                 }
@@ -129,8 +143,10 @@ export class GameApp extends Component {
             weapon,
             effective,
         };
+        const selection = new StageSelectionStore(sys.localStorage).load();
+        this.activeProfile = state.profile;
+        this.activeStageId = selection.battleStageId;
         if (state.authoritative && state.profile.blueprint) {
-            const selection = new StageSelectionStore(sys.localStorage).load();
             try {
                 const sync = new BattleSyncManager(
                     state.network,
@@ -151,7 +167,42 @@ export class GameApp extends Component {
                 this.battleSync = null;
             }
         }
-        return this.createRuntime(loadedMission, { loadoutCombat });
+        const runtime = this.createRuntime(loadedMission, { loadoutCombat });
+        this.activeBattle = runtime;
+        return runtime;
+    }
+
+    private recordBattleTelemetry(
+        result: BattleResultModel,
+        waveReached: number,
+        bossDefeated: boolean,
+    ): void {
+        const commander = this.activeBattle?.battlefield.units.get(
+            'P-COMMANDER',
+        );
+        const combat = commander?.loadoutCombat;
+        if (
+            !commander
+            || !combat
+            || !this.activeProfile
+            || !this.activeStageId
+        ) {
+            return;
+        }
+        new BattleTelemetryStore(sys.localStorage).append(
+            createBattleTelemetryReport({
+                stageId: this.activeStageId,
+                result,
+                waveReached,
+                bossDefeated,
+                profile: this.activeProfile,
+                hpRemaining: commander.hp,
+                maxHp: commander.maxHp,
+                shieldRemaining: commander.shield,
+                kills: commander.kills,
+                combat: combat.telemetrySnapshot(),
+            }),
+        );
     }
 
     private async loadBattleLoadout(): Promise<BattleLoadoutState> {

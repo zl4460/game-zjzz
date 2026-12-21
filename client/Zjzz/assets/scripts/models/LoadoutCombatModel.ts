@@ -54,6 +54,27 @@ export interface LoadoutShieldActivation {
     readonly seconds: number;
 }
 
+export interface LoadoutCombatTelemetry {
+    readonly shotsFired: number;
+    readonly energySpent: number;
+    readonly energyBlockedSeconds: number;
+    readonly averageEnergyRatio: number;
+    readonly minimumEnergyRatio: number;
+    readonly outgoingDamage: number;
+    readonly movementDistance: number;
+    readonly movingSeconds: number;
+    readonly incomingDamage: {
+        readonly front: number;
+        readonly side: number;
+        readonly rear: number;
+    };
+    readonly incomingHits: {
+        readonly front: number;
+        readonly side: number;
+        readonly rear: number;
+    };
+}
+
 export function quantizeLoadoutDirection(
     radians: number,
 ): LoadoutDirection {
@@ -109,12 +130,31 @@ export class LoadoutCombatModel {
 
     private dustAccumulator = 0;
     private dustSide = 1;
+    private energyBlockedSeconds = 0;
+    private energySpent = 0;
+    private energySampleSeconds = 0;
+    private energyIntegral = 0;
+    private minimumEnergy = 0;
+    private outgoingDamage = 0;
+    private movementDistance = 0;
+    private movingSeconds = 0;
+    private readonly incomingDamage = {
+        front: 0,
+        side: 0,
+        rear: 0,
+    };
+    private readonly incomingHits = {
+        front: 0,
+        side: 0,
+        rear: 0,
+    };
 
     constructor(readonly input: LoadoutBattleInput) {
         this.armorStats = input.effective.armor;
         this.weaponStats = input.effective.weapon;
         this.milestones = input.effective.milestones;
         this.energy = input.effective.armor.energyCapacity;
+        this.minimumEnergy = this.energy;
     }
 
     get maxEnergy(): number {
@@ -155,6 +195,9 @@ export class LoadoutCombatModel {
             this.maxEnergy,
             this.energy + this.armorStats.energyRegen * deltaSeconds,
         );
+        this.minimumEnergy = Math.min(this.minimumEnergy, this.energy);
+        this.energySampleSeconds += deltaSeconds;
+        this.energyIntegral += this.energy * deltaSeconds;
     }
 
     beginShot(): number | null {
@@ -165,6 +208,8 @@ export class LoadoutCombatModel {
             0,
             this.energy - this.weaponStats.energyCostPerShot,
         );
+        this.energySpent += this.weaponStats.energyCostPerShot;
+        this.minimumEnergy = Math.min(this.minimumEnergy, this.energy);
         this.shotCount += 1;
         return this.shotCount;
     }
@@ -204,7 +249,7 @@ export class LoadoutCombatModel {
             facingArmor - Math.max(0, attackerPenetration),
         );
         const mitigation = effectiveArmor / (effectiveArmor + 100);
-        return Math.max(
+        const finalDamage = Math.max(
             1,
             round2(
                 rawDamage
@@ -212,6 +257,54 @@ export class LoadoutCombatModel {
                     * this.milestones.incomingDamageScale,
             ),
         );
+        const key = facing.toLowerCase() as 'front' | 'side' | 'rear';
+        this.incomingDamage[key] += finalDamage;
+        this.incomingHits[key] += 1;
+        return finalDamage;
+    }
+
+    recordEnergyBlocked(deltaSeconds: number): void {
+        if (Number.isFinite(deltaSeconds) && deltaSeconds > 0) {
+            this.energyBlockedSeconds += deltaSeconds;
+        }
+    }
+
+    recordOutgoingDamage(amount: number): void {
+        if (Number.isFinite(amount) && amount > 0) {
+            this.outgoingDamage += amount;
+        }
+    }
+
+    recordMovement(distance: number, deltaSeconds: number): void {
+        if (Number.isFinite(distance) && distance > 0) {
+            this.movementDistance += distance;
+        }
+        if (Number.isFinite(deltaSeconds) && deltaSeconds > 0) {
+            this.movingSeconds += deltaSeconds;
+        }
+    }
+
+    telemetrySnapshot(): LoadoutCombatTelemetry {
+        const averageEnergy = this.energySampleSeconds > 0
+            ? this.energyIntegral / this.energySampleSeconds
+            : this.energy;
+        const maximum = Math.max(1, this.maxEnergy);
+        return {
+            shotsFired: this.shotCount,
+            energySpent: round2(this.energySpent),
+            energyBlockedSeconds: round2(this.energyBlockedSeconds),
+            averageEnergyRatio: round4(averageEnergy / maximum),
+            minimumEnergyRatio: round4(this.minimumEnergy / maximum),
+            outgoingDamage: round2(this.outgoingDamage),
+            movementDistance: round2(this.movementDistance),
+            movingSeconds: round2(this.movingSeconds),
+            incomingDamage: {
+                front: round2(this.incomingDamage.front),
+                side: round2(this.incomingDamage.side),
+                rear: round2(this.incomingDamage.rear),
+            },
+            incomingHits: { ...this.incomingHits },
+        };
     }
 
     tryActivateEmergencyShield(
@@ -323,4 +416,8 @@ function normalizeSigned(radians: number): number {
 
 function round2(value: number): number {
     return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+function round4(value: number): number {
+    return Math.round((value + Number.EPSILON) * 10000) / 10000;
 }

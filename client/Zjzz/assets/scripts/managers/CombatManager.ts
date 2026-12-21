@@ -39,15 +39,24 @@ export class CombatManager {
                 continue;
             }
             const previous = this.previousPositions.get(unit.id);
+            const movedDistance = previous
+                ? Math.hypot(
+                    unit.position.x - previous.x,
+                    unit.position.y - previous.y,
+                )
+                : 0;
             this.updateLowerCharge(unit, previous, deltaSeconds);
+            if (unit.loadoutCombat && movedDistance > 0.01) {
+                unit.loadoutCombat.recordMovement(
+                    movedDistance,
+                    deltaSeconds,
+                );
+            }
             if (
                 unit.loadoutCombat
                 && unit.state === 'MOVE'
                 && previous
-                && Math.hypot(
-                    unit.position.x - previous.x,
-                    unit.position.y - previous.y,
-                ) > 0.01
+                && movedDistance > 0.01
             ) {
                 const dust = unit.loadoutCombat.nextDustPoint(
                     unit.position,
@@ -99,6 +108,9 @@ export class CombatManager {
                 if (unit.loadoutCombat) {
                     const shotNumber = unit.loadoutCombat.beginShot();
                     if (shotNumber === null) {
+                        unit.loadoutCombat.recordEnergyBlocked(
+                            deltaSeconds,
+                        );
                         continue;
                     }
                     const targetHasLoadout = target.loadoutCombat;
@@ -461,6 +473,11 @@ export class CombatManager {
                     damage * SLOT_MILESTONE_EFFECTS.upperDamageScale,
                 );
             }
+        }
+        if (source.loadoutCombat && damage > 0) {
+            source.loadoutCombat.recordOutgoingDamage(
+                Math.min(damage, target.hp + target.shield),
+            );
         }
         if (target.shield > 0 && damage > 0) {
             const absorbed = Math.min(target.shield, damage);
