@@ -286,12 +286,37 @@ export class LoadoutHangarScreen implements LoadoutHangarView {
         if (this.mainButton) {
             this.mainButton.active = false;
         }
+        for (const button of [
+            this.previousButton,
+            this.nextButton,
+            this.saveButton,
+            this.mainButton,
+        ]) {
+            this.ensureTouchHeight(button, 88, 8);
+        }
 
         this.cacheSlots();
         this.cacheTabs();
         this.cacheCards();
         this.setStaticLabels();
         this.bindActions(actions);
+    }
+
+    private ensureTouchHeight(
+        node: Node | null,
+        minimumHeight: number,
+        verticalOffset: number,
+    ): void {
+        const transform = node?.getComponent(UITransform);
+        if (!node || !transform || transform.height >= minimumHeight) {
+            return;
+        }
+        transform.setContentSize(transform.width, minimumHeight);
+        node.setPosition(
+            node.position.x,
+            node.position.y + verticalOffset,
+            node.position.z,
+        );
     }
 
     render(model: LoadoutHangarViewModel): void {

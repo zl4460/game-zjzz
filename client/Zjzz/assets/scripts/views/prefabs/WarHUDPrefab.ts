@@ -172,28 +172,27 @@ export class WarHUDPrefab extends Component {
         const halfWidth = visibleWidth / 2;
         const inset = 12;
 
-        const resetHalfWidth = this.halfWidthOf(this.resetButton);
-        const resetX = halfWidth - resetHalfWidth - inset;
-        const resetBaseX = this.initialPositionOf(this.resetButton).x;
-        const controlShift = Math.min(0, resetX - resetBaseX);
-        this.shiftX(this.resetButton, controlShift);
-        this.shiftX(this.speedButton, controlShift);
-        this.shiftX(this.hangarButton, controlShift);
-        this.shiftX(this.mainButton, controlShift);
-        this.shiftX(this.pauseButton, controlShift);
+        const topButtons = [
+            this.resetButton,
+            this.speedButton,
+            this.pauseButton,
+            this.hangarButton,
+            this.mainButton,
+        ];
+        const touchSize = 88;
+        const touchSpacing = 96;
+        let touchRight = halfWidth - inset;
+        for (const button of topButtons) {
+            this.setTouchSize(button, touchSize, touchSize);
+            this.setX(button, touchRight - touchSize / 2);
+            touchRight -= touchSpacing;
+        }
 
         const statusPanel = this.node.getChildByName('TopStatusPanel');
-        const rightControlLeft = Math.min(
-            this.initialPositionOf(this.pauseButton).x
-                + controlShift
-                - this.halfWidthOf(this.pauseButton),
-            this.initialPositionOf(this.hangarButton).x
-                + controlShift
-                - this.halfWidthOf(this.hangarButton),
-            this.initialPositionOf(this.mainButton).x
-                + controlShift
-                - this.halfWidthOf(this.mainButton),
-        );
+        const rightControlLeft = halfWidth
+            - inset
+            - topButtons.length * touchSpacing
+            + (touchSpacing - touchSize);
         const statusPanelHalfWidth = this.halfWidthOf(statusPanel);
         const statusX = Math.min(
             0,
@@ -220,11 +219,11 @@ export class WarHUDPrefab extends Component {
             debugBase.y,
             debugBase.z,
         );
+        this.setTouchSize(this.manualButton, 88, 88);
+        this.setTouchSize(this.formationButton, 88, 88);
         this.placeFromLeft(this.manualButton, halfWidth, inset);
-        const manualBase = this.initialPositionOf(this.manualButton);
-        const formationShift = (this.manualButton?.position.x ?? manualBase.x)
-            - manualBase.x;
-        this.shiftX(this.formationButton, formationShift);
+        const manualX = this.manualButton?.position.x ?? 0;
+        this.setX(this.formationButton, manualX + 96);
         this.placeFromLeft(this.joystickAnchor, halfWidth, inset);
         this.placeFromRight(this.fireButton, halfWidth, inset);
 
@@ -256,12 +255,19 @@ export class WarHUDPrefab extends Component {
         );
     }
 
-    private shiftX(node: Node | null, offset: number): void {
-        if (!node) {
+    private setTouchSize(
+        node: Node | null,
+        minimumWidth: number,
+        minimumHeight: number,
+    ): void {
+        const transform = node?.getComponent(UITransform);
+        if (!transform) {
             return;
         }
-        const base = this.initialPositionOf(node);
-        node.setPosition(base.x + offset, base.y, base.z);
+        transform.setContentSize(
+            Math.max(transform.width, minimumWidth),
+            Math.max(transform.height, minimumHeight),
+        );
     }
 
     private setX(node: Node | null, x: number): void {
@@ -345,16 +351,16 @@ export class WarHUDPrefab extends Component {
             this.telemetryMode = showTelemetry;
             const debugPanel = this.node.getChildByName('DebugPanel');
             debugPanel?.getComponent(UITransform)?.setContentSize(
-                showTelemetry ? 320 : 228,
+                showTelemetry ? 380 : 228,
                 104,
             );
             this.debugLabel?.node.getComponent(UITransform)?.setContentSize(
-                showTelemetry ? 292 : 200,
+                showTelemetry ? 350 : 200,
                 84,
             );
             if (this.debugLabel) {
-                this.debugLabel.fontSize = showTelemetry ? 13 : 11;
-                this.debugLabel.lineHeight = showTelemetry ? 20 : 14;
+                this.debugLabel.fontSize = showTelemetry ? 14 : 11;
+                this.debugLabel.lineHeight = showTelemetry ? 19 : 14;
             }
             this.lastDebug = '';
             this.laidOutWidth = 0;

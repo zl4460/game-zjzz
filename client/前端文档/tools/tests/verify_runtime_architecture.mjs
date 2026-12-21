@@ -13,6 +13,7 @@ const gameApp = read('GameApp.ts');
 const stageAssets = read('managers/StageAssetManager.ts');
 const controller = read('controllers/WarTestController.ts');
 const warHud = read('views/prefabs/WarHUDPrefab.ts');
+const loadoutHangarScreen = read('views/LoadoutHangarScreen.ts');
 const selectionStore = read('managers/StageSelectionStore.ts');
 const legacyStage = read('managers/StageManager.ts');
 const legacyBattle = read('managers/BattleManager.ts');
@@ -75,6 +76,16 @@ assert.match(
     warHud,
     /hangarButton\.active = stats\.paused/,
     '主城和机库离场入口只能在暂停态出现',
+);
+assert.match(
+    warHud,
+    /touchSize = 88/,
+    '战斗顶部触控区必须提升到 88 逻辑像素并保持间距',
+);
+assert.match(
+    loadoutHangarScreen,
+    /ensureTouchHeight\([\s\S]*?88/,
+    '机库底部核心动作必须有 88 高的触控区',
 );
 
 assert.match(legacyStage, /@deprecated/);
