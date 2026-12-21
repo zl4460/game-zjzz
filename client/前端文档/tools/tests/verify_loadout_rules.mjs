@@ -65,9 +65,9 @@ try {
 
     const catalog = new LoadoutCatalogManager();
     catalog.load(JSON.parse(clientConfigText));
-    assert.equal(catalog.version, 'p0.2');
-    assert.equal(catalog.allArmors.length, 4);
-    assert.equal(catalog.allWeapons.length, 5);
+    assert.equal(catalog.version, 'p0.3');
+    assert.equal(catalog.allArmors.length, 5);
+    assert.equal(catalog.allWeapons.length, 7);
     const armor = catalog.findArmor('armor-track-test');
     const weapon = catalog.findWeapon('weapon-cannon-test');
     assert.ok(armor);
@@ -100,8 +100,8 @@ try {
         ]),
         ...catalog.allWeapons.map((item) => item.visual.southSprite),
     ];
-    assert.equal(runtimePaths.length, 45);
-    assert.equal(new Set(runtimePaths).size, 41);
+    assert.equal(runtimePaths.length, 57);
+    assert.equal(new Set(runtimePaths).size, 52);
     for (const runtimePath of runtimePaths) {
         assert.ok(runtimePath.startsWith('ui/'), `资源路径应位于 ui/：${runtimePath}`);
         assert.equal(
@@ -366,7 +366,21 @@ try {
     const flame = catalog.findWeapon('weapon-flame-bellows');
     const missile = catalog.findWeapon('weapon-missile-swarm');
     const breaker = catalog.findWeapon('weapon-energy-breaker');
-    for (const item of [wheel, hover, bulwark, vulcan, flame, missile, breaker]) {
+    const badger = catalog.findArmor('armor-track-badger');
+    const laser = catalog.findWeapon('weapon-laser-helix');
+    const rail = catalog.findWeapon('weapon-cannon-rail');
+    for (const item of [
+        wheel,
+        hover,
+        bulwark,
+        vulcan,
+        flame,
+        missile,
+        breaker,
+        badger,
+        laser,
+        rail,
+    ]) {
         assert.ok(item, '首批扩展装备缺少目录项');
         assert.equal(item.visual.assetState, 'READY');
     }
@@ -381,6 +395,10 @@ try {
     assert.deepEqual(issueCodes(wheel, flame), []);
     assert.deepEqual(issueCodes(hover, weapon), []);
     assert.deepEqual(issueCodes(bulwark, breaker), []);
+    assert.deepEqual(issueCodes(badger, laser), []);
+    assert.deepEqual(issueCodes(wheel, laser), []);
+    assert.deepEqual(issueCodes(hover, rail), []);
+    assert.ok(issueCodes(badger, rail).includes('MOUNT_TOO_LOW'));
     assert.ok(issueCodes(wheel, weapon).includes('MOUNT_TOO_LOW'));
     assert.ok(issueCodes(hover, breaker).includes('MOUNT_TOO_LOW'));
     assert.ok(issueCodes(hover, missile).includes('ENERGY_CAPACITY_TOO_LOW'));

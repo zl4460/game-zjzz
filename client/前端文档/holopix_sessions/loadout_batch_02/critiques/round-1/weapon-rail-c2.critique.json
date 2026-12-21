@@ -1,0 +1,45 @@
+{
+  "version": "1.1",
+  "run_id": "20261220T161040Z-b8e4d2a7",
+  "round": 1,
+  "created_at": "2026-12-20T16:10:40Z",
+  "shot_id": null,
+  "brand_lock_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/两槽位新窗口续作与技能工作流.md",
+  "brand_lock_sha256": "cc2215382d0e60232608146f2460e7c5b2f0a2acd32d59af758e29c6cbf65bf8",
+  "image_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/raw/weapon-cannon-rail-south-c2.jpg",
+  "image_sha256": "e3afcf1b41abd69d68ceb9c1b4af93056c063c295ab687328e1742b0ed5eb516",
+  "prompt_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/prompt_versions/weapon-rail-c1-c2.txt",
+  "prompt_sha256": "8eeca0fb5a1ee0b892d14167d980cadbc8df934a2ad06c9767278578c983507c",
+  "generator": "holopix",
+  "model_version": "HOLO-A3 · 科幻机甲扁平UI界面模型",
+  "seed": null,
+  "verdict": "REJECT",
+  "confidence": "MEDIUM",
+  "working": [
+    "中央炮口朝正下方，双护轨轮廓可读。",
+    "冷灰蓝金属材质与系列一致。"
+  ],
+  "issues": [
+    {
+      "layer": "Shot Spec",
+      "severity": "major",
+      "note": "左右带履带状轮组，画面还出现橙色环和游离粒子，违反独立冷态武器条件。",
+      "fix_type": "prompt-level",
+      "fix": "移除所有轮组、履带、光环和粒子触发词，改为纯机械镜像结构后重生成。"
+    },
+    {
+      "layer": "Brand Lock",
+      "severity": "major",
+      "note": "发光环与粒子把资产表现为正在充能，而不是关机收藏状态。",
+      "fix_type": "prompt-level",
+      "fix": "全图限制为冷灰蓝与深灰实体金属，所有灯块保持熄灭。"
+    },
+    {
+      "layer": "Composition",
+      "severity": "major",
+      "note": "侧部轮组和环绕粒子扩大偏心轮廓，不适合绕中心连续旋转。",
+      "fix_type": "prompt-level",
+      "fix": "强制左右完全镜像，只保留圆形底座、中央机匣和中央长炮管。"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "version": "1.1",
+  "run_id": "20261220T161040Z-b8e4d2a7",
+  "round": 1,
+  "created_at": "2026-12-20T16:10:40Z",
+  "shot_id": null,
+  "brand_lock_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/两槽位新窗口续作与技能工作流.md",
+  "brand_lock_sha256": "cc2215382d0e60232608146f2460e7c5b2f0a2acd32d59af758e29c6cbf65bf8",
+  "image_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/raw/weapon-cannon-rail-south-c1.jpg",
+  "image_sha256": "d4a49d69a3b86803678f7e860b8385d71ae429f7edc01f5dea73be3cc46f10fe",
+  "prompt_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/prompt_versions/weapon-rail-c1-c2.txt",
+  "prompt_sha256": "8eeca0fb5a1ee0b892d14167d980cadbc8df934a2ad06c9767278578c983507c",
+  "generator": "holopix",
+  "model_version": "HOLO-A3 · 科幻机甲扁平UI界面模型",
+  "seed": null,
+  "verdict": "REVISE",
+  "confidence": "MEDIUM",
+  "working": [
+    "冷灰蓝材质、硬表面磨损和朝正下方的长直炮口符合旋转武器构图。",
+    "主体与圆形底座清楚，没有人物或载具底盘。"
+  ],
+  "issues": [
+    {
+      "layer": "Shot Spec",
+      "severity": "major",
+      "note": "顶部左右出现两组轮组/履带状卷筒，容易被误读为载具传动部件。",
+      "fix_type": "prompt-level",
+      "fix": "删除轮组、履带和任何圆柱卷筒，只保留圆形底座、后机匣和中央双轨炮管。"
+    },
+    {
+      "layer": "Brand Lock",
+      "severity": "major",
+      "note": "底座内圈有明亮橙色通电环，破坏关机冷态系列锁。",
+      "fix_type": "prompt-level",
+      "fix": "把内圈改为没有灯带的封闭深灰机械环，并重新生成。"
+    }
+  ]
+}

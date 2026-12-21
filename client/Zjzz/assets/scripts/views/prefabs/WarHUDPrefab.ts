@@ -354,6 +354,7 @@ export class WarHUDPrefab extends Component {
             );
             if (this.debugLabel) {
                 this.debugLabel.fontSize = showTelemetry ? 13 : 11;
+                this.debugLabel.lineHeight = showTelemetry ? 20 : 14;
             }
             this.lastDebug = '';
             this.laidOutWidth = 0;

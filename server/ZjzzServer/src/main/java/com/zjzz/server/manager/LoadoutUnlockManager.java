@@ -23,8 +23,11 @@ public class LoadoutUnlockManager {
             Map.entry("armor-wheel-dart", "p0-01-highway-checkpoint"),
             Map.entry("weapon-autocannon-vulcan", "p0-01-highway-checkpoint"),
             Map.entry("weapon-flame-bellows", "p0-01-highway-checkpoint"),
+            Map.entry("armor-track-badger", "p0-01-highway-checkpoint"),
             Map.entry("armor-hover-kite", "p1-01-wasteland-relay"),
             Map.entry("weapon-missile-swarm", "p1-01-wasteland-relay"),
+            Map.entry("weapon-laser-helix", "p1-01-wasteland-relay"),
+            Map.entry("weapon-cannon-rail", "p1-01-wasteland-relay"),
             Map.entry("armor-track-bulwark", "p1-02-supply-recovery"),
             Map.entry("weapon-energy-breaker", "p1-02-supply-recovery")
     );

@@ -34,9 +34,9 @@ class LoadoutRulesTest {
 
     @Test
     void loadsTheVerticalSliceAndKeepsLegacyTermsOut() {
-        assertEquals("p0.2", catalog.catalog().getVersion());
-        assertEquals(4, catalog.catalog().getArmors().size());
-        assertEquals(5, catalog.catalog().getWeapons().size());
+        assertEquals("p0.3", catalog.catalog().getVersion());
+        assertEquals(5, catalog.catalog().getArmors().size());
+        assertEquals(7, catalog.catalog().getWeapons().size());
         assertNotNull(armor);
         assertNotNull(weapon);
         assertEquals("TRACKED", armor.getMovementType());
@@ -98,6 +98,29 @@ class LoadoutRulesTest {
         assertTrue(codes(hover, missile)
                 .contains("ENERGY_CAPACITY_TOO_LOW"));
         assertTrue(codes(armor, breaker).contains("MOUNT_TOO_LOW"));
+    }
+
+    @Test
+    void addsSecondBatchRolesWithoutReplacingExistingWeaponCycles() {
+        ArmorDefinition badger = catalog.findArmor("armor-track-badger");
+        ArmorDefinition wheel = catalog.findArmor("armor-wheel-dart");
+        ArmorDefinition hover = catalog.findArmor("armor-hover-kite");
+        ArmorWeaponDefinition laser =
+                catalog.findWeapon("weapon-laser-helix");
+        ArmorWeaponDefinition rail =
+                catalog.findWeapon("weapon-cannon-rail");
+        assertNotNull(badger);
+        assertNotNull(wheel);
+        assertNotNull(hover);
+        assertNotNull(laser);
+        assertNotNull(rail);
+        assertEquals("LIGHT", badger.getMountCapacity());
+        assertTrue(valid(badger, laser));
+        assertTrue(valid(wheel, laser));
+        assertTrue(valid(hover, rail));
+        assertTrue(codes(badger, rail).contains("MOUNT_TOO_LOW"));
+        assertEquals("LASER", laser.getWeaponKind());
+        assertEquals("SHELL", rail.getWeaponKind());
     }
 
     @Test

@@ -1,0 +1,36 @@
+{
+  "version": "1.1",
+  "run_id": "20261220T162246Z-d4a8f103",
+  "round": 1,
+  "created_at": "2026-12-20T16:22:46Z",
+  "shot_id": null,
+  "brand_lock_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/两槽位新窗口续作与技能工作流.md",
+  "brand_lock_sha256": "cc2215382d0e60232608146f2460e7c5b2f0a2acd32d59af758e29c6cbf65bf8",
+  "image_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/raw/armor-track-badger-south-c7.jpg",
+  "image_sha256": "228f8447f3a16fa97d9b400faa1e0341df24e5f382642ec7b500a51e4eccc0ab",
+  "prompt_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/prompt_versions/armor-track-c5-c8.txt",
+  "prompt_sha256": "47d9c1dadf0554aaa7558ad8c16ea41ce17a5b9d34a2ebe5804e0267c6a03cd9",
+  "generator": "holopix",
+  "model_version": "HOLO-A3 · 科幻机甲扁平UI界面模型",
+  "seed": null,
+  "meta": {
+    "reference_image_removed": true,
+    "reference_retention_note": "生成前已移除页面残留原图参考"
+  },
+  "verdict": "REVISE",
+  "confidence": "MEDIUM",
+  "working": [
+    "清除参考图后生成正确的无人履带底盘，没有炮塔、炮管或机械臂。",
+    "双履带、中央圆形空炮座、散热格栅和装甲盖板完整，俯视角度稳定。",
+    "冷灰蓝材质、少量橙/青灯和磨损质感与系列一致。"
+  ],
+  "issues": [
+    {
+      "layer": "Composition",
+      "severity": "major",
+      "note": "上甲板左右灯组、检修盖和高低结构不对称，右上方还有单侧天线，镜像旋转时轮廓会变化。",
+      "fix_type": "prompt-level",
+      "fix": "保持当前无参考图模板，明确顶甲板所有盖板、格栅和灯组必须左右成对，再生成。"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": "1.1",
+  "run_id": "20261220T162246Z-d4a8f103",
+  "round": 1,
+  "created_at": "2026-12-20T16:22:46Z",
+  "shot_id": null,
+  "brand_lock_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/两槽位新窗口续作与技能工作流.md",
+  "brand_lock_sha256": "cc2215382d0e60232608146f2460e7c5b2f0a2acd32d59af758e29c6cbf65bf8",
+  "image_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/raw/armor-track-badger-south-c5.jpg",
+  "image_sha256": "972ad73e2aefbd59d079345e39035eceeba69e36f62de5db13084ae2eb5ac10a",
+  "prompt_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/prompt_versions/armor-track-c5-c8.txt",
+  "prompt_sha256": "47d9c1dadf0554aaa7558ad8c16ea41ce17a5b9d34a2ebe5804e0267c6a03cd9",
+  "generator": "holopix",
+  "model_version": "HOLO-A3 · 科幻机甲扁平UI界面模型",
+  "seed": null,
+  "meta": {
+    "reference_image_removed": false,
+    "reference_retention_note": "生成时页面仍带残留原图参考"
+  },
+  "verdict": "REVISE",
+  "confidence": "MEDIUM",
+  "working": [
+    "双履带、中央空炮座和冷色硬表面材质清楚。",
+    "没有炮塔或人物。"
+  ],
+  "issues": [
+    {
+      "layer": "Shot Spec",
+      "severity": "major",
+      "note": "车体前下方伸出长条装甲段，右侧还有天线和不一致附件。",
+      "fix_type": "prompt-level",
+      "fix": "清除参考图并删除前后长条延伸及单侧天线后重生成。"
+    },
+    {
+      "layer": "Composition",
+      "severity": "major",
+      "note": "上下两端的突出长度不同，八方向中心与轮廓不稳定。",
+      "fix_type": "prompt-level",
+      "fix": "要求车体前后都收短，左右镜像且圆环位于几何中心。"
+    }
+  ]
+}

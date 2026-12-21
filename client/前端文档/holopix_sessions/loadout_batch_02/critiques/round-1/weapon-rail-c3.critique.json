@@ -1,0 +1,38 @@
+{
+  "version": "1.1",
+  "run_id": "20261220T161040Z-b8e4d2a7",
+  "round": 1,
+  "created_at": "2026-12-20T16:10:40Z",
+  "shot_id": null,
+  "brand_lock_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/两槽位新窗口续作与技能工作流.md",
+  "brand_lock_sha256": "cc2215382d0e60232608146f2460e7c5b2f0a2acd32d59af758e29c6cbf65bf8",
+  "image_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/raw/weapon-cannon-rail-south-c3.jpg",
+  "image_sha256": "0f8e65422840da9ae15c3cd516694c8329fbc2be37e2c06d2788aa64d61b7a66",
+  "prompt_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/prompt_versions/weapon-rail-c3-c4.txt",
+  "prompt_sha256": "7837570808b15cb94ec098285b80161cbd95d3c90b6f90098d45c797d8ca56da",
+  "generator": "holopix",
+  "model_version": "HOLO-A3 · 科幻机甲扁平UI界面模型",
+  "seed": null,
+  "verdict": "REVISE",
+  "confidence": "MEDIUM",
+  "working": [
+    "冷态表面、朝下炮口和圆形底座符合基础资源规范。",
+    "长直炮管与深灰护轨清楚，没有光束、光环或粒子。"
+  ],
+  "issues": [
+    {
+      "layer": "Shot Spec",
+      "severity": "major",
+      "note": "后部左右仍有履带状卷筒，且右上方出现天线。",
+      "fix_type": "prompt-level",
+      "fix": "删除卷筒和天线，只保留后机匣、两枚圆形检修盖和双护轨炮管。"
+    },
+    {
+      "layer": "Composition",
+      "severity": "major",
+      "note": "后机匣与天线偏置，左右轮廓不镜像，连续旋转会偏心。",
+      "fix_type": "prompt-level",
+      "fix": "明确底座、机匣、炮管共享竖直中轴，左右半身完全镜像后重生成。"
+    }
+  ]
+}

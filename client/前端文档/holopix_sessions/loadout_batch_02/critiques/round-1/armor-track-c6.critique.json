@@ -1,0 +1,42 @@
+{
+  "version": "1.1",
+  "run_id": "20261220T162246Z-d4a8f103",
+  "round": 1,
+  "created_at": "2026-12-20T16:22:46Z",
+  "shot_id": null,
+  "brand_lock_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/两槽位新窗口续作与技能工作流.md",
+  "brand_lock_sha256": "cc2215382d0e60232608146f2460e7c5b2f0a2acd32d59af758e29c6cbf65bf8",
+  "image_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/raw/armor-track-badger-south-c6.jpg",
+  "image_sha256": "3dd3a200da492e318a8ada8949302b779e94a75d36e997188b183b27af7e6b0f",
+  "prompt_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/prompt_versions/armor-track-c5-c8.txt",
+  "prompt_sha256": "47d9c1dadf0554aaa7558ad8c16ea41ce17a5b9d34a2ebe5804e0267c6a03cd9",
+  "generator": "holopix",
+  "model_version": "HOLO-A3 · 科幻机甲扁平UI界面模型",
+  "seed": null,
+  "meta": {
+    "reference_image_removed": false,
+    "reference_retention_note": "生成时页面仍带残留原图参考"
+  },
+  "verdict": "REVISE",
+  "confidence": "MEDIUM",
+  "working": [
+    "高俯视、双履带和圆形空炮座清晰。",
+    "冷灰蓝材质与系列一致。"
+  ],
+  "issues": [
+    {
+      "layer": "Shot Spec",
+      "severity": "major",
+      "note": "车体正前方形成一条长中央履带，并带有炮架式前突，违反两条短侧履带和空炮座结构。",
+      "fix_type": "prompt-level",
+      "fix": "清除残留参考图并删除中央履带/炮架，只保留左右两条履带。"
+    },
+    {
+      "layer": "Composition",
+      "severity": "major",
+      "note": "中央长条使前后轮廓失衡，无法在八方向中保持一致占地和中心。",
+      "fix_type": "prompt-level",
+      "fix": "重新采用紧凑履带底盘模板并在无参考图状态生成。"
+    }
+  ]
+}

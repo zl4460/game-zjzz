@@ -1,0 +1,45 @@
+{
+  "version": "1.1",
+  "run_id": "20261220T160342Z-7f3a9c21",
+  "round": 1,
+  "created_at": "2026-12-20T16:03:42Z",
+  "shot_id": null,
+  "brand_lock_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/两槽位新窗口续作与技能工作流.md",
+  "brand_lock_sha256": "cc2215382d0e60232608146f2460e7c5b2f0a2acd32d59af758e29c6cbf65bf8",
+  "image_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/raw/weapon-laser-helix-south-c3.jpg",
+  "image_sha256": "c770150fd04011aec165c35ef1b7279d2b170322c1fdd61cecf4e4c4640fbde3",
+  "prompt_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/prompt_versions/weapon-laser-c3-c4.txt",
+  "prompt_sha256": "0308fc4aef6ea9cc2c3f08ab2a62597034f68bc10af53893e2ecb45b89c9fea6",
+  "generator": "holopix",
+  "model_version": "HOLO-A3 · 科幻机甲扁平UI界面模型",
+  "seed": null,
+  "verdict": "REJECT",
+  "confidence": "MEDIUM",
+  "working": [
+    "中央炮体与圆形底座的高俯视关系基本成立。",
+    "冷灰蓝主材质和硬表面细节清晰。"
+  ],
+  "issues": [
+    {
+      "layer": "Shot Spec",
+      "severity": "major",
+      "note": "画面出现蓝橙光束、电弧式光环、火花和两侧天线，直接违反冷态静态资源规范。",
+      "fix_type": "prompt-level",
+      "fix": "不再使用任何光学、聚焦或光谱触发词，改为纯机械封闭短筒描述后重新生成。"
+    },
+    {
+      "layer": "Brand Lock",
+      "severity": "major",
+      "note": "发光环与放射状光束把情绪变成高能激活态，与冷态系列锁冲突。",
+      "fix_type": "prompt-level",
+      "fix": "移除所有光源、光环和亮色，重新生成关机状态。"
+    },
+    {
+      "layer": "Composition",
+      "severity": "major",
+      "note": "左右附件明显不对称，旋转时会被读成偏心炮塔。",
+      "fix_type": "prompt-level",
+      "fix": "限制为圆形底座、宽扁机匣和中央短筒三个对称结构，重新生成。"
+    }
+  ]
+}

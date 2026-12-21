@@ -1,0 +1,38 @@
+{
+  "version": "1.1",
+  "run_id": "20261220T161040Z-b8e4d2a7",
+  "round": 1,
+  "created_at": "2026-12-20T16:10:40Z",
+  "shot_id": null,
+  "brand_lock_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/两槽位新窗口续作与技能工作流.md",
+  "brand_lock_sha256": "cc2215382d0e60232608146f2460e7c5b2f0a2acd32d59af758e29c6cbf65bf8",
+  "image_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/raw/weapon-cannon-rail-south-c4.jpg",
+  "image_sha256": "ca3658d59d7626b4a33f8f9187c83fe845cb9adc8e1dbf1a3a4659330d2828d3",
+  "prompt_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/prompt_versions/weapon-rail-c3-c4.txt",
+  "prompt_sha256": "7837570808b15cb94ec098285b80161cbd95d3c90b6f90098d45c797d8ca56da",
+  "generator": "holopix",
+  "model_version": "HOLO-A3 · 科幻机甲扁平UI界面模型",
+  "seed": null,
+  "verdict": "REVISE",
+  "confidence": "MEDIUM",
+  "working": [
+    "炮口朝下、双护轨直线清楚，冷灰蓝材质与磨损统一。",
+    "没有光束、电弧、火花、烟雾、粒子或亮灯。"
+  ],
+  "issues": [
+    {
+      "layer": "Shot Spec",
+      "severity": "major",
+      "note": "右上方有一根天线和一个偏置圆筒附件，违反三个对称结构限制。",
+      "fix_type": "prompt-level",
+      "fix": "去掉天线和偏置圆筒，只保留镜像的机匣与双护轨。"
+    },
+    {
+      "layer": "Composition",
+      "severity": "major",
+      "note": "右侧附件打破左右镜像，旋转时会造成可见偏心。",
+      "fix_type": "prompt-level",
+      "fix": "强调机匣左右完全相同且所有顶部件成对对称后重生成。"
+    }
+  ]
+}

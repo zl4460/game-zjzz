@@ -1,0 +1,42 @@
+{
+  "version": "1.1",
+  "run_id": "20261220T162246Z-d4a8f103",
+  "round": 1,
+  "created_at": "2026-12-20T16:22:46Z",
+  "shot_id": null,
+  "brand_lock_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/两槽位新窗口续作与技能工作流.md",
+  "brand_lock_sha256": "cc2215382d0e60232608146f2460e7c5b2f0a2acd32d59af758e29c6cbf65bf8",
+  "image_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/raw/armor-track-badger-south-c4.jpg",
+  "image_sha256": "04a1d77c0673f2c32802f14632d4d972f7bd3bacbb9e84a2a89c35eb2ab438ae",
+  "prompt_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/prompt_versions/armor-track-c3-c4.txt",
+  "prompt_sha256": "9f1a258e8445adae148cebab438f14d1a5fd60888817f80f14d81552ba39248a",
+  "generator": "holopix",
+  "model_version": "HOLO-A3 · 科幻机甲扁平UI界面模型",
+  "seed": null,
+  "meta": {
+    "reference_image_removed": false,
+    "reference_retention_note": "生成时页面仍带残留原图参考"
+  },
+  "verdict": "REVISE",
+  "confidence": "MEDIUM",
+  "working": [
+    "空炮座盖板完整，顶视与冷灰蓝材质可用。",
+    "双履带位于车体左右。"
+  ],
+  "issues": [
+    {
+      "layer": "Shot Spec",
+      "severity": "major",
+      "note": "底盘侧前方生成大型机械臂/炮架并向前伸出，混入武器结构。",
+      "fix_type": "prompt-level",
+      "fix": "清除参考图，只保留履带底盘、车顶和空炮座。"
+    },
+    {
+      "layer": "Composition",
+      "severity": "major",
+      "note": "圆环和机械延伸件偏置，左右高度不对称。",
+      "fix_type": "prompt-level",
+      "fix": "改用第一版稳定模板并清除参考图，强化紧凑、镜像、空炮座。"
+    }
+  ]
+}

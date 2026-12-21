@@ -1,0 +1,62 @@
+{
+  "armors": [
+    {
+      "id": "armor-track-badger",
+      "source": "armor-track-badger-south-c8.jpg",
+      "directions": [
+        "S",
+        "SE",
+        "E",
+        "NE",
+        "N",
+        "NW",
+        "W",
+        "SW"
+      ],
+      "frameSize": 512,
+      "atlasSize": [
+        2048,
+        1024
+      ],
+      "footprintRadius": 190,
+      "bodyPivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "turretPivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    }
+  ],
+  "weapons": [
+    {
+      "id": "weapon-laser-helix",
+      "source": "weapon-laser-helix-south-c6.jpg",
+      "frameSize": 512,
+      "targetDiameter": 420,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "muzzleOffset": {
+        "x": 12.48,
+        "y": -194.97
+      }
+    },
+    {
+      "id": "weapon-cannon-rail",
+      "source": "weapon-cannon-rail-south-c6.jpg",
+      "frameSize": 512,
+      "targetDiameter": 448,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "muzzleOffset": {
+        "x": 1.45,
+        "y": -212.68
+      }
+    }
+  ]
+}

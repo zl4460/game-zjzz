@@ -1,0 +1,39 @@
+{
+  "version": "1.1",
+  "run_id": "20261220T160342Z-7f3a9c21",
+  "round": 1,
+  "created_at": "2026-12-20T16:03:42Z",
+  "shot_id": null,
+  "brand_lock_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/两槽位新窗口续作与技能工作流.md",
+  "brand_lock_sha256": "cc2215382d0e60232608146f2460e7c5b2f0a2acd32d59af758e29c6cbf65bf8",
+  "image_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/raw/weapon-laser-helix-south-c1.jpg",
+  "image_sha256": "56756b86f9c01405b5e08e899b8bc179f918ef4e879cff9302838f1c06351885",
+  "prompt_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/prompt_versions/weapon-laser-c1-c2.txt",
+  "prompt_sha256": "7035572cf621426e3811afce8fffc31be96f56f49edda54323565e3be93de376",
+  "generator": "holopix",
+  "model_version": "HOLO-A3 · 科幻机甲扁平UI界面模型",
+  "seed": null,
+  "verdict": "REVISE",
+  "confidence": "MEDIUM",
+  "working": [
+    "主体炮口朝画面正下方，底座转轴和纵向炮管关系清楚。",
+    "冷灰蓝金属与磨损质感延续当前系列。",
+    "炮塔主体完整，没有人物、烟雾或炮弹飞行特效。"
+  ],
+  "issues": [
+    {
+      "layer": "Shot Spec",
+      "severity": "major",
+      "note": "右侧和后下方出现轮胎/履带状部件，违反独立旋转武器不得携带底盘结构的约束。",
+      "fix_type": "prompt-level",
+      "fix": "移除轮胎、履带和侧舱，只保留圆形底座、封闭机匣和单根中央短筒；改用纯文字重新生成。"
+    },
+    {
+      "layer": "Brand Lock",
+      "severity": "major",
+      "note": "底座内圈有明亮橙色通电环，读成正在工作的能量武器，而不是冷态未通电装备。",
+      "fix_type": "prompt-level",
+      "fix": "把内圈改为完全哑光、无灯条、无橙色高亮的封闭机械环，重新生成。"
+    }
+  ]
+}

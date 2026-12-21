@@ -191,12 +191,15 @@ function fallbackUnlockReason(itemId: string): string {
         itemId === 'armor-wheel-dart'
         || itemId === 'weapon-autocannon-vulcan'
         || itemId === 'weapon-flame-bellows'
+        || itemId === 'armor-track-badger'
     ) {
         return '通关 1-1 公路检查站解锁';
     }
     if (
         itemId === 'armor-hover-kite'
         || itemId === 'weapon-missile-swarm'
+        || itemId === 'weapon-laser-helix'
+        || itemId === 'weapon-cannon-rail'
     ) {
         return '通关 1-2 废土中继站解锁';
     }

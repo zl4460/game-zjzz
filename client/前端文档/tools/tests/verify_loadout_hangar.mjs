@@ -107,7 +107,7 @@ try {
     );
     controller.initialize();
     assert.equal(lastModel.activeSlot, 'armor');
-    assert.equal(lastModel.candidates.length, 4);
+    assert.equal(lastModel.candidates.length, 5);
     assert.match(lastModel.statsLines.join('\n'), /耐久 1000/);
     assert.equal(lastModel.upgrade.level, 1);
     assert.equal(lastModel.upgrade.cost.metal, 60);
@@ -171,7 +171,7 @@ try {
         id: 88,
         name: '服务端权威蓝图',
         version: 2,
-        configVersion: 'p0.2',
+        configVersion: 'p0.3',
     };
     let backendSaveCalls = 0;
     const backend = {

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import uuid
@@ -50,6 +51,7 @@ class ArmorAsset:
     footprint: int
     pivot_640: tuple[float, float]
     exclude_boxes_640: tuple[tuple[float, float, float, float], ...] = ()
+    clean_shadow: bool = False
 
 
 @dataclass(frozen=True)
@@ -63,7 +65,7 @@ class WeaponAsset:
     close_kernel: int = 0
 
 
-ARMORS = (
+BATCH_01_ARMORS = (
     ArmorAsset(
         "armor-wheel-dart",
         "armor-wheel-dart-south.jpg",
@@ -85,7 +87,7 @@ ARMORS = (
     ),
 )
 
-WEAPONS = (
+BATCH_01_WEAPONS = (
     WeaponAsset(
         "weapon-autocannon-vulcan",
         "weapon-autocannon-vulcan-south.jpg",
@@ -117,25 +119,76 @@ WEAPONS = (
     ),
 )
 
+BATCH_02_ARMORS = (
+    ArmorAsset(
+        "armor-track-badger",
+        "armor-track-badger-south-c8.jpg",
+        380,
+        (320.0, 260.0),
+        clean_shadow=True,
+    ),
+)
+
+BATCH_02_WEAPONS = (
+    WeaponAsset(
+        "weapon-laser-helix",
+        "weapon-laser-helix-south-c6.jpg",
+        420,
+        (296.0, 270.8),
+        (314.0, 552.0),
+    ),
+    WeaponAsset(
+        "weapon-cannon-rail",
+        "weapon-cannon-rail-south-c6.jpg",
+        448,
+        (298.0, 258.0),
+        (300.0, 552.0),
+    ),
+)
+
 
 def main() -> None:
+    global BATCH_ROOT, RAW_ROOT, PREVIEW_ROOT, MANIFEST_PATH
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--batch",
+        choices=("01", "02"),
+        default="01",
+    )
+    args = parser.parse_args()
+    if args.batch == "01":
+        batch_name = "loadout_batch_01"
+        armors = BATCH_01_ARMORS
+        weapons = BATCH_01_WEAPONS
+    else:
+        batch_name = "loadout_batch_02"
+        armors = BATCH_02_ARMORS
+        weapons = BATCH_02_WEAPONS
+    BATCH_ROOT = DOCS_ROOT / "holopix_sessions" / batch_name
+    RAW_ROOT = BATCH_ROOT / "raw"
+    PREVIEW_ROOT = BATCH_ROOT / "previews"
+    MANIFEST_PATH = BATCH_ROOT / "manifest.json"
     PREVIEW_ROOT.mkdir(parents=True, exist_ok=True)
     manifest = {"armors": [], "weapons": []}
-    for armor in ARMORS:
+    for armor in armors:
         manifest["armors"].append(build_armor(armor))
-    for weapon in WEAPONS:
+    for weapon in weapons:
         manifest["weapons"].append(build_weapon(weapon))
     MANIFEST_PATH.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    print(f"batch-01 assets built: {MANIFEST_PATH}")
+    print(f"batch-{args.batch} assets built: {MANIFEST_PATH}")
 
 
 def build_armor(asset: ArmorAsset) -> dict:
     raw = load_rgb(RAW_ROOT / asset.raw_name)
     height, width = raw.shape[:2]
-    mask = armor_mask(raw, asset.exclude_boxes_640)
+    mask = armor_mask(
+        raw,
+        asset.exclude_boxes_640,
+        asset.clean_shadow,
+    )
     rgba = apply_alpha(raw, mask)
     pivot = scale_point_640(asset.pivot_640, width, height)
     radius = radial_extent(rgba[:, :, 3], pivot)
@@ -247,6 +300,7 @@ def build_weapon(asset: WeaponAsset) -> dict:
 def armor_mask(
     rgb: np.ndarray,
     exclude_boxes_640: tuple[tuple[float, float, float, float], ...],
+    clean_shadow: bool = False,
 ) -> np.ndarray:
     work = resize_for_mask(rgb)
     bgr = cv2.cvtColor(work, cv2.COLOR_RGB2BGR)
@@ -259,9 +313,17 @@ def armor_mask(
     lap = np.abs(cv2.Laplacian(gray, cv2.CV_32F, ksize=3))
     texture = cv2.GaussianBlur(lap, (7, 7), 1.5)
     seed = (
-        (chroma > 38)
-        | ((texture > 9) & (grad > 20))
-        | (gray > 165)
+        (
+            ((chroma > 45) & (texture > 7))
+            | ((texture > 9) & (grad > 20))
+            | (gray > 165)
+        )
+        if clean_shadow
+        else (
+            (chroma > 38)
+            | ((texture > 9) & (grad > 20))
+            | (gray > 165)
+        )
     ).astype(np.uint8)
     seed = keep_components(seed, 12)
     mask = cv2.morphologyEx(
@@ -279,7 +341,7 @@ def armor_mask(
         right = min(width, round(x1 * width))
         bottom = min(height, round(y1 * height))
         mask[top:bottom, left:right] = 0
-    fill_small_holes(mask, 1000)
+    fill_small_holes(mask, 30000 if clean_shadow else 1000)
     return restore_mask_size(mask, rgb.shape[1], rgb.shape[0])
 
 

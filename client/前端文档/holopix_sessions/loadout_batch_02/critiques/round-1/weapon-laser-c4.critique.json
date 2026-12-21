@@ -1,0 +1,45 @@
+{
+  "version": "1.1",
+  "run_id": "20261220T160342Z-7f3a9c21",
+  "round": 1,
+  "created_at": "2026-12-20T16:03:42Z",
+  "shot_id": null,
+  "brand_lock_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/两槽位新窗口续作与技能工作流.md",
+  "brand_lock_sha256": "cc2215382d0e60232608146f2460e7c5b2f0a2acd32d59af758e29c6cbf65bf8",
+  "image_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/raw/weapon-laser-helix-south-c4.jpg",
+  "image_sha256": "62aa3beeb273eacb48b7c71ef1c42e9f78de01c4ca0af91a8323c17184a84f93",
+  "prompt_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_batch_02/prompt_versions/weapon-laser-c3-c4.txt",
+  "prompt_sha256": "0308fc4aef6ea9cc2c3f08ab2a62597034f68bc10af53893e2ecb45b89c9fea6",
+  "generator": "holopix",
+  "model_version": "HOLO-A3 · 科幻机甲扁平UI界面模型",
+  "seed": null,
+  "verdict": "REJECT",
+  "confidence": "MEDIUM",
+  "working": [
+    "主体完整居中，炮口朝下。",
+    "关闭的深色前镜片可以辨认，机械磨损材质与系列一致。"
+  ],
+  "issues": [
+    {
+      "layer": "Shot Spec",
+      "severity": "major",
+      "note": "底座、线缆、外置盒体和后置罐体带多处橙白高亮，并有多根天线与偏置外设。",
+      "fix_type": "prompt-level",
+      "fix": "删除所有外置附件并完全禁止亮灯与天线，重新生成。"
+    },
+    {
+      "layer": "Brand Lock",
+      "severity": "major",
+      "note": "环形灯带与高亮管线形成活跃通电状态，不符合冷态资产。",
+      "fix_type": "prompt-level",
+      "fix": "改为全哑光深灰蓝、所有灯块熄灭的关机形态。"
+    },
+    {
+      "layer": "Composition",
+      "severity": "major",
+      "note": "后部机匣、天线和右侧外置盒偏移旋转轴，连续旋转会明显偏心。",
+      "fix_type": "prompt-level",
+      "fix": "只保留镜像对称的三结构轮廓并重新生成。"
+    }
+  ]
+}

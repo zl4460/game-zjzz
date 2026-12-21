@@ -1,5 +1,5 @@
 {
-  "version": "p0.2",
+  "version": "p0.3",
   "armors": [
     {
       "id": "armor-track-test",
@@ -31,11 +31,26 @@
           "W": "ui/Loadout/Armor/armor-track-test/w",
           "SW": "ui/Loadout/Armor/armor-track-test/sw"
         },
-        "directionOrder": ["S", "SE", "E", "NE", "N", "NW", "W", "SW"],
+        "directionOrder": [
+          "S",
+          "SE",
+          "E",
+          "NE",
+          "N",
+          "NW",
+          "W",
+          "SW"
+        ],
         "frameWidth": 512,
         "frameHeight": 512,
-        "bodyPivot": { "x": 0.5, "y": 0.5 },
-        "turretPivot": { "x": 0.5, "y": 0.5 },
+        "bodyPivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "turretPivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
         "footprintRadius": 224
       }
     },
@@ -69,11 +84,26 @@
           "W": "ui/Loadout/Armor/armor-wheel-dart/w",
           "SW": "ui/Loadout/Armor/armor-wheel-dart/sw"
         },
-        "directionOrder": ["S", "SE", "E", "NE", "N", "NW", "W", "SW"],
+        "directionOrder": [
+          "S",
+          "SE",
+          "E",
+          "NE",
+          "N",
+          "NW",
+          "W",
+          "SW"
+        ],
         "frameWidth": 512,
         "frameHeight": 512,
-        "bodyPivot": { "x": 0.5, "y": 0.5 },
-        "turretPivot": { "x": 0.5, "y": 0.5 },
+        "bodyPivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "turretPivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
         "footprintRadius": 172
       }
     },
@@ -107,11 +137,26 @@
           "W": "ui/Loadout/Armor/armor-hover-kite/w",
           "SW": "ui/Loadout/Armor/armor-hover-kite/sw"
         },
-        "directionOrder": ["S", "SE", "E", "NE", "N", "NW", "W", "SW"],
+        "directionOrder": [
+          "S",
+          "SE",
+          "E",
+          "NE",
+          "N",
+          "NW",
+          "W",
+          "SW"
+        ],
         "frameWidth": 512,
         "frameHeight": 512,
-        "bodyPivot": { "x": 0.5, "y": 0.5 },
-        "turretPivot": { "x": 0.5, "y": 0.5 },
+        "bodyPivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "turretPivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
         "footprintRadius": 196
       }
     },
@@ -145,12 +190,80 @@
           "W": "ui/Loadout/Armor/armor-track-bulwark/w",
           "SW": "ui/Loadout/Armor/armor-track-bulwark/sw"
         },
-        "directionOrder": ["S", "SE", "E", "NE", "N", "NW", "W", "SW"],
+        "directionOrder": [
+          "S",
+          "SE",
+          "E",
+          "NE",
+          "N",
+          "NW",
+          "W",
+          "SW"
+        ],
         "frameWidth": 512,
         "frameHeight": 512,
-        "bodyPivot": { "x": 0.5, "y": 0.5 },
-        "turretPivot": { "x": 0.5, "y": 0.5 },
+        "bodyPivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "turretPivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
         "footprintRadius": 232
+      }
+    },
+    {
+      "id": "armor-track-badger",
+      "kind": "ARMOR",
+      "name": "履带山狸装甲",
+      "quality": "STANDARD",
+      "tier": "I",
+      "movementType": "TRACKED",
+      "weaponMountMode": "ROTATING",
+      "mountCapacity": "LIGHT",
+      "base": {
+        "maxHp": 900,
+        "armorRating": 28,
+        "moveSpeed": 112,
+        "energyCapacity": 82,
+        "energyRegen": 16
+      },
+      "visual": {
+        "assetState": "READY",
+        "displaySouth": "ui/Loadout/Armor/armor-track-badger/s",
+        "eightDirectionAtlas": "ui/Loadout/Armor/armor-track-badger/armor-track-badger-8dir",
+        "directionFrames": {
+          "S": "ui/Loadout/Armor/armor-track-badger/s",
+          "SE": "ui/Loadout/Armor/armor-track-badger/se",
+          "E": "ui/Loadout/Armor/armor-track-badger/e",
+          "NE": "ui/Loadout/Armor/armor-track-badger/ne",
+          "N": "ui/Loadout/Armor/armor-track-badger/n",
+          "NW": "ui/Loadout/Armor/armor-track-badger/nw",
+          "W": "ui/Loadout/Armor/armor-track-badger/w",
+          "SW": "ui/Loadout/Armor/armor-track-badger/sw"
+        },
+        "directionOrder": [
+          "S",
+          "SE",
+          "E",
+          "NE",
+          "N",
+          "NW",
+          "W",
+          "SW"
+        ],
+        "frameWidth": 512,
+        "frameHeight": 512,
+        "bodyPivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "turretPivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "footprintRadius": 190
       }
     }
   ],
@@ -176,8 +289,14 @@
         "assetState": "READY",
         "southSprite": "ui/Loadout/Weapon/weapon-cannon-test/weapon-cannon-test",
         "frameSize": 512,
-        "pivot": { "x": 0.493869, "y": 0.643959 },
-        "muzzleOffset": { "x": 1.63, "y": -280.98 },
+        "pivot": {
+          "x": 0.493869,
+          "y": 0.643959
+        },
+        "muzzleOffset": {
+          "x": 1.63,
+          "y": -280.98
+        },
         "displayScale": 1
       }
     },
@@ -202,8 +321,14 @@
         "assetState": "READY",
         "southSprite": "ui/Loadout/Weapon/weapon-autocannon-vulcan/weapon-autocannon-vulcan",
         "frameSize": 512,
-        "pivot": { "x": 0.5, "y": 0.5 },
-        "muzzleOffset": { "x": -4.7, "y": -212.1 },
+        "pivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "muzzleOffset": {
+          "x": -4.7,
+          "y": -212.1
+        },
         "displayScale": 1
       }
     },
@@ -228,8 +353,14 @@
         "assetState": "READY",
         "southSprite": "ui/Loadout/Weapon/weapon-flame-bellows/weapon-flame-bellows",
         "frameSize": 512,
-        "pivot": { "x": 0.5, "y": 0.5 },
-        "muzzleOffset": { "x": 0.1, "y": -212.6 },
+        "pivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "muzzleOffset": {
+          "x": 0.1,
+          "y": -212.6
+        },
         "displayScale": 1
       }
     },
@@ -254,8 +385,14 @@
         "assetState": "READY",
         "southSprite": "ui/Loadout/Weapon/weapon-missile-swarm/weapon-missile-swarm",
         "frameSize": 512,
-        "pivot": { "x": 0.5, "y": 0.5 },
-        "muzzleOffset": { "x": 0.9, "y": -14.3 },
+        "pivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "muzzleOffset": {
+          "x": 0.9,
+          "y": -14.3
+        },
         "displayScale": 1
       }
     },
@@ -280,8 +417,78 @@
         "assetState": "READY",
         "southSprite": "ui/Loadout/Weapon/weapon-energy-breaker/weapon-energy-breaker",
         "frameSize": 512,
-        "pivot": { "x": 0.5, "y": 0.5 },
-        "muzzleOffset": { "x": 1.6, "y": -227.0 },
+        "pivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "muzzleOffset": {
+          "x": 1.6,
+          "y": -227
+        },
+        "displayScale": 1
+      }
+    },
+    {
+      "id": "weapon-laser-helix",
+      "kind": "WEAPON",
+      "name": "棱镜激光炮",
+      "quality": "STANDARD",
+      "tier": "I",
+      "weaponKind": "LASER",
+      "requiredMount": "LIGHT",
+      "base": {
+        "damage": 30,
+        "attackInterval": 0.28,
+        "attackRange": 360,
+        "penetration": 34,
+        "energyCostPerShot": 8,
+        "projectileSpeed": 780,
+        "projectileRadius": 2
+      },
+      "visual": {
+        "assetState": "READY",
+        "southSprite": "ui/Loadout/Weapon/weapon-laser-helix/weapon-laser-helix",
+        "frameSize": 512,
+        "pivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "muzzleOffset": {
+          "x": 12.5,
+          "y": -195
+        },
+        "displayScale": 1
+      }
+    },
+    {
+      "id": "weapon-cannon-rail",
+      "kind": "WEAPON",
+      "name": "蓄能磁轨炮",
+      "quality": "STANDARD",
+      "tier": "I",
+      "weaponKind": "SHELL",
+      "requiredMount": "STANDARD",
+      "base": {
+        "damage": 120,
+        "attackInterval": 2.2,
+        "attackRange": 360,
+        "penetration": 30,
+        "energyCostPerShot": 20,
+        "projectileSpeed": 380,
+        "projectileRadius": 7
+      },
+      "visual": {
+        "assetState": "READY",
+        "southSprite": "ui/Loadout/Weapon/weapon-cannon-rail/weapon-cannon-rail",
+        "frameSize": 512,
+        "pivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "muzzleOffset": {
+          "x": 1.4,
+          "y": -212.7
+        },
         "displayScale": 1
       }
     }
