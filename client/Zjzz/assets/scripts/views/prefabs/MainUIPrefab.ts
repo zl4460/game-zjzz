@@ -379,11 +379,22 @@ export class MainUIPrefab extends Component {
             this.missionProgressValueLabel,
             `${completedCount} / ${total}`,
         );
+        const chipRewards = selected?.rewards?.chipRewards ?? {};
+        const chipRewardCount = Object.keys(chipRewards).reduce(
+            (sum, chipId) => sum + chipRewards[chipId],
+            0,
+        );
+        const rewardBonus = selected?.milestoneLabel
+            ? `\n${selected.milestoneLabel}`
+            : chipRewardCount > 0
+                ? `\n芯片奖励 ×${chipRewardCount}`
+                : '';
         this.setLabel(
             this.missionRewardValueLabel,
             selected?.rewards
                 ? `金属 +${selected.rewards.metal}   晶体 +${selected.rewards.crystal}`
                     + `   校准芯片 +${selected.rewards.calibrationChips}`
+                    + rewardBonus
                 : '待配置',
         );
         this.renderMissionRows(objectives, completedCount);

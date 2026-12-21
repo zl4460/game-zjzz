@@ -79,6 +79,26 @@ try {
         version: 'server-test',
         rules: [
             {
+                prefix: 'p0-01-highway-checkpoint',
+                victory: { metal: 111, crystal: 12, calibrationChips: 3 },
+                defeat: { metal: 31, crystal: 0, calibrationChips: 0 },
+                milestones: [
+                    {
+                        completedBefore: 0,
+                        label: '首通：改良芯片×6',
+                        reward: {
+                            metal: 111,
+                            crystal: 12,
+                            calibrationChips: 3,
+                            chipRewards: {
+                                'chip-armor-hp-fine': 1,
+                                'chip-weapon-rate-fine': 1,
+                            },
+                        },
+                    },
+                ],
+            },
+            {
                 prefix: '',
                 victory: { metal: 111, crystal: 12, calibrationChips: 3 },
                 defeat: { metal: 31, crystal: 0, calibrationChips: 0 },
@@ -90,8 +110,15 @@ try {
         { metal: 111, crystal: 12, calibrationChips: 3 },
         '在线主城预览必须读取服务端奖励目录',
     );
-    ChapterStageManager.clearRewardCatalog();
-
+    const firstClearPreview = ChapterStageManager.states(initial)[0];
+    assert.equal(
+        firstClearPreview.milestoneLabel,
+        '首通：改良芯片×6',
+    );
+    assert.equal(
+        firstClearPreview.rewards?.chipRewards?.['chip-armor-hp-fine'],
+        1,
+    );
     const lockedSelection = ChapterStageManager.states(
         initial,
         'chapter-1-03-supply-recovery',
@@ -110,6 +137,12 @@ try {
         lastResult: 'VICTORY',
     };
     const relayStates = ChapterStageManager.states(afterCheckpoint);
+    assert.equal(
+        relayStates[0].milestoneLabel,
+        null,
+        '已完成首通后不再重复显示首通芯片包',
+    );
+    ChapterStageManager.clearRewardCatalog();
     assert.deepEqual(
         relayStates.map((stage) => stage.unlocked),
         [true, true, false],

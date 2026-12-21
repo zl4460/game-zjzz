@@ -77,6 +77,7 @@ export interface ServerBattleSettlement {
         metal: number;
         crystal: number;
         calibrationChips: number;
+        chipRewards?: Record<string, number>;
     };
     settledAt: string;
 }
@@ -85,12 +86,20 @@ export interface ServerBattleReward {
     metal: number;
     crystal: number;
     calibrationChips: number;
+    chipRewards?: Record<string, number>;
+}
+
+export interface ServerBattleRewardMilestone {
+    completedBefore: number;
+    label: string;
+    reward: ServerBattleReward;
 }
 
 export interface ServerBattleRewardRule {
     prefix: string;
     victory: ServerBattleReward;
     defeat: ServerBattleReward;
+    milestones?: ServerBattleRewardMilestone[];
 }
 
 export interface ServerBattleRewardCatalog {

@@ -208,11 +208,15 @@ class P0FlowIntegrationTest {
 
         mvc.perform(get("/api/v1/catalog/battle-rewards"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.version").value("p0.3"))
-                .andExpect(jsonPath("$.data.rules[1].prefix").value("p1-"))
-                .andExpect(jsonPath("$.data.rules[1].victory.metal").value(80))
-                .andExpect(jsonPath("$.data.rules[1].victory.crystal").value(5))
-                .andExpect(jsonPath("$.data.rules[1].victory.calibrationChips")
+                .andExpect(jsonPath("$.data.version").value("p0.4"))
+                .andExpect(jsonPath("$.data.rules[1].prefix")
+                        .value("p0-01-highway-checkpoint"))
+                .andExpect(jsonPath("$.data.rules[1].milestones[0].label")
+                        .value("首通：改良芯片×6"))
+                .andExpect(jsonPath("$.data.rules[4].prefix").value("p1-"))
+                .andExpect(jsonPath("$.data.rules[4].victory.metal").value(80))
+                .andExpect(jsonPath("$.data.rules[4].victory.crystal").value(5))
+                .andExpect(jsonPath("$.data.rules[4].victory.calibrationChips")
                         .value(1));
     }
 

@@ -92,10 +92,18 @@ export class ChapterStageManager {
     }
 
     static stages(chapterId = 'chapter-1'): readonly ChapterStageDefinition[] {
-        return (CHAPTERS.get(chapterId) ?? []).map((stage) => ({
-            ...stage,
-            rewards: this.rewardsFor(stage.battleStageId, stage.rewards),
-        }));
+        return (CHAPTERS.get(chapterId) ?? []).map((stage) => {
+            const reward = this.rewardView(
+                stage.battleStageId,
+                stage.rewards,
+                null,
+            );
+            return {
+                ...stage,
+                rewards: reward.rewards,
+                milestoneLabel: reward.label,
+            };
+        });
     }
 
     static findById(stageId: string): ChapterStageDefinition | null {
@@ -131,13 +139,21 @@ export class ChapterStageManager {
             const previousCompletions = previous
                 ? progress.stages[previous.battleStageId]?.completions ?? 0
                 : 0;
+            const completions = progressEntry?.completions ?? 0;
+            const reward = this.rewardView(
+                stage.battleStageId,
+                stage.rewards,
+                completions,
+            );
             return {
                 ...stage,
+                rewards: reward.rewards,
+                milestoneLabel: reward.label,
                 unlocked: previous === null || previousCompletions > 0,
-                completed: (progressEntry?.completions ?? 0) > 0,
+                completed: completions > 0,
                 selected: false,
                 attempts: progressEntry?.attempts ?? 0,
-                completions: progressEntry?.completions ?? 0,
+                completions,
                 lockedBy: previous !== null && previousCompletions === 0
                     ? `${previous.chapterNumber}-${previous.stageNumber} ${previous.displayName}`
                     : null,
@@ -172,15 +188,33 @@ export class ChapterStageManager {
         ) ?? null;
     }
 
-    private static rewardsFor(
+    private static rewardView(
         battleStageId: string,
         fallback: ChapterStageDefinition['rewards'],
-    ): ChapterStageDefinition['rewards'] {
+        completedBefore: number | null,
+    ): {
+        rewards: ChapterStageDefinition['rewards'];
+        label: string | null;
+    } {
         if (!rewardCatalog) {
-            return fallback;
+            return { rewards: fallback, label: null };
         }
         const matched = matchingRule(rewardCatalog.rules, battleStageId);
-        return matched ? matched.victory : fallback;
+        if (!matched) {
+            return { rewards: fallback, label: null };
+        }
+        if (completedBefore !== null) {
+            const milestone = matched.milestones?.find(
+                (candidate) => candidate.completedBefore === completedBefore,
+            );
+            if (milestone) {
+                return {
+                    rewards: milestone.reward,
+                    label: milestone.label,
+                };
+            }
+        }
+        return { rewards: matched.victory, label: null };
     }
 }
 

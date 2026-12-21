@@ -12,7 +12,9 @@ export interface ChapterStageDefinition {
         metal: number;
         crystal: number;
         calibrationChips: number;
+        chipRewards?: Record<string, number>;
     } | null;
+    milestoneLabel?: string | null;
 }
 
 export interface ChapterStageState extends ChapterStageDefinition {

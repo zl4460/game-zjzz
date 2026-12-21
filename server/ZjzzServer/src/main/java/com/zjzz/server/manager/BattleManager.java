@@ -12,10 +12,13 @@ import com.zjzz.server.model.BattleStartRequest;
 import com.zjzz.server.model.BattleStartResponse;
 import com.zjzz.server.model.RewardResponse;
 import com.zjzz.server.model.PartGrowthSnapshot;
+import com.zjzz.server.model.StageProgressResponse;
 import com.zjzz.server.repository.BattleRepository;
 import com.zjzz.server.repository.BlueprintRepository;
 import com.zjzz.server.repository.ItemInventoryRepository;
+import com.zjzz.server.repository.LoadoutRepository;
 import com.zjzz.server.repository.PlayerRepository;
+import com.zjzz.server.repository.ProgressRepository;
 import com.zjzz.server.repository.WalletRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -38,10 +41,12 @@ public class BattleManager {
     private final PlayerRepository players;
     private final WalletRepository wallets;
     private final ItemInventoryRepository items;
+    private final LoadoutRepository loadouts;
     private final BattleRewardManager rewardManager;
     private final AssemblyManager assembly;
     private final PlayerStateManager playerState;
     private final ProgressManager progress;
+    private final ProgressRepository progressRepository;
     private final PartGrowthManager growthManager;
     private final ObjectMapper objectMapper;
     private final SecureRandom random = new SecureRandom();
@@ -53,10 +58,12 @@ public class BattleManager {
             PlayerRepository players,
             WalletRepository wallets,
             ItemInventoryRepository items,
+            LoadoutRepository loadouts,
             BattleRewardManager rewardManager,
             AssemblyManager assembly,
             PlayerStateManager playerState,
             ProgressManager progress,
+            ProgressRepository progressRepository,
             PartGrowthManager growthManager,
             ObjectMapper objectMapper,
             @Value("${app.battle.settlement-window-seconds}") long settlementWindowSeconds
@@ -69,10 +76,12 @@ public class BattleManager {
         this.players = players;
         this.wallets = wallets;
         this.items = items;
+        this.loadouts = loadouts;
         this.rewardManager = rewardManager;
         this.assembly = assembly;
         this.playerState = playerState;
         this.progress = progress;
+        this.progressRepository = progressRepository;
         this.growthManager = growthManager;
         this.objectMapper = objectMapper;
         this.settlementWindowSeconds = settlementWindowSeconds;
@@ -194,9 +203,16 @@ public class BattleManager {
             );
         }
 
+        StageProgressResponse stageProgress = progressRepository
+                .loadStages(playerId)
+                .get(battle.getStageId());
+        int completedBefore = stageProgress == null
+                ? 0
+                : stageProgress.getCompletions();
         BattleReward reward = rewardManager.rewardFor(
                 battle.getStageId(),
-                result
+                result,
+                completedBefore
         );
         long metal = reward.getMetal();
         long crystal = reward.getCrystal();
@@ -239,6 +255,17 @@ public class BattleManager {
                     battleId
             );
         }
+        for (Map.Entry<String, Integer> rewardChip
+                : reward.getChipRewards().entrySet()) {
+            if (rewardChip.getValue() <= 0) {
+                continue;
+            }
+            loadouts.creditChip(
+                    playerId,
+                    rewardChip.getKey(),
+                    rewardChip.getValue()
+            );
+        }
 
         Instant settledAt = Instant.now();
         BattleSettleResponse response = new BattleSettleResponse(
@@ -247,7 +274,8 @@ public class BattleManager {
                 new RewardResponse(
                         metal,
                         crystal,
-                        reward.getCalibrationChips()
+                        reward.getCalibrationChips(),
+                        reward.getChipRewards()
                 ),
                 settledAt
         );

@@ -74,7 +74,7 @@ try {
         if (pathname === '/api/v1/catalog/battle-rewards') {
             return json({
                 data: {
-                    version: 'p0.3',
+                    version: 'p0.4',
                     rules: [
                         {
                             prefix: '',
@@ -181,7 +181,7 @@ try {
         fetchImpl,
     });
     const rewardCatalog = await network.loadBattleRewardCatalog();
-    assert.equal(rewardCatalog.version, 'p0.3');
+    assert.equal(rewardCatalog.version, 'p0.4');
     assert.equal(rewardCatalog.rules[0].victory.calibrationChips, 1);
     assert.equal(
         requests.at(-1).headers.get('Authorization'),

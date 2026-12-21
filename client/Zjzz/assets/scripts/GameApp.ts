@@ -101,11 +101,21 @@ export class GameApp extends Component {
                     result,
                     waveReached,
                     bossDefeated,
-                ).then((settlement) => settlement
-                    ? `战斗已结算：金属 +${settlement.rewards.metal}`
+                ).then((settlement) => {
+                    if (!settlement) {
+                        return null;
+                    }
+                    const chipRewards
+                        = settlement.rewards.chipRewards ?? {};
+                    const chipCount = Object.keys(chipRewards).reduce(
+                        (sum, chipId) => sum + chipRewards[chipId],
+                        0,
+                    );
+                    return `战斗已结算：金属 +${settlement.rewards.metal}`
                         + ` / 晶体 +${settlement.rewards.crystal}`
                         + ` / 校准芯片 +${settlement.rewards.calibrationChips}`
-                    : null);
+                        + (chipCount > 0 ? ` / 芯片 ×${chipCount}` : '');
+                });
             },
             loadedMission.tiledMapAsset,
         );

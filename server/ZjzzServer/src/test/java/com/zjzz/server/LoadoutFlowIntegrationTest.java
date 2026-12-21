@@ -13,6 +13,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -399,6 +400,118 @@ class LoadoutFlowIntegrationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code")
                         .value("LOADOUT_BLUEPRINT_NOT_FOUND"));
+    }
+
+    @Test
+    void chapterChipMilestonesGrantDeterministically() throws Exception {
+        String token = login("chip-milestones");
+        JsonNode initial = getState(token);
+        long blueprintId = initial.get("blueprint").get("id").asLong();
+
+        JsonNode firstClear = settleFreshVictory(
+                token,
+                blueprintId,
+                "p0-01-highway-checkpoint"
+        );
+        assertEquals(
+                1,
+                firstClear.at(
+                        "/rewards/chipRewards/chip-armor-hp-fine"
+                ).asInt()
+        );
+        assertEquals(
+                6,
+                firstClear.at("/rewards/chipRewards").size()
+        );
+        assertEquals(
+                0,
+                settleFreshVictory(
+                        token,
+                        blueprintId,
+                        "p0-01-highway-checkpoint"
+                ).at("/rewards/chipRewards").size()
+        );
+        assertEquals(
+                1,
+                settleFreshVictory(
+                        token,
+                        blueprintId,
+                        "p1-01-wasteland-relay"
+                ).at("/rewards/chipRewards/chip-weapon-rate-rare").asInt()
+        );
+
+        assertEquals(
+                1,
+                settleFreshVictory(
+                        token,
+                        blueprintId,
+                        "p1-02-supply-recovery"
+                ).at("/rewards/chipRewards/chip-armor-energy-advanced").asInt()
+        );
+        for (int completion = 2; completion <= 4; completion += 1) {
+            assertEquals(
+                    0,
+                    settleFreshVictory(
+                            token,
+                            blueprintId,
+                            "p1-02-supply-recovery"
+                    ).at("/rewards/chipRewards").size()
+            );
+        }
+        assertEquals(
+                1,
+                settleFreshVictory(
+                        token,
+                        blueprintId,
+                        "p1-02-supply-recovery"
+                ).at("/rewards/chipRewards/chip-weapon-penetration-prototype")
+                        .asInt()
+        );
+
+        mvc.perform(get("/api/v1/loadout/state")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(
+                        "$.data.chipInventory['chip-armor-hp-fine']"
+                ).value(1))
+                .andExpect(jsonPath(
+                        "$.data.chipInventory['chip-weapon-rate-rare']"
+                ).value(1))
+                .andExpect(jsonPath(
+                        "$.data.chipInventory['chip-armor-energy-advanced']"
+                ).value(1))
+                .andExpect(jsonPath(
+                        "$.data.chipInventory"
+                                + "['chip-weapon-penetration-prototype']"
+                ).value(1));
+    }
+
+    private JsonNode settleFreshVictory(
+            String token,
+            long blueprintId,
+            String stageId
+    ) throws Exception {
+        MvcResult started = mvc.perform(post("/api/v1/loadout/battles")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"stageId\":\"" + stageId + "\","
+                                + "\"blueprintId\":" + blueprintId + ","
+                                + "\"configVersion\":\"p0.3\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        String battleId = objectMapper.readTree(
+                started.getResponse().getContentAsString()
+        ).at("/data/battleId").asText();
+        MvcResult settled = mvc.perform(post("/api/v1/battles/{id}/settle", battleId)
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"result\":\"VICTORY\",\"durationMs\":60000,"
+                                + "\"waveReached\":3,\"bossDefeated\":true}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(
+                settled.getResponse().getContentAsString()
+        ).get("data");
     }
 
     private String login(String playerKey) throws Exception {
