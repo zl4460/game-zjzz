@@ -1,0 +1,47 @@
+{
+  "version": "1.1",
+  "run_id": "20261222T142147Z-8dir-breaker",
+  "round": 1,
+  "created_at": "2026-12-22T14:21:47Z",
+  "shot_id": null,
+  "brand_lock_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_generated_8dir/brand-lock.snapshot.md",
+  "brand_lock_sha256": "bccc1b9ab95617fca71828ca4b905df310ada8f16644645d4ebb7bb3017d3da8",
+  "image_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_generated_8dir/raw/weapon-energy-breaker-8dir.png",
+  "image_sha256": "0a08f58da638226d04c124583ec493170d4e64429cc905f19f06431fd2329c94",
+  "prompt_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_generated_8dir/prompts/weapon-energy-breaker-8dir.txt",
+  "prompt_sha256": "cdc7dd2820137f2ead0359734a9bcefa022f6f0c928a5700676015ff80152840",
+  "generator": "holopix",
+  "model_version": "全能编辑 G2.5 精绘版",
+  "seed": null,
+  "verdict": "ACCEPT",
+  "confidence": "MEDIUM",
+  "working": [
+    "上排 NW/N/NE、中排 W/空/E、下排 SW/S/SE 形成八个互不重复的独立方向，中心格保持空白。",
+    "每格只有圆形底座、宽厚中央机匣和一根前伸粗壮炮管；炮塔背面封闭，没有双联炮、前后贯穿结构、履带、轮胎或车体。",
+    "炮口为完整封闭的深色圆形端面，所有舱体与底座保持冷态关机，没有能量环、发光线圈、光束、电弧、火花或粒子。",
+    "冷灰蓝磨损金属、深灰炮管、对称散热块和关闭的暗橙标记与现有武器系列一致，白色背景干净。"
+  ],
+  "issues": [
+    {
+      "layer": "Continuity",
+      "severity": "minor",
+      "note": "斜向视图的炮管伸出量和机匣位置相对正交视图有少量差异，个别方向存在轻微漂移。",
+      "fix_type": "post-level",
+      "fix": "运行时按逐方向实测 directionMuzzleOffsets 从当前真实炮口生成弹丸。"
+    },
+    {
+      "layer": "Shot Spec",
+      "severity": "minor",
+      "note": "炮口内部更像完整的哑光封盖，而不是可独立辨认的能量闸门结构，但整体仍能稳定识别为关机状态的重型能量炮。",
+      "fix_type": "post-level",
+      "fix": "接受当前样片，保留完整封闭的冷态炮口，不叠加充能或发光结构。"
+    },
+    {
+      "layer": "Technical",
+      "severity": "minor",
+      "note": "源图为不透明白底，透明化后深色炮口和底座边缘可能出现少量硬边。",
+      "fix_type": "post-level",
+      "fix": "裁切脚本移除与边框连通的近白背景，并只保留最大主体连通域。"
+    }
+  ]
+}

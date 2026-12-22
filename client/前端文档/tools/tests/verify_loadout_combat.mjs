@@ -75,7 +75,7 @@ try {
     const laserWeapon = catalog.findWeapon('weapon-laser-helix');
     const vulcanWeapon = catalog.findWeapon('weapon-autocannon-vulcan');
     const missileWeapon = catalog.findWeapon('weapon-missile-swarm');
-    const rotatingWeapon = catalog.findWeapon('weapon-energy-breaker');
+    const energyBreakerWeapon = catalog.findWeapon('weapon-energy-breaker');
     assert.ok(armor);
     assert.ok(weapon);
     assert.ok(railWeapon);
@@ -83,14 +83,14 @@ try {
     assert.ok(laserWeapon);
     assert.ok(vulcanWeapon);
     assert.ok(missileWeapon);
-    assert.ok(rotatingWeapon);
+    assert.ok(energyBreakerWeapon);
     assert.equal(weapon.visual.renderMode, 'EIGHT_DIR');
-    assert.equal(rotatingWeapon.visual.renderMode, 'ROTATING');
     assert.equal(railWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(flameWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(laserWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(vulcanWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(missileWeapon.visual.renderMode, 'EIGHT_DIR');
+    assert.equal(energyBreakerWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.ok(railWeapon.visual.directionFrames);
     assert.ok(railWeapon.visual.directionMuzzleOffsets);
     const growth = {
@@ -139,6 +139,13 @@ try {
     closeTo(muzzle.x, 16.76, 'NE 炮口 X', 0.05);
     closeTo(muzzle.y, 19.76, 'NE 炮口 Y', 0.05);
 
+    const rotatingWeapon = {
+        ...weapon,
+        visual: {
+            ...weapon.visual,
+            renderMode: 'ROTATING',
+        },
+    };
     const rotatingEffective = resolveLoadoutStats(
         armor,
         rotatingWeapon,
@@ -259,6 +266,37 @@ try {
         missileNorthEastMuzzle.y,
         14.24,
         '导弹舱 NE 发射口 Y',
+        0.03,
+    );
+    const energyBreakerEffective = resolveLoadoutStats(
+        armor,
+        energyBreakerWeapon,
+        growth,
+    );
+    const energyBreakerCombat = new LoadoutCombatModel({
+        armor,
+        weapon: energyBreakerWeapon,
+        effective: energyBreakerEffective,
+    });
+    assert.equal(energyBreakerCombat.weaponDirection, 'S');
+    assert.equal(energyBreakerCombat.weaponRotationRadians, 0);
+    energyBreakerCombat.aimAt({ x: 0, y: 0 }, { x: 100, y: 100 });
+    assert.equal(energyBreakerCombat.weaponDirection, 'NE');
+    assert.equal(energyBreakerCombat.weaponRotationRadians, 0);
+    const energyBreakerNorthEastMuzzle = energyBreakerCombat.muzzlePoint({
+        x: 0,
+        y: 0,
+    });
+    closeTo(
+        energyBreakerNorthEastMuzzle.x,
+        19.31,
+        '破城能量炮 NE 炮口 X',
+        0.03,
+    );
+    closeTo(
+        energyBreakerNorthEastMuzzle.y,
+        21.48,
+        '破城能量炮 NE 炮口 Y',
         0.03,
     );
     assert.equal(railCombat.weaponAttackActive, true);

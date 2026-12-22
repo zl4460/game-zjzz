@@ -62,10 +62,6 @@ class LoadoutRulesTest {
                 weapon.getVisual().getMuzzleOffset().getY(),
                 0.01
         );
-        ArmorWeaponDefinition rotatingWeapon =
-                catalog.findWeapon("weapon-energy-breaker");
-        assertNotNull(rotatingWeapon);
-        assertEquals("ROTATING", rotatingWeapon.getVisual().getRenderMode());
         ArmorWeaponDefinition vulcan =
                 catalog.findWeapon("weapon-autocannon-vulcan");
         assertNotNull(vulcan);
@@ -75,6 +71,18 @@ class LoadoutRulesTest {
         assertEquals(
                 -184.2,
                 vulcan.getVisual().getDirectionMuzzleOffsets().get("S")
+                        .getY(),
+                0.01
+        );
+        ArmorWeaponDefinition energyBreaker =
+                catalog.findWeapon("weapon-energy-breaker");
+        assertNotNull(energyBreaker);
+        assertEquals("EIGHT_DIR", energyBreaker.getVisual().getRenderMode());
+        assertEquals(8, energyBreaker.getVisual().getDirectionFrames().size());
+        assertEquals(8, energyBreaker.getVisual().getDirectionMuzzleOffsets().size());
+        assertEquals(
+                -175.24,
+                energyBreaker.getVisual().getDirectionMuzzleOffsets().get("S")
                         .getY(),
                 0.01
         );

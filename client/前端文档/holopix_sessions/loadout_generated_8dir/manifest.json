@@ -328,6 +328,56 @@
           "y": -39.39
         }
       }
+    },
+    {
+      "id": "weapon-energy-breaker",
+      "source": "weapon-energy-breaker-8dir.png",
+      "frameSize": 512,
+      "atlas": "ui/Loadout/Weapon/weapon-energy-breaker/weapon-energy-breaker-8dir",
+      "directionFrames": {
+        "S": "ui/Loadout/Weapon/weapon-energy-breaker/s",
+        "SE": "ui/Loadout/Weapon/weapon-energy-breaker/se",
+        "E": "ui/Loadout/Weapon/weapon-energy-breaker/e",
+        "NE": "ui/Loadout/Weapon/weapon-energy-breaker/ne",
+        "N": "ui/Loadout/Weapon/weapon-energy-breaker/n",
+        "NW": "ui/Loadout/Weapon/weapon-energy-breaker/nw",
+        "W": "ui/Loadout/Weapon/weapon-energy-breaker/w",
+        "SW": "ui/Loadout/Weapon/weapon-energy-breaker/sw"
+      },
+      "muzzleOffsets": {
+        "S": {
+          "x": 0.84,
+          "y": -175.24
+        },
+        "SE": {
+          "x": 139.21,
+          "y": -101.79
+        },
+        "E": {
+          "x": 209.12,
+          "y": 31.79
+        },
+        "NE": {
+          "x": 137.32,
+          "y": 152.73
+        },
+        "N": {
+          "x": -1.32,
+          "y": 209.89
+        },
+        "NW": {
+          "x": -139.11,
+          "y": 153.33
+        },
+        "W": {
+          "x": -211.95,
+          "y": 30.9
+        },
+        "SW": {
+          "x": -141.65,
+          "y": -100.5
+        }
+      }
     }
   ]
 }

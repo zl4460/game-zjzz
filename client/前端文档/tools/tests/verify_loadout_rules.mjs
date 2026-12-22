@@ -89,10 +89,29 @@ try {
     closeTo(weapon.visual.pivot.y, 0.5, '默认重炮枢轴 Y');
     closeTo(weapon.visual.muzzleOffset.x, 0.68, '默认重炮 S 炮口偏移 X');
     closeTo(weapon.visual.muzzleOffset.y, -176.02, '默认重炮 S 炮口偏移 Y');
-    const rotatingWeapon = catalog.findWeapon('weapon-energy-breaker');
-    assert.ok(rotatingWeapon);
-    assert.equal(rotatingWeapon.visual.renderMode, 'ROTATING');
-    closeTo(rotatingWeapon.visual.muzzleOffset.y, -227, '兼容旋转武器炮口偏移');
+    assert.equal(
+        catalog.allWeapons.every(
+            (item) => item.visual.renderMode === 'EIGHT_DIR',
+        ),
+        true,
+        '正式目录中的武器必须全部使用八方向独立帧',
+    );
+    const energyBreakerWeapon = catalog.findWeapon('weapon-energy-breaker');
+    assert.ok(energyBreakerWeapon);
+    assert.equal(energyBreakerWeapon.visual.renderMode, 'EIGHT_DIR');
+    assert.equal(
+        Object.keys(energyBreakerWeapon.visual.directionFrames).length,
+        8,
+    );
+    assert.equal(
+        Object.keys(energyBreakerWeapon.visual.directionMuzzleOffsets).length,
+        8,
+    );
+    closeTo(
+        energyBreakerWeapon.visual.directionMuzzleOffsets.S.y,
+        -175.24,
+        '破城能量炮 S 炮口偏移 Y',
+    );
     const vulcanWeapon = catalog.findWeapon('weapon-autocannon-vulcan');
     assert.ok(vulcanWeapon);
     assert.equal(vulcanWeapon.visual.renderMode, 'EIGHT_DIR');
@@ -205,8 +224,8 @@ try {
                 : [item.visual.southSprite]
         )),
     ];
-    assert.equal(runtimePaths.length, 111);
-    assert.equal(new Set(runtimePaths).size, 106);
+    assert.equal(runtimePaths.length, 120);
+    assert.equal(new Set(runtimePaths).size, 115);
     for (const runtimePath of runtimePaths) {
         assert.ok(runtimePath.startsWith('ui/'), `资源路径应位于 ui/：${runtimePath}`);
         assert.equal(
