@@ -130,6 +130,11 @@ assert.match(
     /LOADOUT_WEAPON_ATTACK_RELEASE_SECONDS = 0\.5/,
     '无目标退出攻击状态必须保留 500ms 宽限期',
 );
+assert.match(
+    loadoutCombatModel,
+    /quantizeLoadoutDirectionWithHysteresis/,
+    '八方向武器必须使用方向切换迟滞，避免边界闪帧',
+);
 assert.doesNotMatch(
     missionBattleManager,
     /if \(!input\.fireHeld\)/,

@@ -18,6 +18,7 @@ export const LOADOUT_SOUTH_RADIANS = -Math.PI / 2;
 export const LOADOUT_BATTLE_FRAME_SIZE = 72;
 export const LOADOUT_DUST_INTERVAL_SECONDS = 0.18;
 export const LOADOUT_WEAPON_ATTACK_RELEASE_SECONDS = 0.5;
+export const LOADOUT_WEAPON_DIRECTION_HYSTERESIS_RADIANS = Math.PI / 30;
 export type LoadoutArmorFacing = 'FRONT' | 'SIDE' | 'REAR';
 export const LOADOUT_FACING_ARMOR_SCALE: Readonly<
     Record<LoadoutArmorFacing, number>
@@ -95,6 +96,21 @@ export function loadoutWeaponRotationRadians(aimRadians: number): number {
     return normalizeSigned(aimRadians - LOADOUT_SOUTH_RADIANS);
 }
 
+export function quantizeLoadoutDirectionWithHysteresis(
+    radians: number,
+    current: LoadoutDirection,
+): LoadoutDirection {
+    const currentRadians = loadoutDirectionRadians(current);
+    const distance = Math.abs(normalizeSigned(radians - currentRadians));
+    if (
+        distance
+        <= DIRECTION_STEP / 2 + LOADOUT_WEAPON_DIRECTION_HYSTERESIS_RADIANS
+    ) {
+        return current;
+    }
+    return quantizeLoadoutDirection(radians);
+}
+
 export function loadoutArmorFacing(
     bodyFacingRadians: number,
     incomingDirectionRadians: number,
@@ -125,6 +141,7 @@ export class LoadoutCombatModel {
     bodyFacingRadians = LOADOUT_SOUTH_RADIANS;
     weaponAimRadians = LOADOUT_SOUTH_RADIANS;
     weaponAttackActive = false;
+    weaponVisualDirection: LoadoutDirection = 'S';
     energy: number;
     shotCount = 0;
     emergencyShieldUsed = false;
@@ -176,7 +193,7 @@ export class LoadoutCombatModel {
     }
 
     get weaponDirection(): LoadoutDirection {
-        return quantizeLoadoutDirection(this.weaponAimRadians);
+        return this.weaponVisualDirection;
     }
 
     setMovementVector(x: number, y: number): boolean {
@@ -188,6 +205,7 @@ export class LoadoutCombatModel {
         this.bodyFacingRadians = loadoutDirectionRadians(this.direction);
         if (!this.weaponAttackActive) {
             this.weaponAimRadians = this.bodyFacingRadians;
+            this.weaponVisualDirection = this.direction;
         }
         return true;
     }
@@ -196,6 +214,10 @@ export class LoadoutCombatModel {
         this.weaponAimRadians = Math.atan2(
             target.y - origin.y,
             target.x - origin.x,
+        );
+        this.weaponVisualDirection = quantizeLoadoutDirectionWithHysteresis(
+            this.weaponAimRadians,
+            this.weaponVisualDirection,
         );
         this.weaponAttackActive = true;
         this.weaponAttackReleaseSeconds = 0;
@@ -422,6 +444,7 @@ export class LoadoutCombatModel {
         }
         if (!this.weaponAttackActive) {
             this.weaponAimRadians = this.bodyFacingRadians;
+            this.weaponVisualDirection = this.direction;
             return;
         }
         this.weaponAttackReleaseSeconds += deltaSeconds;
@@ -434,6 +457,7 @@ export class LoadoutCombatModel {
         this.weaponAttackActive = false;
         this.weaponAttackReleaseSeconds = 0;
         this.weaponAimRadians = this.bodyFacingRadians;
+        this.weaponVisualDirection = this.direction;
     }
 }
 

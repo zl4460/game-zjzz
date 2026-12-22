@@ -46,6 +46,7 @@ try {
         LoadoutCombatModel,
         loadoutArmorFacing,
         quantizeLoadoutDirection,
+        quantizeLoadoutDirectionWithHysteresis,
         loadoutDirectionRadians,
         loadoutWeaponRotationRadians,
     } = require(path.join(output, 'models/LoadoutCombatModel.js'));
@@ -97,6 +98,17 @@ try {
     assert.equal(quantizeLoadoutDirection(-3 * Math.PI / 4), 'SW');
     closeTo(loadoutDirectionRadians('SE'), -Math.PI / 4, 'SE 角度');
     closeTo(loadoutDirectionRadians('N'), Math.PI / 2, 'N 角度');
+    const degrees = (value) => value * Math.PI / 180;
+    assert.equal(
+        quantizeLoadoutDirectionWithHysteresis(degrees(20), 'NE'),
+        'NE',
+        '瞄准角未越过迟滞区时武器不得闪回相邻方向帧',
+    );
+    assert.equal(
+        quantizeLoadoutDirectionWithHysteresis(degrees(10), 'NE'),
+        'E',
+        '瞄准角越过迟滞区后必须切换武器方向帧',
+    );
 
     const combat = new LoadoutCombatModel(input);
     assert.equal(combat.direction, 'S');
