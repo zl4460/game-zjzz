@@ -83,22 +83,37 @@ try {
     assert.equal(armor.visual.frameWidth, 512);
     assert.equal(armor.visual.frameHeight, 512);
     assert.deepEqual(armor.visual.turretPivot, { x: 0.5, y: 0.5 });
-    assert.equal(weapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(Object.keys(weapon.visual.directionFrames).length, 8);
-    closeTo(weapon.visual.pivot.x, 0.5, '默认重炮枢轴 X');
-    closeTo(weapon.visual.pivot.y, 0.5, '默认重炮枢轴 Y');
-    closeTo(weapon.visual.muzzleOffset.x, 0.68, '默认重炮 S 炮口偏移 X');
-    closeTo(weapon.visual.muzzleOffset.y, -176.02, '默认重炮 S 炮口偏移 Y');
-    assert.equal(
-        catalog.allWeapons.every(
-            (item) => item.visual.renderMode === 'EIGHT_DIR',
-        ),
-        true,
-        '正式目录中的武器必须全部使用八方向独立帧',
+    closeTo(
+        weapon.visual.directionMuzzleOffsets.S.x,
+        0.68,
+        '默认重炮 S 炮口偏移 X',
     );
+    closeTo(
+        weapon.visual.directionMuzzleOffsets.S.y,
+        -176.02,
+        '默认重炮 S 炮口偏移 Y',
+    );
+    for (const item of catalog.allWeapons) {
+        assert.equal(Object.keys(item.visual.directionFrames).length, 8);
+        assert.equal(
+            Object.keys(item.visual.directionMuzzleOffsets).length,
+            8,
+        );
+        for (const legacyField of [
+            'renderMode',
+            'pivot',
+            'muzzleOffset',
+        ]) {
+            assert.equal(
+                legacyField in item.visual,
+                false,
+                `${item.id} 不得继续保留武器视觉兼容字段 ${legacyField}`,
+            );
+        }
+    }
     const energyBreakerWeapon = catalog.findWeapon('weapon-energy-breaker');
     assert.ok(energyBreakerWeapon);
-    assert.equal(energyBreakerWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(
         Object.keys(energyBreakerWeapon.visual.directionFrames).length,
         8,
@@ -114,7 +129,6 @@ try {
     );
     const vulcanWeapon = catalog.findWeapon('weapon-autocannon-vulcan');
     assert.ok(vulcanWeapon);
-    assert.equal(vulcanWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(
         Object.keys(vulcanWeapon.visual.directionFrames).length,
         8,
@@ -123,8 +137,6 @@ try {
         Object.keys(vulcanWeapon.visual.directionMuzzleOffsets).length,
         8,
     );
-    closeTo(vulcanWeapon.visual.pivot.x, 0.5, '火神机炮枢轴 X');
-    closeTo(vulcanWeapon.visual.pivot.y, 0.5, '火神机炮枢轴 Y');
     closeTo(
         vulcanWeapon.visual.directionMuzzleOffsets.S.y,
         -184.2,
@@ -132,7 +144,6 @@ try {
     );
     const missileWeapon = catalog.findWeapon('weapon-missile-swarm');
     assert.ok(missileWeapon);
-    assert.equal(missileWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(
         Object.keys(missileWeapon.visual.directionFrames).length,
         8,
@@ -141,8 +152,6 @@ try {
         Object.keys(missileWeapon.visual.directionMuzzleOffsets).length,
         8,
     );
-    closeTo(missileWeapon.visual.pivot.x, 0.5, '导弹舱枢轴 X');
-    closeTo(missileWeapon.visual.pivot.y, 0.5, '导弹舱枢轴 Y');
     closeTo(
         missileWeapon.visual.directionMuzzleOffsets.S.y,
         -139.4,
@@ -150,7 +159,6 @@ try {
     );
     const railWeapon = catalog.findWeapon('weapon-cannon-rail');
     assert.ok(railWeapon);
-    assert.equal(railWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(
         Object.keys(railWeapon.visual.directionFrames).length,
         8,
@@ -166,7 +174,6 @@ try {
     );
     const flameWeapon = catalog.findWeapon('weapon-flame-bellows');
     assert.ok(flameWeapon);
-    assert.equal(flameWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(
         Object.keys(flameWeapon.visual.directionFrames).length,
         8,
@@ -182,7 +189,6 @@ try {
     );
     const laserWeapon = catalog.findWeapon('weapon-laser-helix');
     assert.ok(laserWeapon);
-    assert.equal(laserWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(
         Object.keys(laserWeapon.visual.directionFrames).length,
         8,
@@ -191,8 +197,6 @@ try {
         Object.keys(laserWeapon.visual.directionMuzzleOffsets).length,
         8,
     );
-    closeTo(laserWeapon.visual.pivot.x, 0.5, '激光炮枢轴 X');
-    closeTo(laserWeapon.visual.pivot.y, 0.5, '激光炮枢轴 Y');
     closeTo(
         laserWeapon.visual.directionMuzzleOffsets.S.x,
         -1.21,
@@ -214,15 +218,11 @@ try {
             item.visual.eightDirectionAtlas,
             ...Object.values(item.visual.directionFrames),
         ]),
-        ...catalog.allWeapons.flatMap((item) => (
-            item.visual.renderMode === 'EIGHT_DIR'
-                ? [
-                    item.visual.southSprite,
-                    item.visual.eightDirectionAtlas,
-                    ...Object.values(item.visual.directionFrames),
-                ]
-                : [item.visual.southSprite]
-        )),
+        ...catalog.allWeapons.flatMap((item) => [
+            item.visual.southSprite,
+            item.visual.eightDirectionAtlas,
+            ...Object.values(item.visual.directionFrames),
+        ]),
     ];
     assert.equal(runtimePaths.length, 120);
     assert.equal(new Set(runtimePaths).size, 115);

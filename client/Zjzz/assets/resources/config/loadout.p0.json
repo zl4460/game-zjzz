@@ -287,7 +287,6 @@
       },
       "visual": {
         "assetState": "READY",
-        "renderMode": "EIGHT_DIR",
         "southSprite": "ui/Loadout/Weapon/weapon-cannon-test/weapon-cannon-test",
         "eightDirectionAtlas": "ui/Loadout/Weapon/weapon-cannon-test/weapon-cannon-test-8dir",
         "directionFrames": {
@@ -345,14 +344,6 @@
           }
         },
         "frameSize": 512,
-        "pivot": {
-          "x": 0.5,
-          "y": 0.5
-        },
-        "muzzleOffset": {
-          "x": 0.68,
-          "y": -176.02
-        },
         "displayScale": 1
       }
     },
@@ -375,7 +366,6 @@
       },
       "visual": {
         "assetState": "READY",
-        "renderMode": "EIGHT_DIR",
         "southSprite": "ui/Loadout/Weapon/weapon-autocannon-vulcan/weapon-autocannon-vulcan",
         "eightDirectionAtlas": "ui/Loadout/Weapon/weapon-autocannon-vulcan/weapon-autocannon-vulcan-8dir",
         "directionFrames": {
@@ -416,7 +406,7 @@
             "y": 160.79
           },
           "N": {
-            "x": 0.0,
+            "x": 0,
             "y": 218.39
           },
           "NW": {
@@ -433,14 +423,6 @@
           }
         },
         "frameSize": 512,
-        "pivot": {
-          "x": 0.5,
-          "y": 0.5
-        },
-        "muzzleOffset": {
-          "x": -0.17,
-          "y": -184.2
-        },
         "displayScale": 1
       }
     },
@@ -463,7 +445,6 @@
       },
       "visual": {
         "assetState": "READY",
-        "renderMode": "EIGHT_DIR",
         "southSprite": "ui/Loadout/Weapon/weapon-flame-bellows/weapon-flame-bellows",
         "eightDirectionAtlas": "ui/Loadout/Weapon/weapon-flame-bellows/weapon-flame-bellows-8dir",
         "directionFrames": {
@@ -521,14 +502,6 @@
           }
         },
         "frameSize": 512,
-        "pivot": {
-          "x": 0.5,
-          "y": 0.5
-        },
-        "muzzleOffset": {
-          "x": -0.25,
-          "y": -169.44
-        },
         "displayScale": 1
       }
     },
@@ -551,7 +524,6 @@
       },
       "visual": {
         "assetState": "READY",
-        "renderMode": "EIGHT_DIR",
         "southSprite": "ui/Loadout/Weapon/weapon-missile-swarm/weapon-missile-swarm",
         "eightDirectionAtlas": "ui/Loadout/Weapon/weapon-missile-swarm/weapon-missile-swarm-8dir",
         "directionFrames": {
@@ -609,14 +581,6 @@
           }
         },
         "frameSize": 512,
-        "pivot": {
-          "x": 0.5,
-          "y": 0.5
-        },
-        "muzzleOffset": {
-          "x": -0.77,
-          "y": -139.4
-        },
         "displayScale": 1
       }
     },
@@ -639,7 +603,6 @@
       },
       "visual": {
         "assetState": "READY",
-        "renderMode": "EIGHT_DIR",
         "southSprite": "ui/Loadout/Weapon/weapon-energy-breaker/weapon-energy-breaker",
         "eightDirectionAtlas": "ui/Loadout/Weapon/weapon-energy-breaker/weapon-energy-breaker-8dir",
         "directionFrames": {
@@ -697,14 +660,6 @@
           }
         },
         "frameSize": 512,
-        "pivot": {
-          "x": 0.5,
-          "y": 0.5
-        },
-        "muzzleOffset": {
-          "x": 0.84,
-          "y": -175.24
-        },
         "displayScale": 1
       }
     },
@@ -727,7 +682,6 @@
       },
       "visual": {
         "assetState": "READY",
-        "renderMode": "EIGHT_DIR",
         "southSprite": "ui/Loadout/Weapon/weapon-laser-helix/weapon-laser-helix",
         "eightDirectionAtlas": "ui/Loadout/Weapon/weapon-laser-helix/weapon-laser-helix-8dir",
         "directionFrames": {
@@ -785,14 +739,6 @@
           }
         },
         "frameSize": 512,
-        "pivot": {
-          "x": 0.5,
-          "y": 0.5
-        },
-        "muzzleOffset": {
-          "x": -1.21,
-          "y": -158.18
-        },
         "displayScale": 1
       }
     },
@@ -815,7 +761,6 @@
       },
       "visual": {
         "assetState": "READY",
-        "renderMode": "EIGHT_DIR",
         "southSprite": "ui/Loadout/Weapon/weapon-cannon-rail/weapon-cannon-rail",
         "eightDirectionAtlas": "ui/Loadout/Weapon/weapon-cannon-rail/weapon-cannon-rail-8dir",
         "directionFrames": {
@@ -873,14 +818,6 @@
           }
         },
         "frameSize": 512,
-        "pivot": {
-          "x": 0.5,
-          "y": 0.5
-        },
-        "muzzleOffset": {
-          "x": 0,
-          "y": -182.36
-        },
         "displayScale": 1
       }
     }

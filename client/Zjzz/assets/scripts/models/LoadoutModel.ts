@@ -13,8 +13,6 @@ export type ArmorMovementType = 'TRACKED' | 'WHEELED' | 'FLYING' | 'BIPED';
 
 export type WeaponMountMode = 'ROTATING' | 'FIXED_EIGHT_DIR';
 
-export type LoadoutWeaponRenderMode = 'ROTATING' | 'EIGHT_DIR';
-
 export type MountCapacity = 'LIGHT' | 'STANDARD' | 'HEAVY';
 
 export type LoadoutDirection =
@@ -92,19 +90,16 @@ export interface ArmorVisualDefinition {
 
 export interface LoadoutWeaponVisualDefinition {
     readonly assetState: LoadoutAssetState;
-    readonly renderMode: LoadoutWeaponRenderMode;
     readonly southSprite: string;
-    readonly eightDirectionAtlas: string | null;
+    readonly eightDirectionAtlas: string;
     readonly directionFrames: Readonly<
         Record<LoadoutDirection, string>
-    > | null;
-    readonly directionOrder: readonly LoadoutDirection[] | null;
+    >;
+    readonly directionOrder: readonly LoadoutDirection[];
     readonly directionMuzzleOffsets: Readonly<
         Record<LoadoutDirection, LoadoutVisualPoint>
-    > | null;
+    >;
     readonly frameSize: number;
-    readonly pivot: LoadoutVisualPoint;
-    readonly muzzleOffset: LoadoutVisualPoint;
     readonly displayScale: number;
 }
 

@@ -53,19 +53,18 @@ class LoadoutRulesTest {
         assertEquals(0.5, armor.getVisual().getTurretPivot().getX(), 0.000001);
         assertEquals(0.5, armor.getVisual().getTurretPivot().getY(), 0.000001);
         assertEquals("READY", weapon.getVisual().getAssetState());
-        assertEquals("EIGHT_DIR", weapon.getVisual().getRenderMode());
+        assertEquals(8, weapon.getVisual().getDirectionFrames().size());
+        assertEquals(8, weapon.getVisual().getDirectionMuzzleOffsets().size());
         assertEquals(512, weapon.getVisual().getFrameSize());
-        assertEquals(0.5, weapon.getVisual().getPivot().getX(), 0.000001);
-        assertEquals(0.5, weapon.getVisual().getPivot().getY(), 0.000001);
         assertEquals(
                 -176.02,
-                weapon.getVisual().getMuzzleOffset().getY(),
+                weapon.getVisual().getDirectionMuzzleOffsets().get("S")
+                        .getY(),
                 0.01
         );
         ArmorWeaponDefinition vulcan =
                 catalog.findWeapon("weapon-autocannon-vulcan");
         assertNotNull(vulcan);
-        assertEquals("EIGHT_DIR", vulcan.getVisual().getRenderMode());
         assertEquals(8, vulcan.getVisual().getDirectionFrames().size());
         assertEquals(8, vulcan.getVisual().getDirectionMuzzleOffsets().size());
         assertEquals(
@@ -77,7 +76,6 @@ class LoadoutRulesTest {
         ArmorWeaponDefinition energyBreaker =
                 catalog.findWeapon("weapon-energy-breaker");
         assertNotNull(energyBreaker);
-        assertEquals("EIGHT_DIR", energyBreaker.getVisual().getRenderMode());
         assertEquals(8, energyBreaker.getVisual().getDirectionFrames().size());
         assertEquals(8, energyBreaker.getVisual().getDirectionMuzzleOffsets().size());
         assertEquals(
@@ -89,7 +87,6 @@ class LoadoutRulesTest {
         ArmorWeaponDefinition missile =
                 catalog.findWeapon("weapon-missile-swarm");
         assertNotNull(missile);
-        assertEquals("EIGHT_DIR", missile.getVisual().getRenderMode());
         assertEquals(8, missile.getVisual().getDirectionFrames().size());
         assertEquals(8, missile.getVisual().getDirectionMuzzleOffsets().size());
         assertEquals(
@@ -101,7 +98,6 @@ class LoadoutRulesTest {
         ArmorWeaponDefinition rail =
                 catalog.findWeapon("weapon-cannon-rail");
         assertNotNull(rail);
-        assertEquals("EIGHT_DIR", rail.getVisual().getRenderMode());
         assertEquals(8, rail.getVisual().getDirectionFrames().size());
         assertEquals(8, rail.getVisual().getDirectionMuzzleOffsets().size());
         assertEquals(
@@ -115,13 +111,11 @@ class LoadoutRulesTest {
         ArmorWeaponDefinition flame =
                 catalog.findWeapon("weapon-flame-bellows");
         assertNotNull(flame);
-        assertEquals("EIGHT_DIR", flame.getVisual().getRenderMode());
         assertEquals(8, flame.getVisual().getDirectionFrames().size());
         assertEquals(8, flame.getVisual().getDirectionMuzzleOffsets().size());
         ArmorWeaponDefinition laser =
                 catalog.findWeapon("weapon-laser-helix");
         assertNotNull(laser);
-        assertEquals("EIGHT_DIR", laser.getVisual().getRenderMode());
         assertEquals(8, laser.getVisual().getDirectionFrames().size());
         assertEquals(8, laser.getVisual().getDirectionMuzzleOffsets().size());
         assertEquals(

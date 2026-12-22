@@ -577,7 +577,9 @@ def main() -> None:
             for weapon in catalog["weapons"]
             if weapon["id"] == weapon_id
         )
-        assert visual["renderMode"] == "EIGHT_DIR"
+        assert "renderMode" not in visual
+        assert "pivot" not in visual
+        assert "muzzleOffset" not in visual
         assert visual["eightDirectionAtlas"].endswith(
             f"/{weapon_id}-8dir"
         )

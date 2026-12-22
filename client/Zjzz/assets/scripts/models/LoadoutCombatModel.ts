@@ -92,10 +92,6 @@ export function loadoutDirectionRadians(
     return normalizeSigned(-Math.PI / 2 + index * DIRECTION_STEP);
 }
 
-export function loadoutWeaponRotationRadians(aimRadians: number): number {
-    return normalizeSigned(aimRadians - LOADOUT_SOUTH_RADIANS);
-}
-
 export function quantizeLoadoutDirectionWithHysteresis(
     radians: number,
     current: LoadoutDirection,
@@ -130,7 +126,7 @@ export function loadoutArmorFacing(
 
 /**
  * 新两槽位主机甲的战斗状态。
- * 车体始终按八方向选帧；武器可按资源模式连续旋转或切换八方向帧。
+ * 车体与武器始终按八方向切帧。
  */
 export class LoadoutCombatModel {
     readonly armorStats: EffectiveArmorStats;
@@ -183,13 +179,6 @@ export class LoadoutCombatModel {
 
     get canFire(): boolean {
         return this.energy + 0.0001 >= this.weaponStats.energyCostPerShot;
-    }
-
-    get weaponRotationRadians(): number {
-        if (this.input.weapon.visual.renderMode === 'EIGHT_DIR') {
-            return 0;
-        }
-        return loadoutWeaponRotationRadians(this.weaponAimRadians);
     }
 
     get weaponDirection(): LoadoutDirection {
@@ -407,23 +396,11 @@ export class LoadoutCombatModel {
         const weaponScale = LOADOUT_BATTLE_FRAME_SIZE
             / weaponVisual.frameSize
             * weaponVisual.displayScale;
-        const muzzleOffset = weaponVisual.renderMode === 'EIGHT_DIR'
-            ? weaponVisual.directionMuzzleOffsets?.[this.weaponDirection]
-                ?? weaponVisual.muzzleOffset
-            : weaponVisual.muzzleOffset;
-        const rotated = weaponVisual.renderMode === 'EIGHT_DIR'
-            ? {
-                x: muzzleOffset.x * weaponScale,
-                y: muzzleOffset.y * weaponScale,
-            }
-            : rotateVector(
-                muzzleOffset.x * weaponScale,
-                muzzleOffset.y * weaponScale,
-                this.weaponRotationRadians,
-            );
+        const muzzleOffset =
+            weaponVisual.directionMuzzleOffsets[this.weaponDirection];
         return {
-            x: position.x + turretX + rotated.x,
-            y: position.y + turretY + rotated.y,
+            x: position.x + turretX + muzzleOffset.x * weaponScale,
+            y: position.y + turretY + muzzleOffset.y * weaponScale,
         };
     }
 
@@ -459,19 +436,6 @@ export class LoadoutCombatModel {
         this.weaponAimRadians = this.bodyFacingRadians;
         this.weaponVisualDirection = this.direction;
     }
-}
-
-function rotateVector(
-    x: number,
-    y: number,
-    radians: number,
-): LoadoutWorldPoint {
-    const cosine = Math.cos(radians);
-    const sine = Math.sin(radians);
-    return {
-        x: x * cosine - y * sine,
-        y: x * sine + y * cosine,
-    };
 }
 
 function normalizePositive(radians: number): number {

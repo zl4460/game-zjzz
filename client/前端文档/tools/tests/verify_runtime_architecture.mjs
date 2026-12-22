@@ -117,13 +117,23 @@ assert.match(
 );
 assert.match(
     loadoutCombatModel,
-    /renderMode === 'EIGHT_DIR'/,
-    '战斗模型必须为八方向武器切换方向帧并停止节点旋转',
+    /weaponVisual\.directionMuzzleOffsets\[this\.weaponDirection\]/,
+    '战斗模型必须无条件按当前八方向帧读取炮口偏移',
 );
 assert.match(
     battleCommanderPrefab,
     /loadoutWeaponFrames/,
     '战斗视图必须缓存并应用武器八方向 SpriteFrame',
+);
+assert.doesNotMatch(
+    loadoutCombatModel,
+    /renderMode\s*===/,
+    'ROTATING 清理后战斗模型不得再读取武器视觉模式',
+);
+assert.doesNotMatch(
+    battleCommanderPrefab,
+    /loadoutWeaponRenderMode/,
+    'ROTATING 清理后战斗视图不得保留连续旋转分支',
 );
 assert.match(
     loadoutCombatModel,

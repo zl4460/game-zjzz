@@ -48,7 +48,6 @@ try {
         quantizeLoadoutDirection,
         quantizeLoadoutDirectionWithHysteresis,
         loadoutDirectionRadians,
-        loadoutWeaponRotationRadians,
     } = require(path.join(output, 'models/LoadoutCombatModel.js'));
     const { UnitManager } = require(
         path.join(output, 'managers/UnitManager.js'),
@@ -84,13 +83,6 @@ try {
     assert.ok(vulcanWeapon);
     assert.ok(missileWeapon);
     assert.ok(energyBreakerWeapon);
-    assert.equal(weapon.visual.renderMode, 'EIGHT_DIR');
-    assert.equal(railWeapon.visual.renderMode, 'EIGHT_DIR');
-    assert.equal(flameWeapon.visual.renderMode, 'EIGHT_DIR');
-    assert.equal(laserWeapon.visual.renderMode, 'EIGHT_DIR');
-    assert.equal(vulcanWeapon.visual.renderMode, 'EIGHT_DIR');
-    assert.equal(missileWeapon.visual.renderMode, 'EIGHT_DIR');
-    assert.equal(energyBreakerWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.ok(railWeapon.visual.directionFrames);
     assert.ok(railWeapon.visual.directionMuzzleOffsets);
     const growth = {
@@ -130,38 +122,9 @@ try {
     combat.aimAt({ x: 0, y: 0 }, { x: 100, y: 100 });
     closeTo(combat.weaponAimRadians, Math.PI / 4, '炮塔 NE 瞄准');
     assert.equal(combat.direction, 'SE', '炮塔瞄准不能改动车体方向');
-    closeTo(
-        combat.weaponRotationRadians,
-        0,
-        '八方向默认武器节点不得旋转',
-    );
     const muzzle = combat.muzzlePoint({ x: 0, y: 0 });
     closeTo(muzzle.x, 16.76, 'NE 炮口 X', 0.05);
     closeTo(muzzle.y, 19.76, 'NE 炮口 Y', 0.05);
-
-    const rotatingWeapon = {
-        ...weapon,
-        visual: {
-            ...weapon.visual,
-            renderMode: 'ROTATING',
-        },
-    };
-    const rotatingEffective = resolveLoadoutStats(
-        armor,
-        rotatingWeapon,
-        growth,
-    );
-    const rotatingCombat = new LoadoutCombatModel({
-        armor,
-        weapon: rotatingWeapon,
-        effective: rotatingEffective,
-    });
-    rotatingCombat.aimAt({ x: 0, y: 0 }, { x: 100, y: 100 });
-    closeTo(
-        rotatingCombat.weaponRotationRadians,
-        loadoutWeaponRotationRadians(Math.PI / 4),
-        '兼容旋转武器仍需保持连续旋转',
-    );
 
     const railEffective = resolveLoadoutStats(armor, railWeapon, growth);
     const railCombat = new LoadoutCombatModel({
@@ -170,17 +133,11 @@ try {
         effective: railEffective,
     });
     assert.equal(railCombat.weaponDirection, 'S');
-    assert.equal(
-        railCombat.weaponRotationRadians,
-        0,
-        '八方向武器节点不得再连续旋转',
-    );
     const railSouthMuzzle = railCombat.muzzlePoint({ x: 0, y: 0 });
     closeTo(railSouthMuzzle.x, 0, '磁轨炮 S 炮口 X', 0.02);
     closeTo(railSouthMuzzle.y, -25.64, '磁轨炮 S 炮口 Y', 0.03);
     railCombat.aimAt({ x: 0, y: 0 }, { x: 100, y: 100 });
     assert.equal(railCombat.weaponDirection, 'NE');
-    assert.equal(railCombat.weaponRotationRadians, 0);
     const railNorthEastMuzzle = railCombat.muzzlePoint({ x: 0, y: 0 });
     closeTo(railNorthEastMuzzle.x, 20.74, '磁轨炮 NE 炮口 X', 0.03);
     closeTo(railNorthEastMuzzle.y, 18.58, '磁轨炮 NE 炮口 Y', 0.03);
@@ -195,10 +152,8 @@ try {
         effective: laserMuzzleEffective,
     });
     assert.equal(laserMuzzleCombat.weaponDirection, 'S');
-    assert.equal(laserMuzzleCombat.weaponRotationRadians, 0);
     laserMuzzleCombat.aimAt({ x: 0, y: 0 }, { x: 100, y: 100 });
     assert.equal(laserMuzzleCombat.weaponDirection, 'NE');
-    assert.equal(laserMuzzleCombat.weaponRotationRadians, 0);
     const laserNorthEastMuzzle = laserMuzzleCombat.muzzlePoint({ x: 0, y: 0 });
     closeTo(
         laserNorthEastMuzzle.x,
@@ -223,10 +178,8 @@ try {
         effective: vulcanEffective,
     });
     assert.equal(vulcanCombat.weaponDirection, 'S');
-    assert.equal(vulcanCombat.weaponRotationRadians, 0);
     vulcanCombat.aimAt({ x: 0, y: 0 }, { x: 100, y: 100 });
     assert.equal(vulcanCombat.weaponDirection, 'NE');
-    assert.equal(vulcanCombat.weaponRotationRadians, 0);
     const vulcanNorthEastMuzzle = vulcanCombat.muzzlePoint({ x: 0, y: 0 });
     closeTo(
         vulcanNorthEastMuzzle.x,
@@ -251,10 +204,8 @@ try {
         effective: missileEffective,
     });
     assert.equal(missileCombat.weaponDirection, 'S');
-    assert.equal(missileCombat.weaponRotationRadians, 0);
     missileCombat.aimAt({ x: 0, y: 0 }, { x: 100, y: 100 });
     assert.equal(missileCombat.weaponDirection, 'NE');
-    assert.equal(missileCombat.weaponRotationRadians, 0);
     const missileNorthEastMuzzle = missileCombat.muzzlePoint({ x: 0, y: 0 });
     closeTo(
         missileNorthEastMuzzle.x,
@@ -279,10 +230,8 @@ try {
         effective: energyBreakerEffective,
     });
     assert.equal(energyBreakerCombat.weaponDirection, 'S');
-    assert.equal(energyBreakerCombat.weaponRotationRadians, 0);
     energyBreakerCombat.aimAt({ x: 0, y: 0 }, { x: 100, y: 100 });
     assert.equal(energyBreakerCombat.weaponDirection, 'NE');
-    assert.equal(energyBreakerCombat.weaponRotationRadians, 0);
     const energyBreakerNorthEastMuzzle = energyBreakerCombat.muzzlePoint({
         x: 0,
         y: 0,

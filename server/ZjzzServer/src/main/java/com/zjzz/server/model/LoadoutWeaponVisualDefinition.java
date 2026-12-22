@@ -8,7 +8,6 @@ import java.util.Map;
 public class LoadoutWeaponVisualDefinition {
 
     private String assetState;
-    private String renderMode = "ROTATING";
     private String southSprite;
     private String eightDirectionAtlas;
     private Map<String, String> directionFrames = new LinkedHashMap<>();
@@ -16,8 +15,6 @@ public class LoadoutWeaponVisualDefinition {
     private Map<String, LoadoutVisualPoint> directionMuzzleOffsets =
             new LinkedHashMap<>();
     private int frameSize;
-    private LoadoutVisualPoint pivot = new LoadoutVisualPoint();
-    private LoadoutVisualPoint muzzleOffset = new LoadoutVisualPoint();
     private double displayScale;
 
     public String getAssetState() {
@@ -26,16 +23,6 @@ public class LoadoutWeaponVisualDefinition {
 
     public void setAssetState(String assetState) {
         this.assetState = assetState;
-    }
-
-    public String getRenderMode() {
-        return renderMode;
-    }
-
-    public void setRenderMode(String renderMode) {
-        this.renderMode = renderMode == null || renderMode.isBlank()
-                ? "ROTATING"
-                : renderMode;
     }
 
     public String getSouthSprite() {
@@ -92,24 +79,6 @@ public class LoadoutWeaponVisualDefinition {
 
     public void setFrameSize(int frameSize) {
         this.frameSize = frameSize;
-    }
-
-    public LoadoutVisualPoint getPivot() {
-        return pivot;
-    }
-
-    public void setPivot(LoadoutVisualPoint pivot) {
-        this.pivot = pivot == null ? new LoadoutVisualPoint() : pivot;
-    }
-
-    public LoadoutVisualPoint getMuzzleOffset() {
-        return muzzleOffset;
-    }
-
-    public void setMuzzleOffset(LoadoutVisualPoint muzzleOffset) {
-        this.muzzleOffset = muzzleOffset == null
-                ? new LoadoutVisualPoint()
-                : muzzleOffset;
     }
 
     public double getDisplayScale() {
