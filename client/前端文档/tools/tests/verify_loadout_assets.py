@@ -143,7 +143,7 @@ def main() -> None:
         / "weapon-cannon-test"
     )
     weapon_path = weapon_root / "weapon-cannon-test.png"
-    assert weapon_path.is_file(), f"缺少旋转重炮正式图：{weapon_path}"
+    assert weapon_path.is_file(), f"缺少默认重炮八方向帧：{weapon_path}"
     weapon_image = Image.open(weapon_path).convert("RGBA")
     assert weapon_image.size == (FRAME_SIZE, FRAME_SIZE)
     weapon = np.asarray(weapon_image)
@@ -155,7 +155,7 @@ def main() -> None:
     assert weapon_alpha[:, -1].max() == 0
     wx0, wy0, wx1, wy1 = bbox(weapon_alpha)
     assert wx0 >= 24 and wy0 >= 24 and wx1 <= 488 and wy1 <= 488
-    assert (wx1 - wx0) / (wy1 - wy0) <= 0.50, "旋转重炮必须保持纵向炮管比例"
+    assert wy1 - wy0 > wx1 - wx0, "默认重炮 S 帧必须保持纵向炮管延伸"
     assert weapon_alpha[wy0 + 10, (wx0 + wx1) // 2] > 0
     assert weapon_alpha[wy1 - 10, (wx0 + wx1) // 2] > 0
 
@@ -165,18 +165,19 @@ def main() -> None:
     weapon_sprite = weapon_meta["subMetas"]["f9941"]["userData"]
     assert weapon_sprite["trimType"] == "custom"
     assert weapon_sprite["width"] == 512 and weapon_sprite["height"] == 512
-    assert 0.45 <= weapon_sprite["pivotX"] <= 0.55
-    assert 0.60 <= weapon_sprite["pivotY"] <= 0.70
+    assert weapon_sprite["pivotX"] == 0.5
+    assert weapon_sprite["pivotY"] == 0.5
 
     weapon_preview_path = (
         REPO_ROOT
         / "client"
         / "前端文档"
         / "holopix_sessions"
-        / "loadout_vertical_slice"
-        / "weapon-cannon-test-pivot-preview.jpg"
+        / "loadout_generated_8dir"
+        / "previews"
+        / "weapon-cannon-test-8dir-preview.jpg"
     )
-    assert weapon_preview_path.is_file(), "缺少旋转重炮枢轴验收图"
+    assert weapon_preview_path.is_file(), "缺少默认重炮八方向验收图"
 
     batch_preview_root = (
         REPO_ROOT
@@ -441,6 +442,7 @@ def main() -> None:
     generated_weapon_ids = (
         "weapon-cannon-rail",
         "weapon-flame-bellows",
+        "weapon-cannon-test",
     )
     for weapon_id in generated_weapon_ids:
         weapon_root = (
@@ -521,6 +523,9 @@ def main() -> None:
         generated_session / "raw" / "weapon-flame-bellows-8dir.png"
     ).is_file()
     assert (
+        generated_session / "raw" / "weapon-cannon-test-8dir.png"
+    ).is_file()
+    assert (
         generated_session / "previews" / "armor-wheel-dart-8dir-preview.jpg"
     ).is_file()
     assert (
@@ -528,6 +533,9 @@ def main() -> None:
     ).is_file()
     assert (
         generated_session / "previews" / "weapon-flame-bellows-8dir-preview.jpg"
+    ).is_file()
+    assert (
+        generated_session / "previews" / "weapon-cannon-test-8dir-preview.jpg"
     ).is_file()
 
     catalog = json.loads(

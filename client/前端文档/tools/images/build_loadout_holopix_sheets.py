@@ -65,6 +65,11 @@ WEAPON_SHEETS = (
         "source": RAW_ROOT / "weapon-flame-bellows-8dir.png",
         "target_cell": 468,
     },
+    {
+        "id": "weapon-cannon-test",
+        "source": RAW_ROOT / "weapon-cannon-test-8dir.png",
+        "target_cell": 460,
+    },
 )
 
 DIRECTION_VECTORS = {
@@ -142,7 +147,7 @@ def build_weapon(sheet: dict) -> dict:
     muzzle_offsets = {}
     for direction in DIRECTIONS:
         row, col = WEAPON_CELLS[direction]
-        cell = crop_grid_cell(source, row, col)
+        cell = prepare_weapon_cell(crop_grid_cell(source, row, col))
         frame = fit_cell(cell, target_cell)
         frames.append(frame)
         write_frame(output_root / f"{direction.lower()}.png", frame)
@@ -209,6 +214,32 @@ def armor_mask(rgb: np.ndarray) -> np.ndarray:
     alpha = largest_component(alpha)
     fill_holes(alpha)
     return alpha
+
+
+def prepare_weapon_cell(cell: np.ndarray) -> np.ndarray:
+    alpha = cell[:, :, 3].copy()
+    if alpha.min() >= 250:
+        rgb = cell[:, :, :3]
+        low = rgb.min(axis=2)
+        chroma = rgb.max(axis=2) - low
+        near_white = ((low >= 232) & (chroma <= 28)).astype(np.uint8)
+        count, labels, _, _ = cv2.connectedComponentsWithStats(
+            near_white,
+            4,
+        )
+        border_labels = (
+            set(labels[0, :].tolist())
+            | set(labels[-1, :].tolist())
+            | set(labels[:, 0].tolist())
+            | set(labels[:, -1].tolist())
+        )
+        border_labels.discard(0)
+        background = np.isin(labels, list(border_labels))
+        alpha = np.where(background, 0, 255).astype(np.uint8)
+        if count <= 1:
+            raise ValueError("无法识别武器纯白背景")
+    alpha = largest_component(alpha)
+    return np.dstack((cell[:, :, :3], alpha))
 
 
 def largest_component(mask: np.ndarray) -> np.ndarray:

@@ -83,10 +83,16 @@ try {
     assert.equal(armor.visual.frameWidth, 512);
     assert.equal(armor.visual.frameHeight, 512);
     assert.deepEqual(armor.visual.turretPivot, { x: 0.5, y: 0.5 });
-    closeTo(weapon.visual.pivot.x, 0.493869, '武器枢轴 X');
-    closeTo(weapon.visual.pivot.y, 0.643959, '武器枢轴 Y');
-    closeTo(weapon.visual.muzzleOffset.x, 1.63, '炮口偏移 X');
-    closeTo(weapon.visual.muzzleOffset.y, -280.98, '炮口偏移 Y');
+    assert.equal(weapon.visual.renderMode, 'EIGHT_DIR');
+    assert.equal(Object.keys(weapon.visual.directionFrames).length, 8);
+    closeTo(weapon.visual.pivot.x, 0.5, '默认重炮枢轴 X');
+    closeTo(weapon.visual.pivot.y, 0.5, '默认重炮枢轴 Y');
+    closeTo(weapon.visual.muzzleOffset.x, 0.68, '默认重炮 S 炮口偏移 X');
+    closeTo(weapon.visual.muzzleOffset.y, -176.02, '默认重炮 S 炮口偏移 Y');
+    const rotatingWeapon = catalog.findWeapon('weapon-autocannon-vulcan');
+    assert.ok(rotatingWeapon);
+    assert.equal(rotatingWeapon.visual.renderMode, 'ROTATING');
+    closeTo(rotatingWeapon.visual.muzzleOffset.y, -212.1, '兼容旋转武器炮口偏移');
     const railWeapon = catalog.findWeapon('weapon-cannon-rail');
     assert.ok(railWeapon);
     assert.equal(railWeapon.visual.renderMode, 'EIGHT_DIR');
@@ -140,8 +146,8 @@ try {
                 : [item.visual.southSprite]
         )),
     ];
-    assert.equal(runtimePaths.length, 75);
-    assert.equal(new Set(runtimePaths).size, 70);
+    assert.equal(runtimePaths.length, 84);
+    assert.equal(new Set(runtimePaths).size, 79);
     for (const runtimePath of runtimePaths) {
         assert.ok(runtimePath.startsWith('ui/'), `资源路径应位于 ui/：${runtimePath}`);
         assert.equal(

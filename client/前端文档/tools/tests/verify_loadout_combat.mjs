@@ -72,11 +72,14 @@ try {
     const weapon = catalog.findWeapon('weapon-cannon-test');
     const railWeapon = catalog.findWeapon('weapon-cannon-rail');
     const flameWeapon = catalog.findWeapon('weapon-flame-bellows');
+    const rotatingWeapon = catalog.findWeapon('weapon-autocannon-vulcan');
     assert.ok(armor);
     assert.ok(weapon);
     assert.ok(railWeapon);
     assert.ok(flameWeapon);
-    assert.equal(weapon.visual.renderMode, 'ROTATING');
+    assert.ok(rotatingWeapon);
+    assert.equal(weapon.visual.renderMode, 'EIGHT_DIR');
+    assert.equal(rotatingWeapon.visual.renderMode, 'ROTATING');
     assert.equal(railWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(flameWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.ok(railWeapon.visual.directionFrames);
@@ -120,12 +123,29 @@ try {
     assert.equal(combat.direction, 'SE', '炮塔瞄准不能改动车体方向');
     closeTo(
         combat.weaponRotationRadians,
-        loadoutWeaponRotationRadians(Math.PI / 4),
-        '炮塔相对朝下基准的旋转',
+        0,
+        '八方向默认武器节点不得旋转',
     );
     const muzzle = combat.muzzlePoint({ x: 0, y: 0 });
-    closeTo(muzzle.x, 27.78, 'NE 炮口 X', 0.05);
-    closeTo(muzzle.y, 28.10, 'NE 炮口 Y', 0.05);
+    closeTo(muzzle.x, 16.76, 'NE 炮口 X', 0.05);
+    closeTo(muzzle.y, 19.76, 'NE 炮口 Y', 0.05);
+
+    const rotatingEffective = resolveLoadoutStats(
+        armor,
+        rotatingWeapon,
+        growth,
+    );
+    const rotatingCombat = new LoadoutCombatModel({
+        armor,
+        weapon: rotatingWeapon,
+        effective: rotatingEffective,
+    });
+    rotatingCombat.aimAt({ x: 0, y: 0 }, { x: 100, y: 100 });
+    closeTo(
+        rotatingCombat.weaponRotationRadians,
+        loadoutWeaponRotationRadians(Math.PI / 4),
+        '兼容旋转武器仍需保持连续旋转',
+    );
 
     const railEffective = resolveLoadoutStats(armor, railWeapon, growth);
     const railCombat = new LoadoutCombatModel({

@@ -287,15 +287,71 @@
       },
       "visual": {
         "assetState": "READY",
+        "renderMode": "EIGHT_DIR",
         "southSprite": "ui/Loadout/Weapon/weapon-cannon-test/weapon-cannon-test",
+        "eightDirectionAtlas": "ui/Loadout/Weapon/weapon-cannon-test/weapon-cannon-test-8dir",
+        "directionFrames": {
+          "S": "ui/Loadout/Weapon/weapon-cannon-test/s",
+          "SE": "ui/Loadout/Weapon/weapon-cannon-test/se",
+          "E": "ui/Loadout/Weapon/weapon-cannon-test/e",
+          "NE": "ui/Loadout/Weapon/weapon-cannon-test/ne",
+          "N": "ui/Loadout/Weapon/weapon-cannon-test/n",
+          "NW": "ui/Loadout/Weapon/weapon-cannon-test/nw",
+          "W": "ui/Loadout/Weapon/weapon-cannon-test/w",
+          "SW": "ui/Loadout/Weapon/weapon-cannon-test/sw"
+        },
+        "directionOrder": [
+          "S",
+          "SE",
+          "E",
+          "NE",
+          "N",
+          "NW",
+          "W",
+          "SW"
+        ],
+        "directionMuzzleOffsets": {
+          "S": {
+            "x": 0.68,
+            "y": -176.02
+          },
+          "SE": {
+            "x": 119.18,
+            "y": -95.71
+          },
+          "E": {
+            "x": 202.35,
+            "y": 19.55
+          },
+          "NE": {
+            "x": 119.15,
+            "y": 140.51
+          },
+          "N": {
+            "x": 0.72,
+            "y": 209.36
+          },
+          "NW": {
+            "x": -119.54,
+            "y": 140.97
+          },
+          "W": {
+            "x": -203.18,
+            "y": 19.59
+          },
+          "SW": {
+            "x": -121.12,
+            "y": -95.7
+          }
+        },
         "frameSize": 512,
         "pivot": {
-          "x": 0.493869,
-          "y": 0.643959
+          "x": 0.5,
+          "y": 0.5
         },
         "muzzleOffset": {
-          "x": 1.63,
-          "y": -280.98
+          "x": 0.68,
+          "y": -176.02
         },
         "displayScale": 1
       }
