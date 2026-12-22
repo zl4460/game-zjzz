@@ -20,7 +20,7 @@
 - 完成代码后至少运行：
   - `node "/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/app.asar.unpacked/node_modules/typescript/bin/tsc" -p client/Zjzz/tsconfig.json --noEmit --skipLibCheck`
   - `cd client/Zjzz && npm run verify`
-- `cd server/ZjzzServer && /tmp/apache-maven-3.9.9/bin/mvn test`
+- `cd server/ZjzzServer && ./mvnw test`
 - 只暂存本次任务文件，提交后推送当前分支。
 
 ## 不要提交
@@ -86,7 +86,7 @@ Holopix UI 扩展器。当前两槽位版本回溯结论为 Needs Work、无需�
 
 ```bash
 cd server/ZjzzServer
-/tmp/apache-maven-3.9.9/bin/mvn spring-boot:run \
+./mvnw spring-boot:run \
   -Dspring-boot.run.useTestClasspath=true \
   '-Dspring-boot.run.arguments=--spring.config.location=file:src/test/resources/application-test.yml --spring.sql.init.schema-locations=file:src/test/resources/schema-h2.sql'
 ```
