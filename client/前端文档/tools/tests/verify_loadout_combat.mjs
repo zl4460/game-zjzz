@@ -74,13 +74,15 @@ try {
     const flameWeapon = catalog.findWeapon('weapon-flame-bellows');
     const laserWeapon = catalog.findWeapon('weapon-laser-helix');
     const vulcanWeapon = catalog.findWeapon('weapon-autocannon-vulcan');
-    const rotatingWeapon = catalog.findWeapon('weapon-missile-swarm');
+    const missileWeapon = catalog.findWeapon('weapon-missile-swarm');
+    const rotatingWeapon = catalog.findWeapon('weapon-energy-breaker');
     assert.ok(armor);
     assert.ok(weapon);
     assert.ok(railWeapon);
     assert.ok(flameWeapon);
     assert.ok(laserWeapon);
     assert.ok(vulcanWeapon);
+    assert.ok(missileWeapon);
     assert.ok(rotatingWeapon);
     assert.equal(weapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(rotatingWeapon.visual.renderMode, 'ROTATING');
@@ -88,6 +90,7 @@ try {
     assert.equal(flameWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(laserWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(vulcanWeapon.visual.renderMode, 'EIGHT_DIR');
+    assert.equal(missileWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.ok(railWeapon.visual.directionFrames);
     assert.ok(railWeapon.visual.directionMuzzleOffsets);
     const growth = {
@@ -228,6 +231,34 @@ try {
         vulcanNorthEastMuzzle.y,
         22.61,
         '火神机炮 NE 炮口 Y',
+        0.03,
+    );
+    const missileEffective = resolveLoadoutStats(
+        armor,
+        missileWeapon,
+        growth,
+    );
+    const missileCombat = new LoadoutCombatModel({
+        armor,
+        weapon: missileWeapon,
+        effective: missileEffective,
+    });
+    assert.equal(missileCombat.weaponDirection, 'S');
+    assert.equal(missileCombat.weaponRotationRadians, 0);
+    missileCombat.aimAt({ x: 0, y: 0 }, { x: 100, y: 100 });
+    assert.equal(missileCombat.weaponDirection, 'NE');
+    assert.equal(missileCombat.weaponRotationRadians, 0);
+    const missileNorthEastMuzzle = missileCombat.muzzlePoint({ x: 0, y: 0 });
+    closeTo(
+        missileNorthEastMuzzle.x,
+        21.12,
+        '导弹舱 NE 发射口 X',
+        0.03,
+    );
+    closeTo(
+        missileNorthEastMuzzle.y,
+        14.24,
+        '导弹舱 NE 发射口 Y',
         0.03,
     );
     assert.equal(railCombat.weaponAttackActive, true);

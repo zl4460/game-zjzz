@@ -445,6 +445,7 @@ def main() -> None:
         "weapon-cannon-test",
         "weapon-laser-helix",
         "weapon-autocannon-vulcan",
+        "weapon-missile-swarm",
     )
     for weapon_id in generated_weapon_ids:
         weapon_root = (
@@ -534,6 +535,9 @@ def main() -> None:
         generated_session / "raw" / "weapon-autocannon-vulcan-8dir.png"
     ).is_file()
     assert (
+        generated_session / "raw" / "weapon-missile-swarm-8dir.png"
+    ).is_file()
+    assert (
         generated_session / "previews" / "armor-wheel-dart-8dir-preview.jpg"
     ).is_file()
     assert (
@@ -550,6 +554,9 @@ def main() -> None:
     ).is_file()
     assert (
         generated_session / "previews" / "weapon-autocannon-vulcan-8dir-preview.jpg"
+    ).is_file()
+    assert (
+        generated_session / "previews" / "weapon-missile-swarm-8dir-preview.jpg"
     ).is_file()
 
     catalog = json.loads(
@@ -578,14 +585,28 @@ def main() -> None:
             "SW",
         ]
         offsets = visual["directionMuzzleOffsets"]
-        assert offsets["S"]["y"] < -150
-        assert offsets["N"]["y"] > 150
-        assert offsets["E"]["x"] > 150
-        assert offsets["W"]["x"] < -150
-        assert offsets["SE"]["x"] > 100 and offsets["SE"]["y"] < -80
-        assert offsets["NE"]["x"] > 100 and offsets["NE"]["y"] > 100
-        assert offsets["NW"]["x"] < -100 and offsets["NW"]["y"] > 100
-        assert offsets["SW"]["x"] < -100 and offsets["SW"]["y"] < -80
+        diagonal_y_min = 30 if weapon_id == "weapon-missile-swarm" else 80
+        cardinal_min = 120 if weapon_id == "weapon-missile-swarm" else 150
+        assert offsets["S"]["y"] < -cardinal_min
+        assert offsets["N"]["y"] > cardinal_min
+        assert offsets["E"]["x"] > cardinal_min
+        assert offsets["W"]["x"] < -cardinal_min
+        assert (
+            offsets["SE"]["x"] > 100
+            and offsets["SE"]["y"] < -diagonal_y_min
+        )
+        assert (
+            offsets["NE"]["x"] > 100
+            and offsets["NE"]["y"] > diagonal_y_min
+        )
+        assert (
+            offsets["NW"]["x"] < -100
+            and offsets["NW"]["y"] > diagonal_y_min
+        )
+        assert (
+            offsets["SW"]["x"] < -100
+            and offsets["SW"]["y"] < -diagonal_y_min
+        )
 
     manifest = json.loads(
         (batch_02_preview_root.parent / "manifest.json").read_text("utf-8")

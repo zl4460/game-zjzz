@@ -551,15 +551,71 @@
       },
       "visual": {
         "assetState": "READY",
+        "renderMode": "EIGHT_DIR",
         "southSprite": "ui/Loadout/Weapon/weapon-missile-swarm/weapon-missile-swarm",
+        "eightDirectionAtlas": "ui/Loadout/Weapon/weapon-missile-swarm/weapon-missile-swarm-8dir",
+        "directionFrames": {
+          "S": "ui/Loadout/Weapon/weapon-missile-swarm/s",
+          "SE": "ui/Loadout/Weapon/weapon-missile-swarm/se",
+          "E": "ui/Loadout/Weapon/weapon-missile-swarm/e",
+          "NE": "ui/Loadout/Weapon/weapon-missile-swarm/ne",
+          "N": "ui/Loadout/Weapon/weapon-missile-swarm/n",
+          "NW": "ui/Loadout/Weapon/weapon-missile-swarm/nw",
+          "W": "ui/Loadout/Weapon/weapon-missile-swarm/w",
+          "SW": "ui/Loadout/Weapon/weapon-missile-swarm/sw"
+        },
+        "directionOrder": [
+          "S",
+          "SE",
+          "E",
+          "NE",
+          "N",
+          "NW",
+          "W",
+          "SW"
+        ],
+        "directionMuzzleOffsets": {
+          "S": {
+            "x": -0.77,
+            "y": -139.4
+          },
+          "SE": {
+            "x": 153.46,
+            "y": -38.04
+          },
+          "E": {
+            "x": 179.45,
+            "y": 34.08
+          },
+          "NE": {
+            "x": 150.19,
+            "y": 101.26
+          },
+          "N": {
+            "x": 0.08,
+            "y": 199.44
+          },
+          "NW": {
+            "x": -151.92,
+            "y": 100.3
+          },
+          "W": {
+            "x": -179.44,
+            "y": 33.86
+          },
+          "SW": {
+            "x": -152.83,
+            "y": -39.39
+          }
+        },
         "frameSize": 512,
         "pivot": {
           "x": 0.5,
           "y": 0.5
         },
         "muzzleOffset": {
-          "x": 0.9,
-          "y": -14.3
+          "x": -0.77,
+          "y": -139.4
         },
         "displayScale": 1
       }

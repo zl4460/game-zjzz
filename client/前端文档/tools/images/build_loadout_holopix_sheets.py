@@ -80,6 +80,11 @@ WEAPON_SHEETS = (
         "source": RAW_ROOT / "weapon-autocannon-vulcan-8dir.png",
         "target_cell": 468,
     },
+    {
+        "id": "weapon-missile-swarm",
+        "source": RAW_ROOT / "weapon-missile-swarm-8dir.png",
+        "target_cell": 464,
+    },
 )
 
 DIRECTION_VECTORS = {

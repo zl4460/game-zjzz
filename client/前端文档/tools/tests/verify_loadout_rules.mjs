@@ -89,10 +89,10 @@ try {
     closeTo(weapon.visual.pivot.y, 0.5, '默认重炮枢轴 Y');
     closeTo(weapon.visual.muzzleOffset.x, 0.68, '默认重炮 S 炮口偏移 X');
     closeTo(weapon.visual.muzzleOffset.y, -176.02, '默认重炮 S 炮口偏移 Y');
-    const rotatingWeapon = catalog.findWeapon('weapon-missile-swarm');
+    const rotatingWeapon = catalog.findWeapon('weapon-energy-breaker');
     assert.ok(rotatingWeapon);
     assert.equal(rotatingWeapon.visual.renderMode, 'ROTATING');
-    closeTo(rotatingWeapon.visual.muzzleOffset.y, -14.3, '兼容旋转武器炮口偏移');
+    closeTo(rotatingWeapon.visual.muzzleOffset.y, -227, '兼容旋转武器炮口偏移');
     const vulcanWeapon = catalog.findWeapon('weapon-autocannon-vulcan');
     assert.ok(vulcanWeapon);
     assert.equal(vulcanWeapon.visual.renderMode, 'EIGHT_DIR');
@@ -110,6 +110,24 @@ try {
         vulcanWeapon.visual.directionMuzzleOffsets.S.y,
         -184.2,
         '火神机炮 S 炮口偏移 Y',
+    );
+    const missileWeapon = catalog.findWeapon('weapon-missile-swarm');
+    assert.ok(missileWeapon);
+    assert.equal(missileWeapon.visual.renderMode, 'EIGHT_DIR');
+    assert.equal(
+        Object.keys(missileWeapon.visual.directionFrames).length,
+        8,
+    );
+    assert.equal(
+        Object.keys(missileWeapon.visual.directionMuzzleOffsets).length,
+        8,
+    );
+    closeTo(missileWeapon.visual.pivot.x, 0.5, '导弹舱枢轴 X');
+    closeTo(missileWeapon.visual.pivot.y, 0.5, '导弹舱枢轴 Y');
+    closeTo(
+        missileWeapon.visual.directionMuzzleOffsets.S.y,
+        -139.4,
+        '导弹舱 S 发射口偏移 Y',
     );
     const railWeapon = catalog.findWeapon('weapon-cannon-rail');
     assert.ok(railWeapon);
@@ -187,8 +205,8 @@ try {
                 : [item.visual.southSprite]
         )),
     ];
-    assert.equal(runtimePaths.length, 102);
-    assert.equal(new Set(runtimePaths).size, 97);
+    assert.equal(runtimePaths.length, 111);
+    assert.equal(new Set(runtimePaths).size, 106);
     for (const runtimePath of runtimePaths) {
         assert.ok(runtimePath.startsWith('ui/'), `资源路径应位于 ui/：${runtimePath}`);
         assert.equal(

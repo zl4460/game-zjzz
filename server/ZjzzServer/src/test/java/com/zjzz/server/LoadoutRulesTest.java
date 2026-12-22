@@ -63,7 +63,7 @@ class LoadoutRulesTest {
                 0.01
         );
         ArmorWeaponDefinition rotatingWeapon =
-                catalog.findWeapon("weapon-missile-swarm");
+                catalog.findWeapon("weapon-energy-breaker");
         assertNotNull(rotatingWeapon);
         assertEquals("ROTATING", rotatingWeapon.getVisual().getRenderMode());
         ArmorWeaponDefinition vulcan =
@@ -75,6 +75,18 @@ class LoadoutRulesTest {
         assertEquals(
                 -184.2,
                 vulcan.getVisual().getDirectionMuzzleOffsets().get("S")
+                        .getY(),
+                0.01
+        );
+        ArmorWeaponDefinition missile =
+                catalog.findWeapon("weapon-missile-swarm");
+        assertNotNull(missile);
+        assertEquals("EIGHT_DIR", missile.getVisual().getRenderMode());
+        assertEquals(8, missile.getVisual().getDirectionFrames().size());
+        assertEquals(8, missile.getVisual().getDirectionMuzzleOffsets().size());
+        assertEquals(
+                -139.4,
+                missile.getVisual().getDirectionMuzzleOffsets().get("S")
                         .getY(),
                 0.01
         );
