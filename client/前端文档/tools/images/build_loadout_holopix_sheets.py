@@ -75,6 +75,11 @@ WEAPON_SHEETS = (
         "source": RAW_ROOT / "weapon-laser-helix-8dir.png",
         "target_cell": 460,
     },
+    {
+        "id": "weapon-autocannon-vulcan",
+        "source": RAW_ROOT / "weapon-autocannon-vulcan-8dir.png",
+        "target_cell": 468,
+    },
 )
 
 DIRECTION_VECTORS = {

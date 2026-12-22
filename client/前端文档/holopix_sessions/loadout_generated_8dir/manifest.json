@@ -228,6 +228,56 @@
           "y": -93.73
         }
       }
+    },
+    {
+      "id": "weapon-autocannon-vulcan",
+      "source": "weapon-autocannon-vulcan-8dir.png",
+      "frameSize": 512,
+      "atlas": "ui/Loadout/Weapon/weapon-autocannon-vulcan/weapon-autocannon-vulcan-8dir",
+      "directionFrames": {
+        "S": "ui/Loadout/Weapon/weapon-autocannon-vulcan/s",
+        "SE": "ui/Loadout/Weapon/weapon-autocannon-vulcan/se",
+        "E": "ui/Loadout/Weapon/weapon-autocannon-vulcan/e",
+        "NE": "ui/Loadout/Weapon/weapon-autocannon-vulcan/ne",
+        "N": "ui/Loadout/Weapon/weapon-autocannon-vulcan/n",
+        "NW": "ui/Loadout/Weapon/weapon-autocannon-vulcan/nw",
+        "W": "ui/Loadout/Weapon/weapon-autocannon-vulcan/w",
+        "SW": "ui/Loadout/Weapon/weapon-autocannon-vulcan/sw"
+      },
+      "muzzleOffsets": {
+        "S": {
+          "x": -0.17,
+          "y": -184.2
+        },
+        "SE": {
+          "x": 148.15,
+          "y": -124.27
+        },
+        "E": {
+          "x": 217.42,
+          "y": 11.51
+        },
+        "NE": {
+          "x": 149.82,
+          "y": 160.79
+        },
+        "N": {
+          "x": 0.0,
+          "y": 218.39
+        },
+        "NW": {
+          "x": -151.56,
+          "y": 159.98
+        },
+        "W": {
+          "x": -219.15,
+          "y": 12.1
+        },
+        "SW": {
+          "x": -149.31,
+          "y": -123.3
+        }
+      }
     }
   ]
 }

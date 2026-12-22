@@ -444,6 +444,7 @@ def main() -> None:
         "weapon-flame-bellows",
         "weapon-cannon-test",
         "weapon-laser-helix",
+        "weapon-autocannon-vulcan",
     )
     for weapon_id in generated_weapon_ids:
         weapon_root = (
@@ -530,6 +531,9 @@ def main() -> None:
         generated_session / "raw" / "weapon-laser-helix-8dir.png"
     ).is_file()
     assert (
+        generated_session / "raw" / "weapon-autocannon-vulcan-8dir.png"
+    ).is_file()
+    assert (
         generated_session / "previews" / "armor-wheel-dart-8dir-preview.jpg"
     ).is_file()
     assert (
@@ -543,6 +547,9 @@ def main() -> None:
     ).is_file()
     assert (
         generated_session / "previews" / "weapon-laser-helix-8dir-preview.jpg"
+    ).is_file()
+    assert (
+        generated_session / "previews" / "weapon-autocannon-vulcan-8dir-preview.jpg"
     ).is_file()
 
     catalog = json.loads(

@@ -73,18 +73,21 @@ try {
     const railWeapon = catalog.findWeapon('weapon-cannon-rail');
     const flameWeapon = catalog.findWeapon('weapon-flame-bellows');
     const laserWeapon = catalog.findWeapon('weapon-laser-helix');
-    const rotatingWeapon = catalog.findWeapon('weapon-autocannon-vulcan');
+    const vulcanWeapon = catalog.findWeapon('weapon-autocannon-vulcan');
+    const rotatingWeapon = catalog.findWeapon('weapon-missile-swarm');
     assert.ok(armor);
     assert.ok(weapon);
     assert.ok(railWeapon);
     assert.ok(flameWeapon);
     assert.ok(laserWeapon);
+    assert.ok(vulcanWeapon);
     assert.ok(rotatingWeapon);
     assert.equal(weapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(rotatingWeapon.visual.renderMode, 'ROTATING');
     assert.equal(railWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(flameWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(laserWeapon.visual.renderMode, 'EIGHT_DIR');
+    assert.equal(vulcanWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.ok(railWeapon.visual.directionFrames);
     assert.ok(railWeapon.visual.directionMuzzleOffsets);
     const growth = {
@@ -197,6 +200,34 @@ try {
         laserNorthEastMuzzle.y,
         20.09,
         '激光炮 NE 炮口 Y',
+        0.03,
+    );
+    const vulcanEffective = resolveLoadoutStats(
+        armor,
+        vulcanWeapon,
+        growth,
+    );
+    const vulcanCombat = new LoadoutCombatModel({
+        armor,
+        weapon: vulcanWeapon,
+        effective: vulcanEffective,
+    });
+    assert.equal(vulcanCombat.weaponDirection, 'S');
+    assert.equal(vulcanCombat.weaponRotationRadians, 0);
+    vulcanCombat.aimAt({ x: 0, y: 0 }, { x: 100, y: 100 });
+    assert.equal(vulcanCombat.weaponDirection, 'NE');
+    assert.equal(vulcanCombat.weaponRotationRadians, 0);
+    const vulcanNorthEastMuzzle = vulcanCombat.muzzlePoint({ x: 0, y: 0 });
+    closeTo(
+        vulcanNorthEastMuzzle.x,
+        21.07,
+        '火神机炮 NE 炮口 X',
+        0.03,
+    );
+    closeTo(
+        vulcanNorthEastMuzzle.y,
+        22.61,
+        '火神机炮 NE 炮口 Y',
         0.03,
     );
     assert.equal(railCombat.weaponAttackActive, true);
