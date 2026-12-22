@@ -86,6 +86,18 @@ class LoadoutRulesTest {
         assertEquals("EIGHT_DIR", flame.getVisual().getRenderMode());
         assertEquals(8, flame.getVisual().getDirectionFrames().size());
         assertEquals(8, flame.getVisual().getDirectionMuzzleOffsets().size());
+        ArmorWeaponDefinition laser =
+                catalog.findWeapon("weapon-laser-helix");
+        assertNotNull(laser);
+        assertEquals("EIGHT_DIR", laser.getVisual().getRenderMode());
+        assertEquals(8, laser.getVisual().getDirectionFrames().size());
+        assertEquals(8, laser.getVisual().getDirectionMuzzleOffsets().size());
+        assertEquals(
+                -158.18,
+                laser.getVisual().getDirectionMuzzleOffsets().get("S")
+                        .getY(),
+                0.01
+        );
         assertTrue(LoadoutRules.validateLoadout(
                 armor,
                 weapon,

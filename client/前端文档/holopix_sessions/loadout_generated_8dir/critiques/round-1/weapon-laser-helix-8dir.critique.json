@@ -1,0 +1,47 @@
+{
+  "version": "1.1",
+  "run_id": "20261222T130105Z-8dir-laser",
+  "round": 1,
+  "created_at": "2026-12-22T13:01:05Z",
+  "shot_id": null,
+  "brand_lock_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_generated_8dir/brand-lock.snapshot.md",
+  "brand_lock_sha256": "bccc1b9ab95617fca71828ca4b905df310ada8f16644645d4ebb7bb3017d3da8",
+  "image_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_generated_8dir/raw/weapon-laser-helix-8dir.png",
+  "image_sha256": "8a6982bf0ec41241f087bc2d2ace154a0b58d29e2cced53e5920015601ce39ff",
+  "prompt_ref": "/Users/zhuliang/Work/cocos/3d/project/装甲战争/client/前端文档/holopix_sessions/loadout_generated_8dir/prompts/weapon-laser-helix-8dir.txt",
+  "prompt_sha256": "9013c7082b01b3b8f66b2ebb477927e859fc9fc3ac50b950446a6845e9a20a48",
+  "generator": "holopix",
+  "model_version": "全能编辑 G2.5 精绘版",
+  "seed": null,
+  "verdict": "ACCEPT",
+  "confidence": "MEDIUM",
+  "working": [
+    "上排 NW/N/NE、中排 W/空/E、下排 SW/S/SE 已形成八个互不重复的独立方向，中心格保持空白。",
+    "每格只有圆形底座、紧凑封闭机匣和一根短粗发射筒；机匣背面封闭，没有双联炮、前后贯穿结构、底盘、履带或轮胎。",
+    "冷灰蓝磨损金属、深灰发射筒、成对圆形检修盖和关闭状态标记与前几轮武器样片保持一致。",
+    "所有设备均为冷态关机，没有激光束、发光镜片、电弧、火花、烟雾、火光或粒子。"
+  ],
+  "issues": [
+    {
+      "layer": "Shot Spec",
+      "severity": "minor",
+      "note": "发射筒前端更像带环纹的深色机械封盖，而不是一块轮廓清晰的独立玻璃镜片，但整体仍能稳定识别为关机状态的激光发射器。",
+      "fix_type": "post-level",
+      "fix": "接受当前样片，不重新生成，保留短粗封闭发射器的既有识别特征。"
+    },
+    {
+      "layer": "Continuity",
+      "severity": "minor",
+      "note": "各方向的发射筒伸出长度和圆形底座占据比例有少量差异，斜向发射筒位置有轻微漂移。",
+      "fix_type": "post-level",
+      "fix": "运行时按逐方向实测 directionMuzzleOffsets 从各自真实前端发射。"
+    },
+    {
+      "layer": "Technical",
+      "severity": "minor",
+      "note": "源图为不透明白底，透明化后个别深色轮廓边缘可能略硬。",
+      "fix_type": "post-level",
+      "fix": "裁切脚本移除与边框连通的近白背景，并只保留最大主体连通域。"
+    }
+  ]
+}

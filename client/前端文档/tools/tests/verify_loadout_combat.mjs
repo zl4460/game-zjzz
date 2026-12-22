@@ -72,16 +72,19 @@ try {
     const weapon = catalog.findWeapon('weapon-cannon-test');
     const railWeapon = catalog.findWeapon('weapon-cannon-rail');
     const flameWeapon = catalog.findWeapon('weapon-flame-bellows');
+    const laserWeapon = catalog.findWeapon('weapon-laser-helix');
     const rotatingWeapon = catalog.findWeapon('weapon-autocannon-vulcan');
     assert.ok(armor);
     assert.ok(weapon);
     assert.ok(railWeapon);
     assert.ok(flameWeapon);
+    assert.ok(laserWeapon);
     assert.ok(rotatingWeapon);
     assert.equal(weapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(rotatingWeapon.visual.renderMode, 'ROTATING');
     assert.equal(railWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.equal(flameWeapon.visual.renderMode, 'EIGHT_DIR');
+    assert.equal(laserWeapon.visual.renderMode, 'EIGHT_DIR');
     assert.ok(railWeapon.visual.directionFrames);
     assert.ok(railWeapon.visual.directionMuzzleOffsets);
     const growth = {
@@ -168,6 +171,34 @@ try {
     const railNorthEastMuzzle = railCombat.muzzlePoint({ x: 0, y: 0 });
     closeTo(railNorthEastMuzzle.x, 20.74, '磁轨炮 NE 炮口 X', 0.03);
     closeTo(railNorthEastMuzzle.y, 18.58, '磁轨炮 NE 炮口 Y', 0.03);
+    const laserMuzzleEffective = resolveLoadoutStats(
+        armor,
+        laserWeapon,
+        growth,
+    );
+    const laserMuzzleCombat = new LoadoutCombatModel({
+        armor,
+        weapon: laserWeapon,
+        effective: laserMuzzleEffective,
+    });
+    assert.equal(laserMuzzleCombat.weaponDirection, 'S');
+    assert.equal(laserMuzzleCombat.weaponRotationRadians, 0);
+    laserMuzzleCombat.aimAt({ x: 0, y: 0 }, { x: 100, y: 100 });
+    assert.equal(laserMuzzleCombat.weaponDirection, 'NE');
+    assert.equal(laserMuzzleCombat.weaponRotationRadians, 0);
+    const laserNorthEastMuzzle = laserMuzzleCombat.muzzlePoint({ x: 0, y: 0 });
+    closeTo(
+        laserNorthEastMuzzle.x,
+        18.66,
+        '激光炮 NE 炮口 X',
+        0.03,
+    );
+    closeTo(
+        laserNorthEastMuzzle.y,
+        20.09,
+        '激光炮 NE 炮口 Y',
+        0.03,
+    );
     assert.equal(railCombat.weaponAttackActive, true);
     railCombat.setMovementVector(1, 0);
     assert.equal(railCombat.direction, 'E');
@@ -325,7 +356,6 @@ try {
     assert.equal(field.projectiles.length, 0, '能量不足时不能发射');
     closeTo(commander.weapons[0].cooldown, 0, '能量不足时不进入冷却');
 
-    const laserWeapon = catalog.findWeapon('weapon-laser-helix');
     assert.ok(laserWeapon, '第二批必须提供棱镜激光炮');
     const laserEffective = resolveLoadoutStats(armor, laserWeapon, growth);
     const laserInput = {

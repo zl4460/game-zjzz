@@ -559,15 +559,71 @@
       },
       "visual": {
         "assetState": "READY",
+        "renderMode": "EIGHT_DIR",
         "southSprite": "ui/Loadout/Weapon/weapon-laser-helix/weapon-laser-helix",
+        "eightDirectionAtlas": "ui/Loadout/Weapon/weapon-laser-helix/weapon-laser-helix-8dir",
+        "directionFrames": {
+          "S": "ui/Loadout/Weapon/weapon-laser-helix/s",
+          "SE": "ui/Loadout/Weapon/weapon-laser-helix/se",
+          "E": "ui/Loadout/Weapon/weapon-laser-helix/e",
+          "NE": "ui/Loadout/Weapon/weapon-laser-helix/ne",
+          "N": "ui/Loadout/Weapon/weapon-laser-helix/n",
+          "NW": "ui/Loadout/Weapon/weapon-laser-helix/nw",
+          "W": "ui/Loadout/Weapon/weapon-laser-helix/w",
+          "SW": "ui/Loadout/Weapon/weapon-laser-helix/sw"
+        },
+        "directionOrder": [
+          "S",
+          "SE",
+          "E",
+          "NE",
+          "N",
+          "NW",
+          "W",
+          "SW"
+        ],
+        "directionMuzzleOffsets": {
+          "S": {
+            "x": -1.21,
+            "y": -158.18
+          },
+          "SE": {
+            "x": 131.12,
+            "y": -94.12
+          },
+          "E": {
+            "x": 185.24,
+            "y": 18.03
+          },
+          "NE": {
+            "x": 132.71,
+            "y": 142.87
+          },
+          "N": {
+            "x": -0.5,
+            "y": 203.24
+          },
+          "NW": {
+            "x": -132.04,
+            "y": 140.54
+          },
+          "W": {
+            "x": -187.18,
+            "y": 17.18
+          },
+          "SW": {
+            "x": -132.86,
+            "y": -93.73
+          }
+        },
         "frameSize": 512,
         "pivot": {
           "x": 0.5,
           "y": 0.5
         },
         "muzzleOffset": {
-          "x": 12.5,
-          "y": -195
+          "x": -1.21,
+          "y": -158.18
         },
         "displayScale": 1
       }

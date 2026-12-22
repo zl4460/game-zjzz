@@ -125,6 +125,29 @@ try {
         -169.44,
         '喷火器 S 喷口偏移 Y',
     );
+    const laserWeapon = catalog.findWeapon('weapon-laser-helix');
+    assert.ok(laserWeapon);
+    assert.equal(laserWeapon.visual.renderMode, 'EIGHT_DIR');
+    assert.equal(
+        Object.keys(laserWeapon.visual.directionFrames).length,
+        8,
+    );
+    assert.equal(
+        Object.keys(laserWeapon.visual.directionMuzzleOffsets).length,
+        8,
+    );
+    closeTo(laserWeapon.visual.pivot.x, 0.5, '激光炮枢轴 X');
+    closeTo(laserWeapon.visual.pivot.y, 0.5, '激光炮枢轴 Y');
+    closeTo(
+        laserWeapon.visual.directionMuzzleOffsets.S.x,
+        -1.21,
+        '激光炮 S 炮口偏移 X',
+    );
+    closeTo(
+        laserWeapon.visual.directionMuzzleOffsets.S.y,
+        -158.18,
+        '激光炮 S 炮口偏移 Y',
+    );
     const resourcePath = (runtimePath) => path.join(
         projectRoot,
         'assets/resources',
@@ -146,8 +169,8 @@ try {
                 : [item.visual.southSprite]
         )),
     ];
-    assert.equal(runtimePaths.length, 84);
-    assert.equal(new Set(runtimePaths).size, 79);
+    assert.equal(runtimePaths.length, 93);
+    assert.equal(new Set(runtimePaths).size, 88);
     for (const runtimePath of runtimePaths) {
         assert.ok(runtimePath.startsWith('ui/'), `资源路径应位于 ui/：${runtimePath}`);
         assert.equal(
