@@ -65,7 +65,7 @@ public final class LoadoutRules {
         costs.put(2, new LoadoutUpgradeCost(2, 60, 0, 1));
         costs.put(3, new LoadoutUpgradeCost(3, 120, 0, 2));
         costs.put(4, new LoadoutUpgradeCost(4, 220, 1, 4));
-        costs.put(5, new LoadoutUpgradeCost(5, 360, 3, 7));
+        costs.put(5, new LoadoutUpgradeCost(5, 360, 3, 4));
         FIXED_COSTS = Collections.unmodifiableMap(costs);
 
         CHIPS = buildChipDefinitions();
@@ -111,7 +111,7 @@ public final class LoadoutRules {
                 + 100 * overflowSteps
                 + 12 * overflowSteps * overflowSteps;
         int crystal = 3 + overflowSteps / 5;
-        int calibrationChips = 7 + (overflowSteps + 1) / 2;
+        int calibrationChips = 4 + (overflowSteps + 1) / 2;
         return new LoadoutUpgradeCost(
                 targetLevel,
                 metal,

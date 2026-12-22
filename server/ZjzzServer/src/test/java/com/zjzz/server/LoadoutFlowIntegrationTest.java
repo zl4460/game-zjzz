@@ -220,7 +220,7 @@ class LoadoutFlowIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.wallet.metal").value(420))
                 .andExpect(jsonPath("$.data.wallet.crystal").value(46))
-                .andExpect(jsonPath("$.data.calibrationChips").value(16))
+                .andExpect(jsonPath("$.data.calibrationChips").value(19))
                 .andExpect(jsonPath(
                         "$.data.blueprint.growth.slotLevels.armor"
                 ).value(5))

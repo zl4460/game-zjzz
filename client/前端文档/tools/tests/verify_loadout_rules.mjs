@@ -250,13 +250,13 @@ try {
         targetLevel: 5,
         metal: 360,
         crystal: 3,
-        calibrationChips: 7,
+        calibrationChips: 4,
     });
     assert.deepEqual(rules.getLoadoutUpgradeCost(6), {
         targetLevel: 6,
         metal: 472,
         crystal: 3,
-        calibrationChips: 8,
+        calibrationChips: 5,
     });
     assert.equal(rules.getLoadoutUpgradeCost(9999)?.targetLevel, 9999);
     assert.equal(rules.getLoadoutUpgradeCost(10000), null);
@@ -508,6 +508,11 @@ try {
         assert.ok(item, '首批扩展装备缺少目录项');
         assert.equal(item.visual.assetState, 'READY');
     }
+    assert.equal(
+        rules.resolveLoadoutArmorStats(badger, 1).moveSpeed,
+        140,
+        '履带山狸应保留明确高于重装的机动优势',
+    );
     const issueCodes = (armorItem, weaponItem) => rules
         .validateLoadoutCompatibility(
             armorItem,

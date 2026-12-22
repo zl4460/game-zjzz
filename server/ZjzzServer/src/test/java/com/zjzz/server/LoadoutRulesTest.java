@@ -178,6 +178,7 @@ class LoadoutRulesTest {
         assertNotNull(laser);
         assertNotNull(rail);
         assertEquals("LIGHT", badger.getMountCapacity());
+        assertEquals(140, badger.getBase().getMoveSpeed());
         assertTrue(valid(badger, laser));
         assertTrue(valid(wheel, laser));
         assertTrue(valid(hover, rail));
@@ -195,8 +196,9 @@ class LoadoutRulesTest {
         assertEquals(1, levelTwo.getCalibrationChips());
         assertEquals(360, levelFive.getMetal());
         assertEquals(3, levelFive.getCrystal());
+        assertEquals(4, levelFive.getCalibrationChips());
         assertEquals(472, levelSix.getMetal());
-        assertEquals(8, levelSix.getCalibrationChips());
+        assertEquals(5, levelSix.getCalibrationChips());
         assertEquals(9999, LoadoutRules.upgradeCost(9999).getTargetLevel());
         assertNull(LoadoutRules.upgradeCost(10000));
         assertEquals(3, LoadoutRules.socketUnlockLevel(0));

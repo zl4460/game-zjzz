@@ -225,7 +225,7 @@
       "base": {
         "maxHp": 900,
         "armorRating": 28,
-        "moveSpeed": 112,
+        "moveSpeed": 140,
         "energyCapacity": 82,
         "energyRegen": 16
       },

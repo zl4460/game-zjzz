@@ -57,7 +57,7 @@ const FIXED_UPGRADE_COSTS: Readonly<
     2: Object.freeze({ metal: 60, crystal: 0, calibrationChips: 1 }),
     3: Object.freeze({ metal: 120, crystal: 0, calibrationChips: 2 }),
     4: Object.freeze({ metal: 220, crystal: 1, calibrationChips: 4 }),
-    5: Object.freeze({ metal: 360, crystal: 3, calibrationChips: 7 }),
+    5: Object.freeze({ metal: 360, crystal: 3, calibrationChips: 4 }),
 });
 
 interface ChipFamilySpec {
@@ -211,7 +211,7 @@ export function getLoadoutUpgradeCost(
         targetLevel,
         metal: 360 + 100 * overflowSteps + 12 * overflowSteps * overflowSteps,
         crystal: 3 + Math.floor(overflowSteps / 5),
-        calibrationChips: 7 + Math.floor((overflowSteps + 1) / 2),
+        calibrationChips: 4 + Math.floor((overflowSteps + 1) / 2),
     });
 }
 
