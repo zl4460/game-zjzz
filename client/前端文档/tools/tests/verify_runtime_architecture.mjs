@@ -140,6 +140,16 @@ assert.doesNotMatch(
     /if \(!input\.fireHeld\)/,
     '手动移动模式的主机甲攻击不得依赖开火键',
 );
+assert.doesNotMatch(
+    controller,
+    /isFireHeld/,
+    '正式自动攻击主机甲不得继续读取已失效的开火按钮',
+);
+assert.match(
+    warHud,
+    /hideLegacyFireButton/,
+    '自动攻击启用后必须隐藏旧开火按钮',
+);
 
 assert.match(legacyStage, /@deprecated/);
 assert.match(legacyBattle, /@deprecated/);

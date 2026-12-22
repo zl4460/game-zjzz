@@ -69,7 +69,7 @@ export interface WarHudStats {
 
 /**
  * WarTest HUD 预制体的运行时绑定组件。
- * 只绑定预制体控件、刷新文字和转发按钮/开火输入。
+ * 只绑定预制体控件、刷新文字并转发按钮输入。
  */
 @ccclass('WarHUDPrefab')
 export class WarHUDPrefab extends Component {
@@ -133,7 +133,6 @@ export class WarHUDPrefab extends Component {
     @property(Label)
     resultLabel: Label | null = null;
 
-    private fireHeld = false;
     private readonly initialPositions = new Map<Node, { x: number; y: number; z: number }>();
     private laidOutWidth = 0;
     private debugRefreshElapsed = 0;
@@ -144,7 +143,6 @@ export class WarHUDPrefab extends Component {
     private lastSpeed = '';
     private lastManual = '';
     private lastFormation = '';
-    private lastFire = '';
     private lastStatus = '';
     private lastResult = '';
     private telemetryMode = false;
@@ -507,21 +505,10 @@ export class WarHUDPrefab extends Component {
         return (node?.getComponent(UITransform)?.width ?? 0) / 2;
     }
 
-    bindFireButton(): void {
-        this.bindPressFeedback(this.fireButton, 0.9);
-        this.fireButton?.on(Node.EventType.TOUCH_START, () => {
-            this.fireHeld = true;
-        });
-        this.fireButton?.on(Node.EventType.TOUCH_END, () => {
-            this.fireHeld = false;
-        });
-        this.fireButton?.on(Node.EventType.TOUCH_CANCEL, () => {
-            this.fireHeld = false;
-        });
-    }
-
-    isFireHeld(): boolean {
-        return this.fireHeld;
+    hideLegacyFireButton(): void {
+        if (this.fireButton) {
+            this.fireButton.active = false;
+        }
     }
 
     setStats(stats: WarHudStats, deltaSeconds = 0): void {
@@ -646,11 +633,6 @@ export class WarHUDPrefab extends Component {
         if (formation !== this.lastFormation) {
             this.lastFormation = formation;
             this.setLabel(this.formationLabel, formation);
-        }
-        const fire = stats.manualControl ? '开火' : '自动';
-        if (fire !== this.lastFire) {
-            this.lastFire = fire;
-            this.setLabel(this.fireLabel, fire);
         }
     }
 

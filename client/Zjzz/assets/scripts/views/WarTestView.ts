@@ -240,7 +240,7 @@ export class WarTestView {
             throw new Error('WarHUD 预制体缺少 WarHUDPrefab 组件');
         }
         this.hud.bindActions(this.actions);
-        this.hud.bindFireButton();
+        this.hud.hideLegacyFireButton();
 
         const captureNode = this.createJoystickCapture();
         joystickNode.parent = this.uiLayer;
@@ -336,7 +336,7 @@ export class WarTestView {
             status = field.missionStatusText || '正在执行任务';
         } else {
             status = manualControl
-                ? '拖动左侧摇杆移动，按住右侧按钮开火'
+                ? '拖动左侧摇杆移动，主机甲自动索敌并开火'
                 : '自动战斗中：主机甲和 61 个小兵由 AI 控制';
         }
         this.hud?.setStatus(this.statusWithCommander(field, status));
@@ -345,10 +345,6 @@ export class WarTestView {
     getMoveDirection(): { x: number; y: number } {
         const direction = this.joystick?.getDirection();
         return direction ? { x: direction.x, y: direction.y } : { x: 0, y: 0 };
-    }
-
-    isFireHeld(): boolean {
-        return this.hud?.isFireHeld() ?? false;
     }
 
     private statusWithCommander(

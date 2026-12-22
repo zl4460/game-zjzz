@@ -72,7 +72,7 @@ export class WarTestController {
         const input = {
             moveX: direction.x,
             moveY: direction.y,
-            fireHeld: this.manualControl && this.view.isFireHeld(),
+            fireHeld: false,
         };
         const steps = this.clock.advance(deltaSeconds);
         for (let index = 0; index < steps; index += 1) {
