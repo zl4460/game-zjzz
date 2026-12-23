@@ -169,6 +169,14 @@ public class BattleManager {
                     "战斗不存在或不属于当前玩家"
             );
         }
+        if (battle.getRulesVersion() != null
+                && battle.getRulesVersion().startsWith("campaign-")) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    "CAMPAIGN_BATTLE_ENDPOINT_REQUIRED",
+                    "战役战斗必须通过战役结算接口提交"
+            );
+        }
         if ("SETTLED".equals(battle.getStatus())) {
             return readSettlement(battle.getResultJson());
         }

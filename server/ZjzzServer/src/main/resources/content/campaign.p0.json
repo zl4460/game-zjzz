@@ -1,0 +1,504 @@
+{
+  "version": "campaign-v1",
+  "fuel": {
+    "initial": 80,
+    "cap": 80,
+    "secondsPerPoint": 600
+  },
+  "stages": [
+    {
+      "id": "chapter-1-01-highway-checkpoint",
+      "chapterId": "chapter-1",
+      "order": 1,
+      "displayName": "公路检查站",
+      "clientConfigPath": "config/stages/mission-v1/chapter-1-01-highway-checkpoint",
+      "battleStageId": "p0-01-highway-checkpoint",
+      "prerequisiteStageIds": [],
+      "modes": {
+        "NORMAL": {
+          "mode": "NORMAL",
+          "fuelCost": 10,
+          "requiresNormalClear": false,
+          "ratingRules": {
+            "ruleVersion": "chapter-1-01-normal-v1",
+            "excellent": [
+              {
+                "type": "MAX_DURATION",
+                "value": 180000
+              }
+            ],
+            "perfect": [
+              {
+                "type": "MAX_DURATION",
+                "value": 120000
+              },
+              {
+                "type": "MIN_HP_RATIO",
+                "value": 0.7
+              }
+            ]
+          },
+          "repeatReward": {
+            "metal": 40,
+            "crystal": 0
+          },
+          "ratingRewards": {
+            "CLEAR": {
+              "metal": 60,
+              "items": {
+                "calibration_chip": 1
+              }
+            },
+            "EXCELLENT": {
+              "metal": 100,
+              "crystal": 2
+            },
+            "PERFECT": {
+              "metal": 140,
+              "crystal": 3,
+              "items": {
+                "calibration_chip": 2
+              }
+            }
+          }
+        },
+        "ELITE": {
+          "mode": "ELITE",
+          "fuelCost": 15,
+          "requiresNormalClear": true,
+          "ratingRules": {
+            "ruleVersion": "chapter-1-01-elite-v1",
+            "excellent": [
+              {
+                "type": "MAX_DURATION",
+                "value": 220000
+              }
+            ],
+            "perfect": [
+              {
+                "type": "MAX_DURATION",
+                "value": 160000
+              },
+              {
+                "type": "MIN_HP_RATIO",
+                "value": 0.7
+              }
+            ]
+          },
+          "repeatReward": {
+            "metal": 60,
+            "crystal": 1
+          },
+          "ratingRewards": {
+            "CLEAR": {
+              "metal": 80,
+              "crystal": 2,
+              "items": {
+                "calibration_chip": 1
+              }
+            },
+            "EXCELLENT": {
+              "metal": 120,
+              "crystal": 3,
+              "items": {
+                "calibration_chip": 1
+              }
+            },
+            "PERFECT": {
+              "metal": 180,
+              "crystal": 5,
+              "chips": {
+                "chip-armor-hp-fine": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "chapter-1-02-wasteland-relay",
+      "chapterId": "chapter-1",
+      "order": 2,
+      "displayName": "废土中继站",
+      "clientConfigPath": "config/stages/mission-v1/chapter-1-02-wasteland-relay",
+      "battleStageId": "p1-01-wasteland-relay",
+      "prerequisiteStageIds": [
+        "chapter-1-01-highway-checkpoint"
+      ],
+      "modes": {
+        "NORMAL": {
+          "mode": "NORMAL",
+          "fuelCost": 10,
+          "requiresNormalClear": false,
+          "ratingRules": {
+            "ruleVersion": "chapter-1-02-normal-v1",
+            "excellent": [
+              {
+                "type": "MAX_DURATION",
+                "value": 240000
+              }
+            ],
+            "perfect": [
+              {
+                "type": "MAX_DURATION",
+                "value": 180000
+              },
+              {
+                "type": "MIN_HP_RATIO",
+                "value": 0.7
+              }
+            ]
+          },
+          "repeatReward": {
+            "metal": 40,
+            "crystal": 0
+          },
+          "ratingRewards": {
+            "CLEAR": {
+              "metal": 70,
+              "items": {
+                "calibration_chip": 1
+              }
+            },
+            "EXCELLENT": {
+              "metal": 110,
+              "crystal": 2
+            },
+            "PERFECT": {
+              "metal": 160,
+              "crystal": 3,
+              "items": {
+                "calibration_chip": 2
+              }
+            }
+          }
+        },
+        "ELITE": {
+          "mode": "ELITE",
+          "fuelCost": 15,
+          "requiresNormalClear": true,
+          "ratingRules": {
+            "ruleVersion": "chapter-1-02-elite-v1",
+            "excellent": [
+              {
+                "type": "MAX_DURATION",
+                "value": 260000
+              }
+            ],
+            "perfect": [
+              {
+                "type": "MAX_DURATION",
+                "value": 200000
+              },
+              {
+                "type": "OPTIONAL_OBJECTIVE_RATIO",
+                "value": 1.0
+              },
+              {
+                "type": "MIN_HP_RATIO",
+                "value": 0.65
+              }
+            ]
+          },
+          "repeatReward": {
+            "metal": 60,
+            "crystal": 1
+          },
+          "ratingRewards": {
+            "CLEAR": {
+              "metal": 90,
+              "crystal": 2,
+              "items": {
+                "calibration_chip": 1
+              }
+            },
+            "EXCELLENT": {
+              "metal": 140,
+              "crystal": 3,
+              "items": {
+                "calibration_chip": 1
+              }
+            },
+            "PERFECT": {
+              "metal": 210,
+              "crystal": 5,
+              "chips": {
+                "chip-weapon-penetration-fine": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "chapter-1-03-supply-recovery",
+      "chapterId": "chapter-1",
+      "order": 3,
+      "displayName": "物资回收",
+      "clientConfigPath": "config/stages/mission-v1/chapter-1-03-supply-recovery",
+      "battleStageId": "p1-02-supply-recovery",
+      "prerequisiteStageIds": [
+        "chapter-1-02-wasteland-relay"
+      ],
+      "modes": {
+        "NORMAL": {
+          "mode": "NORMAL",
+          "fuelCost": 10,
+          "requiresNormalClear": false,
+          "ratingRules": {
+            "ruleVersion": "chapter-1-03-normal-v1",
+            "excellent": [
+              {
+                "type": "MAX_DURATION",
+                "value": 300000
+              }
+            ],
+            "perfect": [
+              {
+                "type": "MAX_DURATION",
+                "value": 240000
+              },
+              {
+                "type": "OPTIONAL_OBJECTIVE_RATIO",
+                "value": 1.0
+              },
+              {
+                "type": "NO_PROTECTED_TARGET_LOST",
+                "value": 0
+              }
+            ]
+          },
+          "repeatReward": {
+            "metal": 40,
+            "crystal": 0
+          },
+          "ratingRewards": {
+            "CLEAR": {
+              "metal": 80,
+              "items": {
+                "calibration_chip": 1
+              }
+            },
+            "EXCELLENT": {
+              "metal": 120,
+              "crystal": 2
+            },
+            "PERFECT": {
+              "metal": 180,
+              "crystal": 3,
+              "items": {
+                "calibration_chip": 2
+              }
+            }
+          }
+        },
+        "ELITE": {
+          "mode": "ELITE",
+          "fuelCost": 15,
+          "requiresNormalClear": true,
+          "ratingRules": {
+            "ruleVersion": "chapter-1-03-elite-v1",
+            "excellent": [
+              {
+                "type": "MAX_DURATION",
+                "value": 340000
+              }
+            ],
+            "perfect": [
+              {
+                "type": "MAX_DURATION",
+                "value": 280000
+              },
+              {
+                "type": "OPTIONAL_OBJECTIVE_RATIO",
+                "value": 1.0
+              },
+              {
+                "type": "NO_PROTECTED_TARGET_LOST",
+                "value": 0
+              }
+            ]
+          },
+          "repeatReward": {
+            "metal": 60,
+            "crystal": 1
+          },
+          "ratingRewards": {
+            "CLEAR": {
+              "metal": 100,
+              "crystal": 2,
+              "items": {
+                "calibration_chip": 1
+              }
+            },
+            "EXCELLENT": {
+              "metal": 150,
+              "crystal": 3,
+              "items": {
+                "calibration_chip": 1
+              }
+            },
+            "PERFECT": {
+              "metal": 220,
+              "crystal": 5,
+              "chips": {
+                "chip-weapon-firepower-fine": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "quests": [
+    {
+      "id": "quest-chapter1-01",
+      "kind": "MAIN",
+      "order": 1,
+      "title": "第七区接触",
+      "summary": "清理公路检查站驻军，确认反叛军的封锁位置。",
+      "prerequisites": [],
+      "autoAccept": true,
+      "steps": [
+        {
+          "id": "quest-chapter1-01-clear",
+          "title": "普通通关公路检查站",
+          "optional": false,
+          "objective": {
+            "type": "CLEAR_STAGE_MODE",
+            "stageId": "chapter-1-01-highway-checkpoint",
+            "mode": "NORMAL"
+          }
+        }
+      ],
+      "reward": {
+        "metal": 50,
+        "crystal": 1,
+        "items": {
+          "calibration_chip": 1
+        }
+      }
+    },
+    {
+      "id": "quest-chapter1-02",
+      "kind": "MAIN",
+      "order": 2,
+      "title": "废土中继站",
+      "summary": "抵达中继站、清理守军并恢复通讯。",
+      "prerequisites": [
+        {
+          "type": "QUEST_COMPLETED",
+          "targetId": "quest-chapter1-01"
+        }
+      ],
+      "autoAccept": true,
+      "steps": [
+        {
+          "id": "quest-chapter1-02-clear",
+          "title": "普通通关废土中继站",
+          "optional": false,
+          "objective": {
+            "type": "CLEAR_STAGE_MODE",
+            "stageId": "chapter-1-02-wasteland-relay",
+            "mode": "NORMAL"
+          }
+        },
+        {
+          "id": "quest-chapter1-02-investigate",
+          "title": "优秀通关公路检查站",
+          "optional": true,
+          "objective": {
+            "type": "ACHIEVE_STAGE_RATING",
+            "stageId": "chapter-1-01-highway-checkpoint",
+            "mode": "NORMAL",
+            "rating": "EXCELLENT"
+          }
+        }
+      ],
+      "reward": {
+        "metal": 70,
+        "crystal": 2,
+        "items": {
+          "calibration_chip": 1
+        }
+      }
+    },
+    {
+      "id": "quest-chapter1-03",
+      "kind": "MAIN",
+      "order": 3,
+      "title": "回收运输记录",
+      "summary": "搜回三处物资，取得第七区运输记录并结束清剿行动。",
+      "prerequisites": [
+        {
+          "type": "QUEST_COMPLETED",
+          "targetId": "quest-chapter1-02"
+        }
+      ],
+      "autoAccept": true,
+      "steps": [
+        {
+          "id": "quest-chapter1-03-clear",
+          "title": "普通通关物资回收",
+          "optional": false,
+          "objective": {
+            "type": "CLEAR_STAGE_MODE",
+            "stageId": "chapter-1-03-supply-recovery",
+            "mode": "NORMAL"
+          }
+        },
+        {
+          "id": "quest-chapter1-03-investigate",
+          "title": "优秀通关废土中继站",
+          "optional": true,
+          "objective": {
+            "type": "ACHIEVE_STAGE_RATING",
+            "stageId": "chapter-1-02-wasteland-relay",
+            "mode": "NORMAL",
+            "rating": "EXCELLENT"
+          }
+        }
+      ],
+      "reward": {
+        "metal": 100,
+        "crystal": 3,
+        "items": {
+          "calibration_chip": 2
+        }
+      }
+    },
+    {
+      "id": "quest-investigation-01",
+      "kind": "INVESTIGATION",
+      "order": 4,
+      "title": "未登记的运输编号",
+      "summary": "复查公路检查站现场，寻找被遗漏的运输记录。",
+      "prerequisites": [
+        {
+          "type": "QUEST_COMPLETED",
+          "targetId": "quest-chapter1-01"
+        }
+      ],
+      "autoAccept": false,
+      "steps": [
+        {
+          "id": "quest-investigation-01-perfect",
+          "title": "完美通关公路检查站",
+          "optional": false,
+          "objective": {
+            "type": "ACHIEVE_STAGE_RATING",
+            "stageId": "chapter-1-01-highway-checkpoint",
+            "mode": "NORMAL",
+            "rating": "PERFECT"
+          }
+        }
+      ],
+      "reward": {
+        "metal": 30,
+        "items": {
+          "calibration_chip": 1
+        }
+      }
+    }
+  ]
+}

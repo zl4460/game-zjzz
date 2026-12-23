@@ -1,3 +1,9 @@
+DROP TABLE IF EXISTS campaign_battle_session;
+DROP TABLE IF EXISTS player_campaign_reward_claim;
+DROP TABLE IF EXISTS player_campaign_quest_step_state;
+DROP TABLE IF EXISTS player_campaign_quest_state;
+DROP TABLE IF EXISTS player_campaign_stage_progress;
+DROP TABLE IF EXISTS player_campaign_fuel;
 DROP TABLE IF EXISTS resource_ledger;
 DROP TABLE IF EXISTS battle_session;
 DROP TABLE IF EXISTS player_stage_progress;
@@ -196,4 +202,97 @@ CREATE TABLE player_stage_progress (
     updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (player_id, stage_id),
     CONSTRAINT fk_stage_progress_player FOREIGN KEY (player_id) REFERENCES player (id)
+);
+
+CREATE TABLE player_campaign_fuel (
+    player_id BIGINT NOT NULL PRIMARY KEY,
+    fuel INT NOT NULL,
+    recovery_anchor_at TIMESTAMP(3) NOT NULL,
+    version BIGINT NOT NULL DEFAULT 0,
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_campaign_fuel_player
+        FOREIGN KEY (player_id) REFERENCES player (id),
+    CONSTRAINT chk_campaign_fuel_non_negative CHECK (fuel >= 0)
+);
+
+CREATE TABLE player_campaign_stage_progress (
+    player_id BIGINT NOT NULL,
+    stage_id VARCHAR(64) NOT NULL,
+    mode VARCHAR(16) NOT NULL,
+    attempts INT NOT NULL DEFAULT 0,
+    completions INT NOT NULL DEFAULT 0,
+    best_rating VARCHAR(16),
+    best_duration_ms BIGINT,
+    last_result VARCHAR(16),
+    last_rating VARCHAR(16),
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (player_id, stage_id, mode),
+    CONSTRAINT fk_campaign_stage_player
+        FOREIGN KEY (player_id) REFERENCES player (id),
+    CONSTRAINT chk_campaign_stage_mode
+        CHECK (mode IN ('NORMAL', 'ELITE')),
+    CONSTRAINT chk_campaign_stage_counts
+        CHECK (attempts >= 0 AND completions >= 0)
+);
+
+CREATE TABLE player_campaign_reward_claim (
+    player_id BIGINT NOT NULL,
+    reward_key VARCHAR(191) NOT NULL,
+    reward_type VARCHAR(24) NOT NULL,
+    stage_id VARCHAR(64),
+    mode VARCHAR(16),
+    rating VARCHAR(16),
+    reward_json VARCHAR(8000) NOT NULL,
+    claimed_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (player_id, reward_key),
+    CONSTRAINT fk_campaign_claim_player
+        FOREIGN KEY (player_id) REFERENCES player (id),
+    CONSTRAINT chk_campaign_claim_type
+        CHECK (reward_type IN ('REPEAT', 'RATING', 'QUEST'))
+);
+
+CREATE TABLE player_campaign_quest_state (
+    player_id BIGINT NOT NULL,
+    quest_id VARCHAR(64) NOT NULL,
+    status VARCHAR(16) NOT NULL,
+    accepted_at TIMESTAMP(3),
+    completed_at TIMESTAMP(3),
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (player_id, quest_id),
+    CONSTRAINT fk_campaign_quest_player
+        FOREIGN KEY (player_id) REFERENCES player (id),
+    CONSTRAINT chk_campaign_quest_status
+        CHECK (status IN ('AVAILABLE', 'ACTIVE', 'COMPLETED'))
+);
+
+CREATE TABLE player_campaign_quest_step_state (
+    player_id BIGINT NOT NULL,
+    quest_id VARCHAR(64) NOT NULL,
+    step_id VARCHAR(64) NOT NULL,
+    status VARCHAR(16) NOT NULL,
+    completed_at TIMESTAMP(3),
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (player_id, quest_id, step_id),
+    CONSTRAINT fk_campaign_quest_step_player
+        FOREIGN KEY (player_id) REFERENCES player (id),
+    CONSTRAINT chk_campaign_quest_step_status
+        CHECK (status IN ('ACTIVE', 'COMPLETED'))
+);
+
+CREATE TABLE campaign_battle_session (
+    battle_id VARCHAR(36) NOT NULL PRIMARY KEY,
+    player_id BIGINT NOT NULL,
+    stage_id VARCHAR(64) NOT NULL,
+    mode VARCHAR(16) NOT NULL,
+    battle_stage_id VARCHAR(64) NOT NULL,
+    rating_rule_version VARCHAR(64) NOT NULL,
+    fuel_cost INT NOT NULL,
+    created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_campaign_battle_session
+        FOREIGN KEY (battle_id) REFERENCES battle_session (id),
+    CONSTRAINT fk_campaign_battle_player
+        FOREIGN KEY (player_id) REFERENCES player (id),
+    CONSTRAINT chk_campaign_battle_mode
+        CHECK (mode IN ('NORMAL', 'ELITE')),
+    CONSTRAINT chk_campaign_battle_fuel CHECK (fuel_cost > 0)
 );

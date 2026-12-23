@@ -44,12 +44,14 @@ public class BattleRepository {
 
     public StoredBattle findForUpdate(long playerId, String battleId) {
         List<StoredBattle> rows = jdbc.query(
-                "SELECT id, player_id, stage_id, status, started_at, result_json "
+                "SELECT id, player_id, stage_id, rules_version, status, "
+                        + "started_at, result_json "
                         + "FROM battle_session WHERE id = ? AND player_id = ? FOR UPDATE",
                 (result, index) -> new StoredBattle(
                         result.getString("id"),
                         result.getLong("player_id"),
                         result.getString("stage_id"),
+                        result.getString("rules_version"),
                         result.getString("status"),
                         result.getTimestamp("started_at").toInstant(),
                         result.getString("result_json")
@@ -62,12 +64,14 @@ public class BattleRepository {
 
     public StoredBattle find(long playerId, String battleId) {
         List<StoredBattle> rows = jdbc.query(
-                "SELECT id, player_id, stage_id, status, started_at, result_json "
+                "SELECT id, player_id, stage_id, rules_version, status, "
+                        + "started_at, result_json "
                         + "FROM battle_session WHERE id = ? AND player_id = ?",
                 (result, index) -> new StoredBattle(
                         result.getString("id"),
                         result.getLong("player_id"),
                         result.getString("stage_id"),
+                        result.getString("rules_version"),
                         result.getString("status"),
                         result.getTimestamp("started_at").toInstant(),
                         result.getString("result_json")
@@ -107,6 +111,7 @@ public class BattleRepository {
         private final String id;
         private final long playerId;
         private final String stageId;
+        private final String rulesVersion;
         private final String status;
         private final Instant startedAt;
         private final String resultJson;
@@ -115,6 +120,7 @@ public class BattleRepository {
                 String id,
                 long playerId,
                 String stageId,
+                String rulesVersion,
                 String status,
                 Instant startedAt,
                 String resultJson
@@ -122,6 +128,7 @@ public class BattleRepository {
             this.id = id;
             this.playerId = playerId;
             this.stageId = stageId;
+            this.rulesVersion = rulesVersion;
             this.status = status;
             this.startedAt = startedAt;
             this.resultJson = resultJson;
@@ -137,6 +144,10 @@ public class BattleRepository {
 
         public String getStageId() {
             return stageId;
+        }
+
+        public String getRulesVersion() {
+            return rulesVersion;
         }
 
         public String getStatus() {
