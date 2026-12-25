@@ -70,7 +70,7 @@ export class BattleSyncManager {
             durationMs: Math.max(0, Math.round(result.durationSeconds * 1000)),
             waveReached: Math.max(0, Math.min(3, waveReached)),
             bossDefeated,
-            clientDigest: digest(result),
+            clientDigest: battleResultDigest(result),
         };
         const settlement = await this.network.settleBattle(
             session.battleId,
@@ -84,7 +84,7 @@ export class BattleSyncManager {
     }
 }
 
-function digest(result: BattleResultModel): string {
+export function battleResultDigest(result: BattleResultModel): string {
     const source = [
         result.winner,
         result.reason,

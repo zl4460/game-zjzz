@@ -1,5 +1,6 @@
 import { KeyValueStorage } from './BlueprintStore';
 import { ChapterStageManager } from './ChapterStageManager';
+import type { CampaignStageMode } from '../models/CampaignModel';
 
 export type StageMode = 'CAMPAIGN' | 'EXPEDITION' | 'ARENA';
 
@@ -8,6 +9,9 @@ export interface StageSelection {
     battleStageId: string;
     displayName: string;
     mode: StageMode;
+    campaignStageId?: string;
+    campaignMode?: CampaignStageMode;
+    campaignVersion?: string;
 }
 
 const KEY = 'zjzz.stage.selection.v1';
@@ -67,7 +71,7 @@ export class StageSelectionStore {
                     value.configPath,
                 );
                 if (chapterStage) {
-                    return {
+                    const selection: StageSelection = {
                         configPath: chapterStage.configPath,
                         battleStageId: value.mode === 'ARENA'
                             ? value.battleStageId
@@ -75,6 +79,19 @@ export class StageSelectionStore {
                         displayName: value.displayName,
                         mode: value.mode,
                     };
+                    if (
+                        typeof value.campaignStageId === 'string'
+                        && (
+                            value.campaignMode === 'NORMAL'
+                            || value.campaignMode === 'ELITE'
+                        )
+                        && typeof value.campaignVersion === 'string'
+                    ) {
+                        selection.campaignStageId = value.campaignStageId;
+                        selection.campaignMode = value.campaignMode;
+                        selection.campaignVersion = value.campaignVersion;
+                    }
+                    return selection;
                 }
             }
         } catch {

@@ -18,6 +18,17 @@ import {
 } from '../models/P1Model';
 import type { EquipmentSlot, LoadoutSelection } from '../models/LoadoutModel';
 import type { ServerLoadoutState } from '../models/LoadoutServerModel';
+import type {
+    CampaignBattleSettlementRequest,
+    CampaignCatalog,
+    CampaignOverview,
+    CampaignQuestView,
+    CampaignStageMode,
+    CampaignStageRating,
+    ServerCampaignBattleSettlement,
+    ServerCampaignBattleStart,
+    ServerCampaignRatingClaim,
+} from '../models/CampaignModel';
 import { KeyValueStorage } from './BlueprintStore';
 
 const DEFAULT_BASE_URL = 'http://127.0.0.1:8080/api/v1';
@@ -43,6 +54,14 @@ export interface BattleStartArgs {
     blueprintId: number;
     configVersion: string;
     loadoutSignature?: string;
+}
+
+export interface CampaignBattleStartArgs {
+    stageId: string;
+    blueprintId: number;
+    configVersion: string;
+    campaignVersion: string;
+    mode: CampaignStageMode;
 }
 
 export interface LoadoutBlueprintSaveArgs {
@@ -138,6 +157,75 @@ export class NetworkManager {
             '/loadout/state',
             { method: 'GET' },
             true,
+        );
+    }
+
+    async loadCampaignCatalog(): Promise<CampaignCatalog> {
+        return this.requestNoAuth<CampaignCatalog>(
+            '/catalog/campaign',
+            { method: 'GET' },
+        );
+    }
+
+    async loadCampaignOverview(): Promise<CampaignOverview> {
+        return this.requestAuthenticated<CampaignOverview>(
+            '/campaign/overview',
+            { method: 'GET' },
+            true,
+        );
+    }
+
+    async startCampaignBattle(
+        args: CampaignBattleStartArgs,
+    ): Promise<ServerCampaignBattleStart> {
+        return this.requestAuthenticated<ServerCampaignBattleStart>(
+            `/campaign/stages/${encodeURIComponent(args.stageId)}/battles`,
+            {
+                method: 'POST',
+                body: {
+                    blueprintId: args.blueprintId,
+                    configVersion: args.configVersion,
+                    campaignVersion: args.campaignVersion,
+                    mode: args.mode,
+                },
+            },
+            false,
+        );
+    }
+
+    async settleCampaignBattle(
+        battleId: string,
+        request: CampaignBattleSettlementRequest,
+    ): Promise<ServerCampaignBattleSettlement> {
+        return this.requestAuthenticated<ServerCampaignBattleSettlement>(
+            `/campaign/battles/${encodeURIComponent(battleId)}/settle`,
+            {
+                method: 'POST',
+                body: request,
+            },
+            true,
+        );
+    }
+
+    async claimCampaignRating(
+        stageId: string,
+        mode: CampaignStageMode,
+        rating: CampaignStageRating,
+    ): Promise<ServerCampaignRatingClaim> {
+        return this.requestAuthenticated<ServerCampaignRatingClaim>(
+            `/campaign/stages/${encodeURIComponent(stageId)}`
+                + `/modes/${encodeURIComponent(mode)}`
+                + `/ratings/${encodeURIComponent(rating)}/claim`,
+            { method: 'POST' },
+            false,
+        );
+    }
+
+    async acceptCampaignQuest(questId: string): Promise<CampaignQuestView> {
+        return this.requestAuthenticated<CampaignQuestView>(
+            `/campaign/quests/${encodeURIComponent(questId)}/accept`,
+            { method: 'POST' },
+            false,
         );
     }
 

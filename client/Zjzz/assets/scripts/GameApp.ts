@@ -22,7 +22,15 @@ import {
 } from './managers/StageAssetManager';
 import { NetworkManager } from './managers/NetworkManager';
 import { BattleSessionStore } from './managers/BattleSessionStore';
-import { BattleSyncManager } from './managers/BattleSyncManager';
+import {
+    battleResultDigest,
+    BattleSyncManager,
+} from './managers/BattleSyncManager';
+import { CampaignBattleSessionStore } from './managers/CampaignBattleSessionStore';
+import {
+    CampaignBattleSettlementEvidence,
+    CampaignBattleSyncManager,
+} from './managers/CampaignBattleSyncManager';
 import {
     BattleTelemetryStore,
     createBattleTelemetryReport,
@@ -41,6 +49,7 @@ import {
 } from './models/LoadoutProfileModel';
 import { loadoutProfileFromServer } from './models/LoadoutServerModel';
 import { BattleResultModel } from './models/BattleResultModel';
+import { campaignRatingLabel } from './models/CampaignModel';
 
 const { ccclass } = _decorator;
 
@@ -58,6 +67,7 @@ interface BattleLoadoutState {
 export class GameApp extends Component {
     private controller: WarTestController | null = null;
     private battleSync: BattleSyncManager | null = null;
+    private campaignSync: CampaignBattleSyncManager | null = null;
     private activeBattle: BattleRuntime | null = null;
     private activeProfile: LoadoutProfileData | null = null;
     private activeStageId: string | null = null;
@@ -94,6 +104,34 @@ export class GameApp extends Component {
                     waveReached,
                     bossDefeated,
                 );
+                if (this.campaignSync) {
+                    const evidence = this.createCampaignEvidence(
+                        result,
+                        waveReached,
+                        bossDefeated,
+                    );
+                    return this.campaignSync.settle(evidence)
+                        .then((settlement) => {
+                            if (!settlement) {
+                                return null;
+                            }
+                            const repeat = settlement.repeatReward;
+                            const rating = settlement.rating
+                                ? campaignRatingLabel(settlement.rating)
+                                : '未评';
+                            const newlyAvailable = settlement
+                                .newlyAvailableRatingRewards.length;
+                            return `战斗已结算：${rating}`
+                                + ` / 金属 +${repeat.metal}`
+                                + ` / 晶体 +${repeat.crystal}`
+                                + (newlyAvailable > 0
+                                    ? ` / 新评价奖励 ×${newlyAvailable}`
+                                    : '')
+                                + (settlement.completedQuestIds.length > 0
+                                    ? ` / 任务完成 ×${settlement.completedQuestIds.length}`
+                                    : '');
+                        });
+                }
                 if (!this.battleSync) {
                     return '服务端未连接，战斗结果仅保存在本地';
                 }
@@ -158,23 +196,50 @@ export class GameApp extends Component {
         this.activeStageId = selection.battleStageId;
         if (state.authoritative && state.profile.blueprint) {
             try {
-                const sync = new BattleSyncManager(
-                    state.network,
-                    new BattleSessionStore(sys.localStorage),
-                );
-                await sync.beginOrResume({
-                    stageId: selection.battleStageId,
-                    blueprintId: state.profile.blueprint.id,
-                    configVersion: state.profile.blueprint.configVersion,
-                    loadoutSignature: loadoutProfileSignature(state.profile),
-                });
-                this.battleSync = sync;
+                if (
+                    selection.campaignStageId
+                    && selection.campaignMode
+                    && selection.campaignVersion
+                ) {
+                    const sync = new CampaignBattleSyncManager(
+                        state.network,
+                        new CampaignBattleSessionStore(sys.localStorage),
+                    );
+                    await sync.beginOrResume({
+                        stageId: selection.campaignStageId,
+                        mode: selection.campaignMode,
+                        blueprintId: state.profile.blueprint.id,
+                        configVersion: state.profile.blueprint.configVersion,
+                        campaignVersion: selection.campaignVersion,
+                        loadoutSignature: loadoutProfileSignature(
+                            state.profile,
+                        ),
+                    });
+                    this.campaignSync = sync;
+                    this.battleSync = null;
+                } else {
+                    const sync = new BattleSyncManager(
+                        state.network,
+                        new BattleSessionStore(sys.localStorage),
+                    );
+                    await sync.beginOrResume({
+                        stageId: selection.battleStageId,
+                        blueprintId: state.profile.blueprint.id,
+                        configVersion: state.profile.blueprint.configVersion,
+                        loadoutSignature: loadoutProfileSignature(
+                            state.profile,
+                        ),
+                    });
+                    this.battleSync = sync;
+                    this.campaignSync = null;
+                }
             } catch (error: unknown) {
                 console.warn(
                     '[WarTest] 两槽位服务端开战失败，继续缓存战斗',
                     error,
                 );
                 this.battleSync = null;
+                this.campaignSync = null;
             }
         }
         const runtime = this.createRuntime(loadedMission, { loadoutCombat });
@@ -213,6 +278,48 @@ export class GameApp extends Component {
                 combat: combat.telemetrySnapshot(),
             }),
         );
+    }
+
+    private createCampaignEvidence(
+        result: BattleResultModel,
+        waveReached: number,
+        bossDefeated: boolean,
+    ): CampaignBattleSettlementEvidence {
+        const commander = this.activeBattle?.battlefield.units.get(
+            'P-COMMANDER',
+        );
+        const hpRatio = commander && commander.maxHp > 0
+            ? commander.hp / commander.maxHp
+            : 0;
+        let optionalObjectivesCompleted = 0;
+        let optionalObjectivesTotal = 0;
+        let protectedTargetsLost = 0;
+        if (this.activeBattle instanceof MissionBattleManager) {
+            const optional = this.activeBattle.objectiveStates.filter(
+                (objective) => !objective.required,
+            );
+            optionalObjectivesTotal = optional.length;
+            optionalObjectivesCompleted = optional.filter(
+                (objective) => objective.complete,
+            ).length;
+            protectedTargetsLost = this.activeBattle.defendTargetStates
+                .filter((target) => !target.alive)
+                .length;
+        }
+        return {
+            result: result.winner === 'PLAYER' ? 'VICTORY' : 'DEFEAT',
+            durationMs: Math.max(
+                0,
+                Math.round(result.durationSeconds * 1000),
+            ),
+            waveReached,
+            bossDefeated,
+            hpRatio,
+            optionalObjectivesCompleted,
+            optionalObjectivesTotal,
+            protectedTargetsLost,
+            clientDigest: battleResultDigest(result),
+        };
     }
 
     private async loadBattleLoadout(): Promise<BattleLoadoutState> {
